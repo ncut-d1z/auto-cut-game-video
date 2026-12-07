@@ -9,7 +9,7 @@
 - 上游版本定位：本次联动修订的同一提交内两份文档；上一版依据为[提交 3d5fac10](https://github.com/ncut-d1z/auto-cut-game-video/commit/3d5fac10c6c4acf6b45d94b93b337c04a70eba95)
 - 配套：[分辨率兼容与性能专项测试方案 v0.1](PERFORMANCE_TEST_PLAN.md)
 - 验收依据：需求分析 §12 唯一追踪矩阵（AT-Fxx、AT-Nxx、AT-R01）
-- 修订历史：v0.1（2026-12-06）建立可供后续 C++ 实现的模块级、算法级和接口级设计；v0.1 复评修订（2026-12-07）将文档冻结事项归为 DF-01，补充接口输入/返回类型、详细设计导航索引，并统一有理数换算、去抖边界与取消竞争语义。未改变上游业务决策、需求或验收状态；v0.2（2026-12-07）根据新确认的 DEC-13/14 和 NFR-11～17 增加分辨率适配、空间分析、资源平衡、独立后端、测量与专项测试，未执行软件验收；v0.2 复评补充（2026-12-07）明确 ROI 互斥判定及专项编号导航，不改变配置和业务语义。
+- 修订历史：v0.1（2026-12-06）建立可供后续 C++ 实现的模块级、算法级和接口级设计；v0.1 复评修订（2026-12-07）将文档冻结事项归为 DF-01，补充接口输入/返回类型、详细设计导航索引，并统一有理数换算、去抖边界与取消竞争语义。未改变上游业务决策、需求或验收状态；v0.2（2026-12-07）根据新确认的 DEC-13/14 和 NFR-11～17 增加分辨率适配、空间分析、资源平衡、独立后端、测量与专项测试，未执行软件验收；v0.2 复评补充（2026-12-07）明确 ROI 互斥判定及专项编号导航；再次复评补充 schema 总表交叉引用和 ON 设备选择细节，不改变业务决策、精度或质量约束。
 
 ## 1. 设计范围与约束
 
@@ -309,7 +309,8 @@ FFmpeg 解码原始格式可能为 YUV、多平面、不同 bit depth 或硬件�
 | templates[].image/assetHash | 相对 PNG 路径与 SHA-256；内容可共享，修改产生新资产 |
 | templates[].referenceFrame | sourceId/源身份、streamIndex、timelineRevision、FrameKey（索引可空）、参考显示尺寸、显示变换；保留来源 |
 | templates[].sourceRoiPx | [x,y,w,h] 整数，w,h>0，位于该参考帧；模板 PNG 尺寸与 w,h 一致 |
-| templates[].searchRoiNormalized | 可缺省/null（全帧），否则 [x,y,w,h] 有限、w,h>0，x,y≥0，x+w,y+h≤1 |
+| templates[].searchRoiNormalized | null/缺省仅在 searchAnchor 同时为空时表示全帧；非空为 [x,y,w,h]，有限、w,h>0，x,y≥0，x+w,y+h≤1；两种 ROI 互斥规则见 §5.3.2 |
+| activeRegionNormalized / templates[].searchAnchor / templates[].referenceActiveSize / templates[].scaleBasis | 当前未发布 schema v1 的可选扩展；字段类型、值域、缺省、互斥与参考基准均见 §5.3.2；未指定新增字段时保持既有行为 |
 | templates[].method | TM_CCOEFF_NORMED、TM_CCORR_NORMED、TM_SQDIFF_NORMED |
 | templates[].preprocess | GRAYSCALE 或 BGR；8 位非负像素 |
 | templates[].threshold | 有限；CCOEFF [-1,1]，CCORR/SQDIFF [0,1] |
@@ -317,6 +318,7 @@ FFmpeg 解码原始格式可能为 YUV、多平面、不同 bit depth 或硬件�
 | templates[].scaleMode/scales | FIXED、REFERENCE_SIZE、MULTI_SCALE（拟定字符串）；有限正尺度，去重，最多候选数由资源预算限制 |
 | analysis.mode | DENSE 或 COARSE_TO_FINE |
 | analysis.coarseHz/refineMarginMs | COARSE_TO_FINE 时正有限频率、非负整数毫秒；DENSE 忽略粗专用参数 |
+| analysis.spatial.{dense,coarse,refine} | 各阶段独立，NATIVE（缺省）或 MAX_FIT（至少一个正整数尺寸上限）；完整校验、尺寸及坐标映射见 §5.3.3；运行模式不得隐式修改 |
 | temporal.minHits/minDurationMs/maxGapMs | 正整数命中帧数、非负整数毫秒 |
 | temporal.minMatchDurationMs/maxMatchDurationMs | null 表示无限制，否则非负整数、min≤max；仅检查不自动丢弃 |
 | boundaries.startAnchor/endAnchor | FIRST_HIT 或 LAST_HIT；默认建议 FIRST_HIT，实际按 OP-03 |
@@ -845,6 +847,11 @@ JobProgress 含 phase、processedDisplayFrames、decodedFrames、matchedFrames�
     "hardwareDecoding": "AUTO",
     "hardwareMatching": "AUTO",
     "hardwareEncoding": "AUTO",
+    "hardwareDevices": {
+      "decoding": null,
+      "matching": null,
+      "encoding": null
+    },
     "allowCpuFallback": true
   }
 }
@@ -852,10 +859,26 @@ JobProgress 含 phase、processedDisplayFrames、decodedFrames、matchedFrames�
 
 null 表示 auto（不是无限制或零），上述数字字段均可配置为正整数；解析后生成具体有限预算/并发/线程和队列上限（GPU 未用则不分配）。mode 枚举 BALANCED/LOW_RESOURCE/HIGH_PERFORMANCE/CUSTOM；自定义限额无论模式均不得突破。MiB 按 2^20 bytes 换算，检查溢出；GPU 共享内存与专用内存报告分开，预算针对可控分配，不能把共享内存全部当 VRAM。hardware* 独立枚举 OFF（CPU）、AUTO（可选择经验证后端）、ON（明确请求可用硬件后端）。allowCpuFallback 为 true 时 ON 不可用/运行失败可在等价质量条件下回退并告警；false 时 ON 不可用明确失败，AUTO 本身可选 CPU。不能保持精度/输出质量的回退不得静默执行；用户必须选择兼容策略。若导出中途切换编码器，应停止该临时文件，重新计划并从源重试完整导出，不混合不兼容码流。
 
+**ON 的设备选择契约（NFR-16）**
+
+可选 performance.hardwareDevices 为对象，decoding/matching/encoding 三个字段与各 hardware* 阶段一一对应；null/缺省表示未指定设备，非空值为能力枚举器提供的设备标识字符串。此对象与其字段均为可选，既有配置缺失时等价于三项 null；仍属未发布的运行设置 schema v1，不改变 GameProfile schema。字符串非空并通过能力解析，不接受负序号或仅凭 GPU 显示名称猜测设备。实际标识候选采用后端命名空间与可核验的设备标识（如 DXGI adapter LUID、CUDA UUID 或等价标识），由实现阶段根据后端实际 API 确定；不能证明跨 API 对应同一设备时保留后端各自身份，不伪造稳定映射。
+
+| 对应 hardware* | 对应 hardwareDevices 字段 | 解析及执行 |
+|---|---|---|
+| OFF | null/缺省 | CPU；不启用该阶段的 GPU |
+| AUTO | null/缺省 | 按能力、质量门禁、预算及已验证候选选择 CPU 或适用 GPU |
+| ON | null/缺省 | 从满足该阶段能力、质量约束和预算的可用 GPU 中解析实际设备；若多个可行设备，按验证数据及已声明稳定规则选择，记录原因；没有可靠候选则报不可用 |
+| ON | 非空设备标识 | 仅请求指定设备，不默默换另一 GPU；核验该设备对应的 backend、格式/codec/方法、资源、驱动与质量条件 |
+| OFF 或 AUTO | 非空设备标识 | InvalidConfig，指出冲突字段；要求改为 ON 或清除指定设备 |
+
+ON 选择结果不是保证 GPU 加速更快，也不绕过质量门禁。指定/自动解析的 GPU 不可用（设备不存在、标识失效、格式或方法不支持、质量验证不足、资源不足或运行失败等）时，依据 allowCpuFallback 及错误类别，只有在可满足原任务精度、边界、输出质量并可安全重试时才回退 CPU；记录请求设备、实际后端/设备、错误和回退原因。禁止回退时返回对应 Unsupported、ResourceExhausted 或实际运行错误，不默默切换设备或降质。AUTO 已允许初始选择 CPU；运行中回退同样记录，不违反质量/安全契约。单一 bool 的缺省建议 true（与示例一致），false 时不得将 ON 的 GPU 请求静默降为 CPU；AUTO 选择 CPU 仍合法。
+
+设置界面仅列出实际枚举到的设备及各阶段能力，用户可分别选择 ON + 指定设备，或 ON + 自动解析设备。提交前冻结请求及有效配置，记录 requestedDeviceId、resolvedDeviceId、backendId、device/driver capability signature；设备或驱动改变须重新核验，不复用失效的选择缓存。不同阶段可选择不同 GPU；资源管理器按实际设备分别记账，CPU/GPU 之间或跨设备传输成本计入端到端测量。专项 PT-09 验证设备选择、无效/过期 ID、OFF/AUTO 与指定 ID 的互斥、回退允许/禁止及多设备条件（无实物时标未测），不增加独立验收编号。
+
 ResourceManager 建议接口：resolve(settings, capabilities, workload, constraints) -> EffectiveResourcePlan；tryReserve(resourceKind, bytes/tokens, jobId) -> Reservation（RAII）或等待/ResourceExhausted；release 随资源生命周期归还；snapshot 返回实际受控计量、高水位及系统遥测。预算包含解码/转换持有的帧、响应图/积分图、模板缓存、音频 FIFO、队列/乱序缓冲、预览、编码及任务临时对象；外部库/驱动内部内存只能估计/监测并预留余量，不能保证 OS 实测总量严格不超过该配置。跨任务共享总预算；避免所有 worker 同时持有部分资源又等待其余资源，按统一顺序或一次申请完整工作集，预算压力时先释放/缩减安全并发，再等待或失败。CPU 线程数与占用率不同；线程上限不是 CPU 百分比保证。可选节流以采样指标调整并发/等待，不能改识别覆盖或编码质量。
 
 BALANCED 决策流程：
-1. 收集能力：Windows/CPU 逻辑处理器及可用内存，FFmpeg 构建/codec/像素格式、硬件设备/驱动，OpenCV 后端/方法及实际传输能力；探测只证明可尝试，不能证明性能或准确性。
+1. 收集能力：Windows/CPU 逻辑处理器及可用内存，FFmpeg 构建/codec/像素格式、硬件设备/驱动，OpenCV 后端/方法及实际传输能力；探测只证明可尝试，不能证明性能或准确性。先应用每阶段 OFF/AUTO/ON 及设备选择约束，不把未经授权的 GPU 或 CPU 回退纳入可执行候选。
 2. 生成候选：同一已选检测策略、空间/模板参数、输出质量约束下的 CPU/GPU 组合、并发/线程、工作区复用/等价分块。只有用户明确允许且已通过独立精度/质量验证的替代配置才作为独立候选；未验证的粗采样、降采样或编码质量更改不进入默认自动选择。
 3. 剔除不满足媒体/设备/资源、准确性、帧边界、输出质量、音视频同步、GUI 响应约束的候选；缺少必要验证的后端不标可自动选择。
 4. 从同环境同工作负载实测可行候选中剔除被支配方案（耗时和资源均不优且至少一项更差）；比较墙钟耗时、累计 CPU 时间、CPU 利用率、RAM 峰值、GPU 引擎/内存等。BALANCED 采用专项 §6 的归一化成本规则（权重/容差在 OP-08 测试前锁定，不能声称已有最优数字）；LOW_RESOURCE 优先资源，HIGH_PERFORMANCE 优先时间，CUSTOM 遵用户约束。

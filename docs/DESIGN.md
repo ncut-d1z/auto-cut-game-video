@@ -15,7 +15,7 @@
 |---|---|---|
 | v0.1 | 2026-12-05 | 基于 DEC-01～DEC-12 建立 OpenCV 模板匹配方案的概要设计 |
 | v0.2 | 2026-12-06 | 根据单人项目复评补接口契约、粗检测阈值 schema、流策略、配置迁移、术语映射、部署许可、测试及风险闭环；复评后澄清 InvalidCandidate 与正常未命中的区别，统一半开帧区间示例及普通章节引用；不改变已确认 DEC |
-| v0.3 | 2026-12-07 | 落实 DEC-13/14 和 NFR-11～17：分辨率解耦、任意画幅适配、BALANCED 默认策略、资源预算与独立硬件后端、专项测试及支持矩阵；保留原有约束；复评补充专项编号与 ROI 互斥契约引用 |
+| v0.3 | 2026-12-07 | 落实 DEC-13/14 和 NFR-11～17：分辨率解耦、任意画幅适配、BALANCED 默认策略、资源预算与独立硬件后端、专项测试及支持矩阵；保留原有约束；复评补充专项编号与 ROI 互斥契约引用；补 schema 总表导航、任务终态及 GPU 设备选择契约 |
 
 ## 1. 设计原则与技术选型
 
@@ -242,11 +242,13 @@ auto-cut-game-video/
 |---|---|
 | schemaVersion / profileId / revision | schemaVersion 为整数；profileId 非空；revision 标识不可变快照 |
 | templates[].id / eventType | ID 在 profile 内唯一；类型仅 START 或 END；至少有一个启用的有效 START 和一个 END 才可启动自动完整对局分析 |
-| sourceRoiPx / searchRoiNormalized | 前者整数像素矩形，宽高为正且不超参考帧；后者允许省略以表示全帧，给出时各坐标有限、宽高为正、边界在 [0,1] 内 |
+| sourceRoiPx / searchRoiNormalized | 前者整数像素矩形，宽高为正且不超参考帧；后者给出时各坐标有限、宽高为正、边界在 [0,1] 内；仅当 searchRoiNormalized 与 searchAnchor 均空/缺省时全源显示栅格搜索，互斥校验见 §5.3、详细设计 §5.3.2 |
+| activeRegionNormalized / templates[].searchAnchor / referenceActiveSize / scaleBasis | 均属于当前未发布 schema v1 的可选扩展；仅在明确配置时生效；字段值域、缺省、互斥及参考尺度基准按 §5.3 和详细设计 §5.3.2 校验，不另设隐式优先级 |
 | method / threshold | 匹配方法必须受当前 CPU 实现支持；TM_CCOEFF_NORMED 阈值范围 [-1,1]，TM_CCORR_NORMED 与 TM_SQDIFF_NORMED 为 [0,1]（本设计使用非负 8 位图像）；有限值且方向正确 |
 | coarseThreshold | 每模板独立的可选有限数值；null 或缺省表示复用 threshold。相关类粗阈值须 ≤ 精阈值，SQDIFF 类须 ≥ 精阈值，且在该方法合法值域内；仅 COARSE_TO_FINE 粗检测使用 |
 | scaleMode / scales | 合法尺度策略；尺度有限且 >0；固定或参考尺寸适配时使用对应基准尺度，多尺度集合须有限、去重并受资源限制 |
 | analysis.mode / coarseHz / refineMarginMs | mode 仅 DENSE 或 COARSE_TO_FINE；后者 coarseHz 有限且 >0，精检测扩张量为非负整数毫秒；DENSE 忽略粗检测专用字段 |
+| analysis.spatial.{dense,coarse,refine} | 各阶段 NATIVE（缺省，上限为空）或 MAX_FIT（至少一个正整数尺寸上限，不放大、保持比例）；独立校验，实际尺寸及映射按 §5.3、详细设计 §5.3.3；不能因运行模式隐式启用降采样 |
 | temporal / boundaries | minHits 为正整数；间隙、持续时间及 pre/post 非负；最短不超过最长；偏移量可带符号；anchor 仅允许已支持枚举 |
 | assetHash / image / reference metadata | 资源存在、哈希一致、路径安全、来源可追踪；模板/目标预处理后的类型与尺寸合法 |
 
@@ -516,7 +518,7 @@ flowchart LR
 | IProjectStore::load / save | 可访问路径与合法 schema；load 返回校验后的快照；save 返回成功写入的 revision | 串行化同一工程的写入或使用 revision 检查；独立存储，不依赖 GUI；迁移失败/取消不覆盖原文件 |
 | IJobScheduler::submit / cancel / retry | 有效、可序列化任务配置；submit 返回唯一 taskId；cancel 返回已请求/已终止等状态；retry 创建新 taskId | 调度器拥有队列/worker 及取消令牌；每任务恰有一个终态；重复取消幂等；重试不篡改历史结果 |
 
-任务生命周期：Queued → Running → Succeeded / Failed / Cancelled；存在需复核的合法分析结果时可使用 SucceededWithWarnings 并保持业务候选的 ReviewStatus；需要用户裁决的导出在执行前返回 NeedsReview，不占用运行 worker。取消请求不等于立即停止，GUI 显示 Cancelling 直至清理完成。进度以可确定的已处理媒体时间、帧/任务数或不定进度报告；未知总量不伪造百分比，验证及提交输出前不标 100% 成功。外部库不可中断调用在返回后检查取消。
+任务生命周期：Queued → Running → Succeeded / SucceededWithWarnings / Failed；未开始的 Queued 任务可直接进入 Cancelled，Running 收到取消请求后经非终态 Cancelling 进入 Cancelled / Failed，或仅在不可逆提交已经成功完成且满足原成功条件的竞争路径中进入 SucceededWithWarnings（详见详细设计 §12.1）。四种终态为 Succeeded、SucceededWithWarnings、Failed、Cancelled，每个任务仅有一个终态。存在需复核的合法分析结果时可使用 SucceededWithWarnings 并保持业务候选的 ReviewStatus；警告不能掩盖验证失败或不完整结果；需要用户裁决的导出在执行前返回 NeedsReview，不占用运行 worker。取消请求不等于立即停止，GUI 显示 Cancelling 直至清理完成。进度以可确定的已处理媒体时间、帧/任务数或不定进度报告；未知总量不伪造百分比，验证及提交输出前不标 100% 成功。外部库不可中断调用在返回后检查取消。
 
 ### 10.4 数据不变量
 
@@ -580,7 +582,7 @@ GPU 可选路径独立设计：FFmpeg 硬件解码/编码取决于设备和可�
 | HIGH_PERFORMANCE | 在相同正确性、输出质量和资源上限内优先缩短处理时间 |
 | CUSTOM | 用户设置线程、并发、队列及资源预算和后端；同样校验质量及能力 |
 
-运行配置独立存储（app settings/任务有效快照，不把设备预算硬编码进 GameProfile）。拟支持 maxConcurrentAnalysisJobs、maxConcurrentExportJobs、maxMatchingThreads、decoderThreads、encoderThreads、frameQueueCapacity、memoryBudgetMiB、gpuMemoryBudgetMiB、hardwareDecoding/hardwareMatching/hardwareEncoding。数值为正整数或允许 auto/null 的字段；AUTO 为运行时显式解析，OFF 为 CPU，ON 为明确请求可用 GPU（不支持时说明并按已配置的 CPU 回退许可执行，否则失败）。具体字段定义和空值解析见详细设计 §12.4。GPU 启用不应作为可用性前提。
+运行配置独立存储（app settings/任务有效快照，不把设备预算硬编码进 GameProfile）。拟支持 maxConcurrentAnalysisJobs、maxConcurrentExportJobs、maxMatchingThreads、decoderThreads、encoderThreads、frameQueueCapacity、memoryBudgetMiB、gpuMemoryBudgetMiB、hardwareDecoding/hardwareMatching/hardwareEncoding、可选 hardwareDevices（分别指定解码/匹配/编码设备）及 allowCpuFallback。数值预算为正整数或允许 auto/null 的字段；AUTO 由能力与已验证候选解析，OFF 为 CPU，ON 为明确请求可用 GPU。ON 的可选设备选择为 null/缺省（能力解析选择适用设备）或用户明确指定的设备 ID；非空设备 ID 仅允许配合对应阶段 ON。指定设备不可用时不静默切换至另一 GPU，按 CPU 回退许可及原质量约束处理，否则明确失败。具体字段定义、设备标识及空值解析见详细设计 §12.4。GPU 启用不应作为可用性前提。
 
 ResourceManager 分配有界任务、工作线程、队列、缓存、响应图及积分图、预览与编码等受控资源，峰值以字节/资源令牌约束；预留第三方库/驱动内部占用，另行测量实际进程 RAM 和 GPU 内存。预算不是可证明的全进程严格上限。压力时优先复用缓冲、降低并发、等待资源或按等价分块算法处理；最小工作集不能满足则明确 ResourceExhausted，禁止静默降质。避免 OpenCV 内部线程、FFmpeg 线程和任务池过度订阅。CPU/GPU 选择基于设备、驱动、编解码器/格式、方法、传输成本、负载及实际同质量测试；独立三开关不要求所有处理使用同一设备。未有可靠测试时使用保守 CPU 路径和有界预算，而不是宣称 AUTO 最优。
 
