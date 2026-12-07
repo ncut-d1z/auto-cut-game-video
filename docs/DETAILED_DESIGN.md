@@ -9,7 +9,7 @@
 - 上游版本定位：本次联动修订的同一提交内两份文档；上一版依据为[提交 3d5fac10](https://github.com/ncut-d1z/auto-cut-game-video/commit/3d5fac10c6c4acf6b45d94b93b337c04a70eba95)
 - 配套：[分辨率兼容与性能专项测试方案 v0.1](PERFORMANCE_TEST_PLAN.md)
 - 验收依据：需求分析 §12 唯一追踪矩阵（AT-Fxx、AT-Nxx、AT-R01）
-- 修订历史：v0.1（2026-12-06）建立可供后续 C++ 实现的模块级、算法级和接口级设计；v0.1 复评修订（2026-12-07）将文档冻结事项归为 DF-01，补充接口输入/返回类型、详细设计导航索引，并统一有理数换算、去抖边界与取消竞争语义。未改变上游业务决策、需求或验收状态；v0.2（2026-12-07）根据新确认的 DEC-13/14 和 NFR-11～17 增加分辨率适配、空间分析、资源平衡、独立后端、测量与专项测试，未执行软件验收。
+- 修订历史：v0.1（2026-12-06）建立可供后续 C++ 实现的模块级、算法级和接口级设计；v0.1 复评修订（2026-12-07）将文档冻结事项归为 DF-01，补充接口输入/返回类型、详细设计导航索引，并统一有理数换算、去抖边界与取消竞争语义。未改变上游业务决策、需求或验收状态；v0.2（2026-12-07）根据新确认的 DEC-13/14 和 NFR-11～17 增加分辨率适配、空间分析、资源平衡、独立后端、测量与专项测试，未执行软件验收；v0.2 复评补充（2026-12-07）明确 ROI 互斥判定及专项编号导航，不改变配置和业务语义。
 
 ## 1. 设计范围与约束
 
@@ -382,8 +382,19 @@ FFmpeg 解码原始格式可能为 YUV、多平面、不同 bit depth 或硬件�
 | activeRegionNormalized | null/缺省表示源显示全帧；否则 [x,y,w,h] 为源显示栅格归一化矩形，值域及舍入遵循 §5.2；由用户配置，不自动裁除疑似黑边 |
 | templates[].referenceActiveSize | 可选参考有效区域尺寸，用于参考尺度基准；缺省为该模板参考显示尺寸 |
 | templates[].searchAnchor | null/缺省表示既有 searchRoiNormalized；否则含 xAnchor（LEFT/CENTER/RIGHT）、yAnchor（TOP/CENTER/BOTTOM）、offsetX/Y、width/height、units（NORMALIZED 或 PIXELS）、region（SOURCE 或 ACTIVE） |
-| templates[].searchRoiNormalized | 继续相对于完整源显示栅格；与非空 searchAnchor 互斥；显式空/缺省时全帧，不能因 activeRegionNormalized 非空而隐式缩小全帧搜索 |
+| templates[].searchRoiNormalized | 继续相对于完整源显示栅格；与非空 searchAnchor 互斥；二者均 null/缺省时全帧，不能因 activeRegionNormalized 非空而隐式缩小全帧搜索 |
 | templates[].scaleBasis | 可选 SOURCE 或 ACTIVE（缺省 SOURCE）；ACTIVE 用参考及目标有效尺寸适配，明确缺失参考信息时拒绝 |
+
+配置解析必须先判断两个搜索 ROI 字段是否非空，再进行坐标换算；显式 null 与缺省的搜索字段具有同等含义。非空字段须通过各自类型和值域校验，不得把非法值当作 null。
+
+| searchRoiNormalized | searchAnchor | 有效搜索区域定义 |
+|---|---|---|
+| 非空 | null/缺省 | 源显示栅格上的归一化矩形 |
+| null/缺省 | 非空 | 根据 anchor 的 region、units、锚点、偏移和大小求解的矩形 |
+| null/缺省 | null/缺省 | 完整源显示栅格；即使 activeRegionNormalized 非空也不自动缩小 |
+| 非空 | 非空 | InvalidConfig；指出冲突字段，拒绝分析，不自行设定优先级 |
+
+activeRegionNormalized 仅在明确选择 ACTIVE region/scaleBasis 时参与相应计算；它不是默认裁剪操作。旧配置没有新增字段时保持原行为。试匹配应展示选用的 ROI 定义及映射后源坐标。以上四种组合纳入专项 S03/S05 和 PT-02，自测关联 AT-N11/N13、AT-F05/F19。
 
 锚点公式：选定区域 R=(x0,y0,W,H)。令 a_x、a_y 由 LEFT/TOP=0、CENTER=1/2、RIGHT/BOTTOM=1 表示。若 NORMALIZED，则 dx=offsetX×W、dy=offsetY×H、w=width×W、h=height×H；若 PIXELS 则直接用源显示像素。矩形左上角为 (x0+a_x(W-w)+dx, y0+a_y(H-h)+dy)。对左右边界分别 floor/ceil，限制于区域并记录裁剪；完全越界、零面积或模板无法容纳时返回明确 InvalidConfig/Unsupported，部分裁边需在试匹配及任务计划显示。偏移可带符号，宽高必须正且有限；归一化尺寸建议不超过 1，像素尺寸受预算限制。已有 ROI 的定义不随有效区域自动改变。
 
@@ -938,7 +949,7 @@ profile、project、analysis、exchange 各自 schemaVersion。当前 v1 仍是�
 
 ### 14.4 分辨率兼容与专项基准实现
 
-新增候选 acgv_bench，复用同一媒体、视觉、分析、时序及导出模块，不另写不同识别实现。命令行测试驱动读取固定 fixture manifest、profile、run configuration 与质量约束，可分别运行探测/解码、预处理/匹配、完整扫描、导出与端到端；参数、版本、环境和结果以 JSON/CSV/日志输出。GUI/DPI 及资源压力另用集成/人工用例，确保真实窗口、ROI 和跨屏切换。专项 [PERFORMANCE_TEST_PLAN.md](PERFORMANCE_TEST_PLAN.md) 定义 PT-01～PT-11、输入矩阵、基线、质量门槛、重复测量及结果格式；需求 §12 仍为唯一验收台账。新增 AT-N11～N17 的实现验证按专项执行，未实现/测试，不声明具体分辨率、GPU 或占用数字已经达标。
+新增候选 acgv_bench，复用同一媒体、视觉、分析、时序及导出模块，不另写不同识别实现。命令行测试驱动读取固定 fixture manifest、profile、run configuration 与质量约束，可分别运行探测/解码、预处理/匹配、完整扫描、导出与端到端；参数、版本、环境和结果以 JSON/CSV/日志输出。GUI/DPI 及资源压力另用集成/人工用例，确保真实窗口、ROI 和跨屏切换。专项 [PERFORMANCE_TEST_PLAN.md](PERFORMANCE_TEST_PLAN.md) 定义 PT-01～PT-11、输入矩阵 R01～R18（首轮 R01～R14）、场景 G/S、基线、质量门槛、重复测量及结果格式。R/G/S 为夹具/场景，PT 为测试组，AT 为验收用例；其多对多覆盖与新增 AT 的反向索引见专项 §4.2～4.3；需求 §12 仍为唯一验收台账。新增 AT-N11～N17 的实现验证按专项执行，未实现/测试，不声明具体分辨率、GPU 或占用数字已经达标。
 
 ## 15. 实现顺序与详细设计覆盖
 
