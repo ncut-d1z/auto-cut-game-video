@@ -2,20 +2,21 @@
 
 - 项目名称：auto-cut-game-video
 - 文档版本：v0.1
-- 日期：2026-12-06
-- 状态：详细设计草案，未冻结、未实现、未构建或测试
+- 初版日期：2026-12-06
+- 修订日期：2026-12-07
+- 状态：个人详细设计基线候选草案，未冻结、未实现、未构建或测试
 - 上游文档：[需求分析 v0.2](REQUIREMENTS.md)、[概要设计 v0.2](DESIGN.md)
 - 上游版本定位：[提交 3d5fac10](https://github.com/ncut-d1z/auto-cut-game-video/commit/3d5fac10c6c4acf6b45d94b93b337c04a70eba95)
 - 验收依据：需求分析 §12 唯一追踪矩阵（AT-Fxx、AT-Nxx、AT-R01）
-- 修订历史：v0.1 建立可供后续 C++ 实现的模块级、算法级和接口级设计。
+- 修订历史：v0.1（2026-12-06）建立可供后续 C++ 实现的模块级、算法级和接口级设计；v0.1 复评修订（2026-12-07）将文档冻结事项归为 DF-01，补充接口输入/返回类型、详细设计导航索引，并统一有理数换算、去抖边界与取消竞争语义。未改变上游业务决策、需求或验收状态。
 
 ## 1. 设计范围与约束
 
-本文细化概要设计，不修改 DEC-01～DEC-12，不恢复已撤销的 FR-15，不增加实时录制、云处理、深度学习或通用非线性编辑。现有需求和概要设计尚为个人基线候选；DEC-13（是否冻结 v0.2）尚未确认。编写本文并不意味着冻结上游文档、关闭 OP 或授权开始实现。若本文与上游有冲突，以上游为准，记录冲突并先处理，不自行改变需求。
+本文细化概要设计，不修改 DEC-01～DEC-12，不恢复已撤销的 FR-15，不增加实时录制、云处理、深度学习或通用非线性编辑。现有需求和概要设计尚为个人基线候选；文档冻结待决事项 DF-01 尚未确认（见 §16.1）。DF 属于文档过程事项，不属于需求 DEC 或业务开放问题 OP。编写本文并不意味着冻结上游文档、关闭 OP 或授权开始实现。若本文与上游有冲突，以上游为准，记录冲突并先处理，不自行改变需求。
 
 确定的技术路线为 Windows 原生桌面 C++/Win32、OpenCV 模板匹配、FFmpeg C API、CPU 独立运行与可选 GPU。建议的 C++20、MSVC、CMake/vcpkg、Direct2D/DirectWrite、JSON、Windows x64、默认编码器和资源预算仍按 OP-01～OP-08 的门禁验证。本文的类名、接口、字段、伪代码和配置扩展是实现草案，不代表现有源码、已发布 ABI、已经锁定的依赖版本或已经通过的测试。文中所有数值示例不是实测阈值或性能承诺。
 
-文档采用单人项目维护方式：一个需求追踪矩阵、一份开放项台账（均在需求文档），不另设审批、干系人或团队流程。
+文档采用单人项目维护方式：一个权威需求追踪矩阵、一份业务开放项台账（均在需求文档）；本文 §15.1 仅提供详细设计导航映射，不维护另一份验收状态。文档冻结过程事项单列于 §16.1，不另设审批、干系人或团队流程。
 
 ## 2. 工程组织、依赖与构建
 
@@ -120,6 +121,7 @@ struct Error {
     std::string message;
     // optional: jobId, sourceId, streamIndex, frameKey, fieldPath,
     // underlying library + raw error code and diagnostic text
+    // optional: persistedEvidenceRef, terminalJobRef (see §3.5)
 };
 template<class T> using Result = std::variant<T, Error>;
 // 对 void 结果使用 std::monostate 或独立 Status。
@@ -188,6 +190,46 @@ readNext 的 EOF 是成功的终止结果，与 Error、Cancelled 不同。match
 ### 3.4 数据不变量与检查点
 
 进入模块前检查 sourceId/streamIndex/timelineRevision 与 analysis/profile revision 的一致性；在人工编辑后、导出计划创建及执行前重新检查。所有有效矩形采用像素半开范围 [x,x+w)×[y,y+h)。所有导出区间采用显示帧半开区间 [start,end)，禁止 start≥end。未确认排除策略、未知边界、冲突、未裁决不完整区间不能自动导出。原始检测证据不可变；修改生成 revision。成功输出必须经验证与无覆盖提交。
+
+### 3.5 接口输入、返回类型及部分结果契约
+
+本节补足 §3.3 中的逻辑类型。字段为候选 C++ 值类型或只读句柄，不冻结 ABI；与 §3.2 同名字段沿用其语义。ID、revision、证据引用不可用列表下标、临时指针、空字符串或当前时间冒充。证据引用（EvidenceRef）指向已写入、可验证的 manifest/分块及其身份，必要时包含记录数、哈希、覆盖和完整性状态；未写入的数据不得声称可恢复。可选值使用 optional/null。
+
+| 类型 | 主要字段 / 表示 | 语义及约束 |
+|---|---|---|
+| SourcePath | 本地 Unicode 文件路径值、可选预期源身份 | 路径非空；probe 后建立 MediaSource；不能以 URL 代替本地路径 |
+| Revision | 稳定、不透明的版本标识（作用域由对应实体 ID 确定） | 不可变版本，不依赖可编辑名称或时钟；expectedRevision 用于冲突检测 |
+| JobId | 唯一且稳定的任务标识 | submit 接受任务时生成；retry 新 ID，历史结果仍可查询 |
+| ReadOutcome | 带标签的 variant：Frame(DecodedFrame) 或 EndOfStream(EOF 信息、可选已验证末边界) | 仅真 EOF 产生 EndOfStream；重复读取已到 EOF 的会话不得产生新帧，直到重新 seek 或打开；错误与取消走 Result 的 Error 分支 |
+| SeekTarget | 带标签的目标：MediaTime（统一相对时间及时间基）、DisplayIndex、FrameKey 或 EndOfMedia；含源/流/timelineRevision、定位要求 Exact 或 PreviewApproximate | 每次仅一种目标；精确定位须可验证目标；近似仅用于显式允许的预览，禁止用来生成帧精确导出边界 |
+| SeekOutcome | 带标签的 LocatedFrame(DecodedFrame、请求目标、实际 FrameKey、定位质量 Exact/Approximate、可选偏差、诊断) 或 AtEnd(已验证 EndOfMedia) | 返回已定位的真实画面，后续 readNext 从其后的下一显示帧继续，不重复目标帧；AtEnd 后 readNext 返回 EOF；Exact 请求不能以 Approximate 成功替代；不可靠或失败定位返回 Error，原位置不保证保留 |
+| ImageFormat | 分析栅格 Size、pixelFormat、通道数/色彩约定、displayTransform、formatEpoch | 与 DecodedFrame 的像素及显示坐标一致；变更使相关模板缓存重新校验 |
+| ProfileSnapshot | 只读 GameProfile、profileId/revision、内容哈希、已验证的资产引用 | 任务开始冻结；后续 GUI 修改不影响已提交任务 |
+| PreparedTemplate | templateId、profile revision/asset hash、ImageFormat、合法尺度缓存、方法、方向、有效阈值及退化检查统计 | 无共享可写临时缓冲；所有者保证缓存生命周期 |
+| PreparedTemplates | profile/format 身份、按模板 ID 索引的不可变 PreparedTemplate 集合、准备诊断 | 可共享的缓存快照；启用模板无合法候选尺度等前置条件错误须在 prepare 报出，不当作 Miss |
+| AnalysisOptions | 策略 DENSE/COARSE_TO_FINE、冻结的参数、后端及资源预算 | 与 profile 一致；仅显式、合法的任务配置可覆盖；实际参数记录至 manifest |
+| AnalysisSink / OrderedEvidence | 按源和 analysisId 分页提交的 FrameBatchResult、FrameCoverage、索引、终态；只读有序迭代器/证据引用 | sink 失败返回明确 Error；已提交的记录可追溯；缺失序列不得被当作阴性，见 §7 |
+| AnalysisSummary | analysisId、source/stream/timelineRevision、profile revision/hash、策略/后端、覆盖/统计、manifest EvidenceRef、告警、完成质量 | 正常完成返回 Succeeded 或 SucceededWithWarnings 对应的摘要；有序证据不包含全部像素；空事件不意味着无覆盖或任务失败 |
+| EventSet | analysis/source/stream/timeline/profile 身份、模式区间引用、confirmed/unconfirmed/ambiguous 事件、ConflictMarker 列表、覆盖质量、诊断 | 空事件集合是合法值；Unknown 或未确认候选保留，冲突标记不丢失；不因无匹配返回 Error |
+| MatchSet | 同一分析身份、MatchInterval 集合、冲突/重叠关联、缺失边界/覆盖诊断、revision 或候选版本 | 空对局集合为合法值；MissingStart/MissingEnd/Ambiguous 是业务候选，不是接口失败；不能跨源配对 |
+| EditCommand | projectId/analysisId、受影响 matchId 集合、expectedRevision、命令类型、合法载荷和旧值校验 | 与 §9 一致；批量/重新配对为一个事务，冲突或无效操作不改变状态 |
+| EditRevision | projectId/analysisId、前后 revision、命令/反向操作记录、受影响候选 ID、新只读候选快照或其引用 | 成功表示原子应用了编辑；业务待复核状态可以存在，但不得把无效区间标成可导出；失败不产生生效修订 |
+| ProjectSnapshot | projectId/revision、只读 Project、profile/analysis/edit/export 证据引用、源身份及迁移/加载诊断 | load 成功返回通过结构校验的快照；源缺失/变更可作为待重定位诊断而非可用媒体；失败不替换现有工程 |
+| TaskRequest（§3.3 的 task） | 任务类型、冻结参数/输入 revision、依赖 jobId 列表、资源请求、输出约束 | 由调度器校验后接受；运行态/stop_source 不由调用方伪造；submit 返回 JobId 只表示入队，不表示任务执行成功 |
+
+接口结果分类统一如下：
+
+| 场景 | 返回与状态记录 |
+|---|---|
+| 正常完成或合法空结果 | Result 的 T 分支；允许合法的未命中、真 EOF、空 EventSet/MatchSet；任务结束时 Succeeded 或有明确警告的 SucceededWithWarnings |
+| 局部无效匹配但任务继续 | FrameDetection(InvalidCandidate) 或明确 Failed 记录及诊断，覆盖按 §8.1；不等于 Miss，不因单帧异常自动把整任务判成功或失败 |
+| 业务候选待复核 | EventSet/MatchSet 的候选、ReviewStatus 与诊断仍为有效业务结果；导出计划缺裁决时返回 NeedsReview 或携带不可执行的计划及确认项，execute 必须拒绝未确认计划 |
+| 参数、媒体、IO、资源、冲突等调用失败 | Result 的 Error 分支，包含 ErrorCode 和诊断；已启动任务记 Failed；参数校验未入队时不产生虚构任务终态 |
+| 取消 | 未完成的调用返回 Error(Cancelled)，已启动任务清理后记 Cancelled；不能返回正常 EOF 或已完成成功值；已不可逆提交成功的竞争例外仅按 §12.1 处理 |
+| 失败/取消但部分证据已保存 | Result 仍走 Error 分支；通过可选 persistedEvidenceRef、terminalJobRef 或由调度器按 jobId 查询已持久化的 Partial/Cancelled manifest、覆盖/统计、错误或 ExportResult；绝不把部分摘要包装为完整成功 |
+| 成功导出/保存 | 仅验证与提交完成后返回 ExportResult 或已保存 Revision；失败/取消时可查询独立终态记录和临时文件处置情况，不伪造成功路径或输出身份 |
+
+局部错误若已被明确记录、任务按支持策略完成且输出仍满足约定，可以使用 SucceededWithWarnings；不可恢复错误、提前终止或无法完成必需的验证不得借此升级为成功。Result<T> 不允许同时宣称 T 成功和 Error 失败；部分数据通过独立证据/终态记录保留。任务进度与最终业务结果独立，submit 返回的 JobId 可用于 cancel、查询状态及 retry；未入队失败无 JobId。上述规则不改变概要设计 §10 的线程、资源、取消或返回值契约。
 
 ## 4. FFmpeg 媒体层与统一时间轴
 
@@ -438,8 +480,8 @@ for each category evidence in display order:
         if no open interval: start new interval
         else if gap has verified coverage and negative duration <= maxGap:
             merge hit into open interval
-        else if immediately contiguous to last hit:
-            merge hit
+        else if immediately contiguous to last hit and no Unknown gap:
+            merge hit as observed evidence; mark time uncertain if unverified
         else:
             finalize previous (uncertain if gap not fully observed)
             start new interval
@@ -449,12 +491,26 @@ for each category evidence in display order:
         if verified negative duration > maxGap: finalize interval
     Unknown or uncovered gap:
         mark affected boundary uncertain
-        finalize/open separation conservatively; do not treat as miss
+        finalize open interval conservatively; mark next boundary uncertain
+        do not treat as miss
 EOF:
     finalize remaining intervals with EOF/coverage quality
 ```
 
 negative duration 指末次命中帧结束后、下一次命中开始前的已验证连续 Miss 帧覆盖时间之和（即无缝时的时长）；不是命中时间差直接替代间隙，也不是处理线程墙钟时间。相邻命中若无可靠时间可保留按显示顺序的证据，但有时间约束时不能宣称其满足，事件边界标不可靠。Unknown 硬分隔策略只影响可确认性，不删除命中；粗检测窗口外部未知覆盖尤其要保留。若一侧在精窗口边缘未观测到足够阴性，应先按 §7.3 扩张，不能先当已结束。
+
+去抖边界判定表（maxGap = maxGapMs × 1/1000 s，按有理数比较）：
+
+| 两次同类 Hit 之间的观测 | 是否归并 | 边界及确认 |
+|---|---|---|
+| 相邻且连续的有效 Hit，无间隔 | 归并 | 不增加阴性时长；时间不可验证时保留证据但标时间不可靠 |
+| 间隙完整观测为 Miss，时长小于 maxGap | 归并 | Miss 保留为阴性，不计入命中帧数 |
+| 间隙完整观测为 Miss，时长等于 maxGap | 归并 | 等号属于允许范围；仅在已证实超过阈值时结束前一模式区间 |
+| 间隙完整观测为 Miss，时长大于 maxGap | 不归并 | 结束前一区间，下一 Hit 建立新候选；保留两者证据 |
+| 间隙包含 Unknown、未精检、失效帧，或时间长度不可验证 | 不据此自动归并 | 先按 §7.3 尝试扩张精检覆盖；仍无法确认时保守分隔，前一末边界及后一首边界受影响并标待复核；不视为 Miss，也不虚报超过 maxGap |
+| 到达真实 EOF | 结束开放区间 | 保留已观测首末 Hit；只有可信 EndOfMedia 才记录可靠末边界 |
+
+maxGapMs=0 时，相邻有效 Hit 仍可归并；任何已验证的正时长 Miss 间隙均分隔。表中 Miss 时长指完整覆盖的连续阴性段而非帧数或墙钟时间。具体游戏参数待 OP-03 验证；本表为当前保守实现设计，未关闭 OP。
 
 候选确认：distinctHitCount≥minHits 且 hit span（firstHit 起点至 lastHit 之后可靠边界）≥minDurationMs，二者同时满足；minDurationMs=0 时不要求非零已知时长，但可靠锚点仍必要。容许的短 Miss 间隙可以位于 span 内；不计为 hit 数。若不满足则保留 Rejected/Unconfirmed 区间证据及原因，不生成自动确认事件；未知时间/边界不能满足无法验证的约束，输出待复核候选。多模板同帧不重复计 minHits；同类不同模板相邻且满足间隙规则可归并，峰值按模板单独保存。
 
@@ -502,8 +558,13 @@ validate duration and overlap; keep all evidence
 
 `BoundaryResolver` 从确认事件、锚点规则和用户配置计算：
 
-    requestStart = startAnchorTime + startOffsetMs/1000 - preRollMs/1000
-    requestEnd   = endAnchorTime + endOffsetMs/1000 + postRollMs/1000
+    millisecond = exact rational duration (1, 1000) seconds
+    requestStart = startAnchorTime + startOffsetMs * millisecond
+                                   - preRollMs * millisecond
+    requestEnd   = endAnchorTime   + endOffsetMs   * millisecond
+                                   + postRollMs  * millisecond
+
+millisecond 为精确有理数时长，不是 double 常量；start/endOffsetMs 是有符号整数，pre/postRollMs 为非负整数。实现应将整数毫秒与时间基 1/1000 一起表示，使用带溢出检查的有理数加减/比较（见 §4.2），不能先执行整数除法截断，也不能经浮点秒数取整。若必须换算到固定 ticks 时间基，保留原始精确请求，按预先声明的舍入方向或等价有理数比较完成边界查找，不能在查找前因舍入而选择错误的显示帧。无法无损表示且无安全等价比较时返回明确错误，不伪造精确边界。
 
 先在精确有理数时间轴上算出原请求；裁到可验证的媒体显示范围（记录裁剪），开始/结束均建议取首个 t_i≥request 的显示帧开始，其中 end 对应排除边界。请求落在媒体结束时使用已验证 EndOfMedia；边界不可靠则 NeedsReview/TimestampUnreliable。人工直接选 startFrame 与「包含的末帧」时，后者转换为下一显示帧或 EndOfMedia，UI 提示末帧不等于 end 边界。保存原始锚点、偏移计算后的时间、裁剪后请求、最终帧边界和误差；禁止为 VFR 用 FPS 推算。
 
@@ -667,7 +728,7 @@ stateDiagram-v2
     Cancelling --> SucceededWithWarnings: commit already completed
 ```
 
-每个任务恰好一个终态，通过串行状态转换或 compare-and-set 保证；最后一条路径仅适用于不可中断提交已完成的竞争情况，结果明确有输出。重复 cancel 幂等；重试新 jobId 与旧任务关联；不篡改历史结果。待人工裁决的计划不占用运行 worker。Windows 关闭/IO interrupt、OpenCV/编码器长调用的取消检查点均需测试。
+每个任务恰好一个终态，通过串行状态转换或 compare-and-set 保证；图中的 Cancelling → SucceededWithWarnings 仅适用于取消请求与不可中断最终提交发生竞争、且提交已成功完成并满足原成功条件（导出已验证并无覆盖提交、保存已成功提交等）的情况。该边是概要设计 §10.2～10.3 任务终态契约的实现级细化，不增加新的终态，也不将部分结果升级为成功。以提交的线性化点及实际成功记录决定终态：取消在提交前生效且未提交则 Cancelled；提交失败则按实际失败返回 Failed；提交成功后取消来不及生效则 SucceededWithWarnings，记录已提交的文件/修订与取消未生效原因，返回对应成功结果。不能既发布成功输出又报告取消且无输出，不能用警告掩盖验证或提交失败。重复 cancel 幂等；重试新 jobId 与旧任务关联；不篡改历史结果。待人工裁决的计划不占用运行 worker。Windows 关闭/IO interrupt、OpenCV/编码器长调用的取消检查点均需测试。
 
 ### 12.2 有界流水线与资源控制
 
@@ -762,7 +823,7 @@ profile、project、analysis、exchange 各自 schemaVersion。当前 v1 仍是�
 
 ## 15. 实现顺序与详细设计覆盖
 
-开发阶段沿用概要设计 §15，不另设路线或改变优先级。下表给出实现单元与本文细节落点；验收状态仍以需求 §12 为准。
+开发阶段沿用概要设计 §15，不另设路线或改变优先级。下表给出实现单元与本文细节落点；验收状态仍以需求 §12 为准。详细设计级需求导航见 §15.1。
 
 | 阶段 | 预期交付/依赖顺序 | 本文设计章节 |
 |---|---|---|
@@ -777,6 +838,52 @@ profile、project、analysis、exchange 各自 schemaVersion。当前 v1 仍是�
 | P8 | 干净环境部署、回归、许可证及分发门禁 | §2,14,16 |
 
 接口可先以合成夹具验证，不因 OP-01 缺失停止 P1/P2 合成工作；不同阶段需有真实输入或平台能力时只阻塞对应验收，不能宣称阶段所有门禁已过。当前仓库仍无代码，本文不是实现进度报告。
+
+### 15.1 需求到详细设计章节导航
+
+以下仅为从上游需求追踪矩阵到实现细节的轻量导航索引；D§ 为概要设计章节（直接取自需求 §12.1），DD§ 为本文章节。AT ID 仅供定位原验收用例，不在此重述验收条件、优先级或状态，不建立独立的需求/测试台账。需求 §12 始终为唯一权威矩阵；后续上游变化时同步校对本索引。表中范围表示包含相应首尾章节及其子节；测试实现统一见本文 §14。
+
+| 需求 | 上游概要设计 D§ | 详细设计 DD§（主要实现落点） | 上游自测 |
+|---|---|---|---|
+| FR-01 | D§4,11 | DD§4.1–4.4, DD§11.1–11.3 | AT-F01 |
+| FR-02 | D§4,11 | DD§3.2, DD§4.1–4.4, DD§11.1, DD§11.3 | AT-F02 |
+| FR-03 | D§4,11 | DD§4.3–4.5, DD§11.1–11.3 | AT-F03 |
+| FR-04 | D§5,13 | DD§5.1, DD§5.2, DD§11.1, DD§13.1–13.2 | AT-F04 |
+| FR-05 | D§5,11 | DD§4.5, DD§5.2, DD§11.4 | AT-F05 |
+| FR-06 | D§6 | DD§5.1, DD§6.1–6.3, DD§3.3, DD§3.5 | AT-F06 |
+| FR-07 | D§8 | DD§8.1–8.4 | AT-F07 |
+| FR-08 | D§8,11 | DD§7.1, DD§8.1–8.4, DD§11.1, DD§11.4 | AT-F08 |
+| FR-09 | D§8,10,11,13 | DD§8.5, DD§9.1–9.2, DD§11.4, DD§13.2 | AT-F09 |
+| FR-10 | D§9,11 | DD§9.2, DD§10.1–10.6, DD§11.1, DD§11.4 | AT-F10 |
+| FR-11 | D§10,13 | DD§3.2, DD§3.5, DD§13.1–13.2 | AT-F11 |
+| FR-12 | D§11,12 | DD§11.1–11.2, DD§12.1–12.3 | AT-F12 |
+| FR-13 | D§5,13 | DD§5.1–5.2, DD§13.1–13.2 | AT-F13 |
+| FR-14 | D§14 | DD§13.3, DD§14.1–14.3 | AT-F14 |
+| FR-15 | — | 撤销，不实施 | — |
+| FR-16 | D§12,14 | DD§6.3, DD§4.5, DD§10.1, DD§12.2, DD§14.1, DD§14.3 | AT-F16 |
+| FR-17 | D§5,6 | DD§5.1, DD§6.1–6.3, DD§8.1–8.2 | AT-F17 |
+| FR-18 | D§5,6,11 | DD§5.1–5.2, DD§6.2–6.3, DD§11.4 | AT-F18 |
+| FR-19 | D§5,6 | DD§4.5, DD§5.2, DD§6.1–6.2 | AT-F19 |
+| FR-20 | D§7 | DD§7.1–7.3, DD§8.1–8.2 | AT-F20 |
+| FR-21 | D§8 | DD§8.3, DD§8.5, DD§9.1, DD§11.4 | AT-F21 |
+| FR-22 | D§8,11 | DD§8.2–8.5, DD§9.2, DD§11.4 | AT-F22 |
+| FR-23 | D§9.1,9.3 | DD§10.1–10.2, DD§10.5–10.6, DD§11.4 | AT-F23 |
+| FR-24 | D§9.2,9.3 | DD§4.2–4.4, DD§10.1, DD§10.3–10.6 | AT-F24 |
+| FR-25 | D§9.3,12 | DD§10.6, DD§12.1–12.3, DD§11.1–11.2 | AT-F25 |
+| FR-26 | D§10,13 | DD§3.2, DD§3.5, DD§13.3 | AT-F26 |
+| FR-27 | D§9.3,13 | DD§4.1, DD§10.6, DD§13.1–13.2 | AT-F27 |
+| NFR-01 | D§1,11,15,17 | DD§1, DD§2.1, DD§11.1–11.3, DD§14.1, DD§16.2 | AT-N01 |
+| NFR-02 | D§1,4,6,9,17 | DD§1, DD§2.1, DD§4, DD§6, DD§10, DD§14.1, DD§16.2 | AT-N02 |
+| NFR-03 | D§12 | DD§1, DD§4.5, DD§6.3, DD§12.2, DD§14.1 | AT-N03 |
+| NFR-04 | D§12,14 | DD§7.1, DD§11.2–11.3, DD§12.2, DD§13.1, DD§14.3 | AT-N04 |
+| NFR-05 | D§10,12 | DD§3.3–3.5, DD§7.1, DD§12.1–12.3 | AT-N05 |
+| NFR-06 | D§9,13 | DD§4.1, DD§10.6, DD§13.1, DD§13.3 | AT-N06 |
+| NFR-07 | D§9,11,13,17 | DD§4.1, DD§10.6, DD§11.1, DD§13.2, DD§14.1, DD§16.2 | AT-N07 |
+| NFR-08 | D§2,3,10,14 | DD§2.1–2.2, DD§3.3–3.5, DD§14.1 | AT-N08 |
+| NFR-09 | D§5,13,14 | DD§3.2–3.5, DD§5.1, DD§6.2, DD§13.1–13.3, DD§14.2–14.3 | AT-N09 |
+| NFR-10 | D§1,15,17 | DD§2.1, DD§14.1, DD§15, DD§16.2 | AT-N10 |
+
+AT-R01 为真实录像验收，关联需求及阻塞状态见需求 §12.1；概要设计 §14.1 对应本文 §14.2～14.3，并涉及 §5～8 的配置、匹配、检测及时序实现。该验收仍需 OP-01/02/03/08，不能以合成夹具或文档索引通过代替。
 
 ## 16. 开放问题、风险与需人类决策事项
 
@@ -795,7 +902,7 @@ profile、project、analysis、exchange 各自 schemaVersion。当前 v1 仍是�
 
 ### 16.1 当前需用户确认的事项
 
-- DEC-13：是否冻结需求分析与概要设计 v0.2。该决策未获得明确确认；本文作为基线候选的配套详细设计草案，不替代该决策。
+- **DF-01（文档冻结待决事项，OPEN）**：是否将《需求分析 v0.2》《概要设计 v0.2》及复评修订后的《详细设计 v0.1》确认为个人项目文档基线。该事项属于项目文档状态管理，不是新增业务需求决策，不占用 DEC 编号，也不增设业务 OP；现有 DEC-01～DEC-12 及 OP-01～OP-08 不变。用户尚未明确确认冻结。待用户决定后，记录确认日期、版本/提交及基线状态；保留尚未关闭的业务开放问题。未确认时三份文档均继续作为基线候选草案。
 - 本次详细设计未产生必须立即改变 DEC-01～DEC-12 的问题。建议的内部接口名、资产分块形式、保守 Unknown 处理、快速模式对齐候选、WASAPI/Direct2D、CMake 目标和测试组织均为可修订实现细节或既有 OP 的候选方案，不代表用户已选定。
 
 未来若实际模板匹配无法满足业务目标、快速模式无法安全复制特定媒体、精确导出无法保留要求的时间轴、必须改变已确认需求/技术路线或出现分发许可选择，应立即向用户给出问题、证据、备选及推荐；未经确认不得擅自改用 YOLO、外部 FFmpeg CLI 或缩减已确认范围。可推迟的事项按 OP 台账处理，不要求用户在当前文档阶段提前给出所有参数。
@@ -806,4 +913,4 @@ profile、project、analysis、exchange 各自 schemaVersion。当前 v1 仍是�
 
 实现时按锁定版本核对官方 API 和示例：[OpenCV 模板匹配接口](https://docs.opencv.org/4.x/df/dfb/group__imgproc__object.html)、[FFmpeg 库 API](https://ffmpeg.org/doxygen/trunk/index.html)、[FFmpeg 示例](https://ffmpeg.org/doxygen/trunk/examples.html)、[Win32 桌面应用文档](https://learn.microsoft.com/en-us/windows/win32/)。参考开源项目及复制限制沿用概要设计 §16。本文的 API 名称、流程与数值行为需通过实际构建和夹具验证，不把候选伪代码视作已编译代码。
 
-本轮仅编制详细设计文档，所有源代码、测试及性能验证仍待后续阶段执行。
+本轮仅按详细设计复评意见修订文档，所有源代码、测试及性能验证仍待后续阶段执行。
