@@ -1,20 +1,21 @@
 # 详细设计
 
 - 项目名称：auto-cut-game-video
-- 文档版本：v0.1
+- 文档版本：v0.2
 - 初版日期：2026-12-06
 - 修订日期：2026-12-07
 - 状态：个人详细设计基线候选草案，未冻结、未实现、未构建或测试
-- 上游文档：[需求分析 v0.2](REQUIREMENTS.md)、[概要设计 v0.2](DESIGN.md)
-- 上游版本定位：[提交 3d5fac10](https://github.com/ncut-d1z/auto-cut-game-video/commit/3d5fac10c6c4acf6b45d94b93b337c04a70eba95)
+- 上游文档：[需求分析 v0.3](REQUIREMENTS.md)、[概要设计 v0.3](DESIGN.md)
+- 上游版本定位：本次联动修订的同一提交内两份文档；上一版依据为[提交 3d5fac10](https://github.com/ncut-d1z/auto-cut-game-video/commit/3d5fac10c6c4acf6b45d94b93b337c04a70eba95)
+- 配套：[分辨率兼容与性能专项测试方案 v0.1](PERFORMANCE_TEST_PLAN.md)
 - 验收依据：需求分析 §12 唯一追踪矩阵（AT-Fxx、AT-Nxx、AT-R01）
-- 修订历史：v0.1（2026-12-06）建立可供后续 C++ 实现的模块级、算法级和接口级设计；v0.1 复评修订（2026-12-07）将文档冻结事项归为 DF-01，补充接口输入/返回类型、详细设计导航索引，并统一有理数换算、去抖边界与取消竞争语义。未改变上游业务决策、需求或验收状态。
+- 修订历史：v0.1（2026-12-06）建立可供后续 C++ 实现的模块级、算法级和接口级设计；v0.1 复评修订（2026-12-07）将文档冻结事项归为 DF-01，补充接口输入/返回类型、详细设计导航索引，并统一有理数换算、去抖边界与取消竞争语义。未改变上游业务决策、需求或验收状态；v0.2（2026-12-07）根据新确认的 DEC-13/14 和 NFR-11～17 增加分辨率适配、空间分析、资源平衡、独立后端、测量与专项测试，未执行软件验收。
 
 ## 1. 设计范围与约束
 
-本文细化概要设计，不修改 DEC-01～DEC-12，不恢复已撤销的 FR-15，不增加实时录制、云处理、深度学习或通用非线性编辑。现有需求和概要设计尚为个人基线候选；文档冻结待决事项 DF-01 尚未确认（见 §16.1）。DF 属于文档过程事项，不属于需求 DEC 或业务开放问题 OP。编写本文并不意味着冻结上游文档、关闭 OP 或授权开始实现。若本文与上游有冲突，以上游为准，记录冲突并先处理，不自行改变需求。
+本文细化概要设计，保留 DEC-01～DEC-12 并落实本轮正式新增的 DEC-13/14，不恢复已撤销的 FR-15，不增加实时录制、云处理、深度学习或通用非线性编辑。现有需求和概要设计尚为个人基线候选；文档冻结待决事项 DF-01 尚未确认（见 §16.1）。DF 属于文档过程事项，不属于需求 DEC 或业务开放问题 OP。编写本文并不意味着冻结上游文档、关闭 OP 或授权开始实现。若本文与上游有冲突，以上游为准，记录冲突并先处理，不自行改变需求。
 
-确定的技术路线为 Windows 原生桌面 C++/Win32、OpenCV 模板匹配、FFmpeg C API、CPU 独立运行与可选 GPU。建议的 C++20、MSVC、CMake/vcpkg、Direct2D/DirectWrite、JSON、Windows x64、默认编码器和资源预算仍按 OP-01～OP-08 的门禁验证。本文的类名、接口、字段、伪代码和配置扩展是实现草案，不代表现有源码、已发布 ABI、已经锁定的依赖版本或已经通过的测试。文中所有数值示例不是实测阈值或性能承诺。
+确定的技术路线为 Windows 原生桌面 C++/Win32、OpenCV 模板匹配、FFmpeg C API、CPU 独立运行与可选 GPU。广泛分辨率兼容及默认 BALANCED 已确认；识别精度、源时间轴、选定剪辑边界及输出质量为前置约束，性能策略不得隐式修改这些语义。建议的 C++20、MSVC、CMake/vcpkg、Direct2D/DirectWrite、JSON、Windows x64、默认编码器和资源预算仍按 OP-01～OP-08 的门禁验证。本文的类名、接口、字段、伪代码和配置扩展是实现草案，不代表现有源码、已发布 ABI、已经锁定的依赖版本或已经通过的测试。文中所有数值示例不是实测阈值或性能承诺。
 
 文档采用单人项目维护方式：一个权威需求追踪矩阵、一份业务开放项台账（均在需求文档）；本文 §15.1 仅提供详细设计导航映射，不维护另一份验收状态。文档冻结过程事项单列于 §16.1，不另设审批、干系人或团队流程。
 
@@ -75,6 +76,7 @@ vcpkg.json
 | acgv_app | 上述业务库；任务调度、命令与应用协调 |
 | acgv_ui / auto-cut-game-video | app、Win32/Common Controls、候选渲染和音频后端；桌面入口 |
 | acgv_unit_tests / acgv_integration_tests | 对应业务库；无需 Win32 窗口，可由 CTest 运行 |
+| acgv_bench（候选独立命令行测试程序） | 复用业务库及测量器，模块/端到端基准，无需启动 GUI；不作为最终用户的 ffmpeg.exe 替代调用 |
 
 不允许 core 或业务库依赖 UI。media 和 export 中的 FFmpeg 句柄、vision 中的 OpenCV 临时对象留在各自实现；跨模块交换稳定的值类型与带所有权的只读图像。storage 不直接启动任务，temporal 不直接打开文件。图形界面仅通过 app 调用业务接口。
 
@@ -141,7 +143,7 @@ ID 采用不随显示名称或列表排序变化的稳定字符串（候选 UUID
 | FrameBoundary | 源和流身份、timelineRevision、帧开始或 EndOfMedia 标识、可验证显示帧索引与时间；不能用伪造帧标识表示 EOF |
 | GameProfile | schemaVersion、profileId、revision、name、referenceSize、templates、analysis、temporal、boundaries |
 | PatternTemplate | ID、事件类型、启用、参考帧来源、模板资产相对路径与哈希、参考尺寸及 sourceRoiPx、searchRoiNormalized、method、preprocess、threshold、coarseThreshold、scaleMode、scales |
-| FrameDetection | analysisId、FrameKey、templateId、phase、status、optional score/bbox/scale、scoreDirection、effectiveThreshold、diagnostic；Hit/Miss 均有真实有效分数及框，InvalidCandidate/Failed 不伪造分数 |
+| FrameDetection | analysisId、FrameKey、templateId、phase、status、optional score/bbox/scale、scoreDirection、effectiveThreshold、analysisGeometryRef、diagnostic；bbox 以源显示栅格表达，可附分析栅格原框；Hit/Miss 均有真实有效分数及框，InvalidCandidate/Failed 不伪造分数 |
 | FrameCoverage | analysisId、显示帧区间或可验证帧标识、相位、是否已实际匹配及原因；覆盖可按模板及类别计算 |
 | PatternInterval | ID、eventType、firstHit、lastHit、optional endBoundary、distinctHitCount、templateIds、各模板最佳证据、覆盖与边界质量、confirmation、diagnostics |
 | GameEvent | eventId、intervalId、eventType、anchorFrame、anchorRule、confirmation、conflictIds、diagnostics |
@@ -203,11 +205,13 @@ readNext 的 EOF 是成功的终止结果，与 Error、Cancelled 不同。match
 | ReadOutcome | 带标签的 variant：Frame(DecodedFrame) 或 EndOfStream(EOF 信息、可选已验证末边界) | 仅真 EOF 产生 EndOfStream；重复读取已到 EOF 的会话不得产生新帧，直到重新 seek 或打开；错误与取消走 Result 的 Error 分支 |
 | SeekTarget | 带标签的目标：MediaTime（统一相对时间及时间基）、DisplayIndex、FrameKey 或 EndOfMedia；含源/流/timelineRevision、定位要求 Exact 或 PreviewApproximate | 每次仅一种目标；精确定位须可验证目标；近似仅用于显式允许的预览，禁止用来生成帧精确导出边界 |
 | SeekOutcome | 带标签的 LocatedFrame(DecodedFrame、请求目标、实际 FrameKey、定位质量 Exact/Approximate、可选偏差、诊断) 或 AtEnd(已验证 EndOfMedia) | 返回已定位的真实画面，后续 readNext 从其后的下一显示帧继续，不重复目标帧；AtEnd 后 readNext 返回 EOF；Exact 请求不能以 Approximate 成功替代；不可靠或失败定位返回 Error，原位置不保证保留 |
-| ImageFormat | 分析栅格 Size、pixelFormat、通道数/色彩约定、displayTransform、formatEpoch | 与 DecodedFrame 的像素及显示坐标一致；变更使相关模板缓存重新校验 |
+| ImageFormat | 当前处理栅格 Size、pixelFormat、通道数/色彩约定、displayTransform、formatEpoch、可选 AnalysisGeometry | 原生解码/截图使用源显示栅格；分析图经明确变换与源 FrameKey 关联；变更使相关模板缓存重新校验 |
+| AnalysisGeometry | sourceDisplaySize、activeRect、sourceSearchRect、analysisSize、实际比例、栅格偏移、插值、formatEpoch、phase | 明确源/分析栅格双向映射；任何空间处理不改变 FrameKey/PTS；原始 ROI 及输出仍在源坐标 |
+| PerformanceSettings / EffectiveResourcePlan | mode、请求及已解析线程/并发/队列/预算、后端策略、设备及实际选定方案、质量约束、选择/回退依据 | 独立于 GameProfile 的资源配置；任务开始生成快照；可在不改变质量与证据语义时调度调整并记日志 |
 | ProfileSnapshot | 只读 GameProfile、profileId/revision、内容哈希、已验证的资产引用 | 任务开始冻结；后续 GUI 修改不影响已提交任务 |
 | PreparedTemplate | templateId、profile revision/asset hash、ImageFormat、合法尺度缓存、方法、方向、有效阈值及退化检查统计 | 无共享可写临时缓冲；所有者保证缓存生命周期 |
 | PreparedTemplates | profile/format 身份、按模板 ID 索引的不可变 PreparedTemplate 集合、准备诊断 | 可共享的缓存快照；启用模板无合法候选尺度等前置条件错误须在 prepare 报出，不当作 Miss |
-| AnalysisOptions | 策略 DENSE/COARSE_TO_FINE、冻结的参数、后端及资源预算 | 与 profile 一致；仅显式、合法的任务配置可覆盖；实际参数记录至 manifest |
+| AnalysisOptions | 策略 DENSE/COARSE_TO_FINE、逐相位空间配置、冻结的参数与质量约束、EffectiveResourcePlan | 与 profile 一致；仅显式、合法的任务配置可覆盖；实际参数、空间映射、资源/后端调整记录至 manifest |
 | AnalysisSink / OrderedEvidence | 按源和 analysisId 分页提交的 FrameBatchResult、FrameCoverage、索引、终态；只读有序迭代器/证据引用 | sink 失败返回明确 Error；已提交的记录可追溯；缺失序列不得被当作阴性，见 §7 |
 | AnalysisSummary | analysisId、source/stream/timelineRevision、profile revision/hash、策略/后端、覆盖/统计、manifest EvidenceRef、告警、完成质量 | 正常完成返回 Succeeded 或 SucceededWithWarnings 对应的摘要；有序证据不包含全部像素；空事件不意味着无覆盖或任务失败 |
 | EventSet | analysis/source/stream/timeline/profile 身份、模式区间引用、confirmed/unconfirmed/ambiguous 事件、ConflictMarker 列表、覆盖质量、诊断 | 空事件集合是合法值；Unknown 或未确认候选保留，冲突标记不丢失；不因无匹配返回 Error |
@@ -286,9 +290,9 @@ on read error or cancel:
 
 ### 4.5 像素及显示坐标
 
-FFmpeg 解码原始格式可能为 YUV、多平面、不同 bit depth 或硬件帧。使用 swscale/适配器转换为明确的 BGR8 或 Gray8 分析缓冲；考虑源色彩空间、范围及显示变换；在 CPU 路径将硬件帧转为受支持的内存图像。对同一 profile 的参考帧和目标帧使用相同规范化规则。统一分析坐标为源显示方向下的像素栅格（不含 GUI 缩放与额外留黑），SAR 等显示比例只参与预览坐标映射；若实现选择另行重采样，需明确记录 transform 并保证参考与目标一致。旋转/翻转、裁切或格式变化引发 formatEpoch 变化，重新验证模板与缓存。不能支持的 HDR/色彩或显示变换组合明确标限制，不默默与参考图像混配。
+FFmpeg 解码原始格式可能为 YUV、多平面、不同 bit depth 或硬件帧。使用 swscale/适配器转换为明确的 BGR8 或 Gray8 分析缓冲；考虑源色彩空间、范围及显示变换；在 CPU 路径将硬件帧转为受支持的内存图像。对同一 profile 的参考帧和目标帧使用相同规范化规则。统一源显示坐标为源显示方向下的原始像素栅格（不含 GUI 缩放与额外留黑），SAR 等显示比例只参与预览坐标映射；空间分析栅格可独立缩小，必须记录 AnalysisGeometry 并保证模板与目标的空间转换一致（§5.3）。旋转/翻转、裁切或格式变化引发 formatEpoch 变化，重新验证模板与缓存。不能支持的 HDR/色彩或显示变换组合明确标限制，不默默与参考图像混配。
 
-截图取解码后统一分析坐标对应的原始显示像素（未经窗口缩放、UI 叠加或有损二次编码），生成无损 PNG。精确导出对源视频按所选编码方案转换，不把低分辨率匹配图像当输出视频。
+截图取完整原生源显示栅格（经统一方向、像素格式及色彩转换的规范化像素，未经空间分析降采样、窗口缩放、UI 叠加或有损二次编码），生成无损 PNG；不将转换后的 PNG 冒充源压缩码流或高位深 YUV 的逐字节拷贝。精确导出对源视频按所选编码方案转换，不把低分辨率匹配图像当输出视频。
 
 ## 5. Game Profile、模板资产与坐标编辑
 
@@ -348,7 +352,7 @@ FFmpeg 解码原始格式可能为 YUV、多平面、不同 bit depth 或硬件�
 
 ### 5.2 GUI ROI 变换及模板缩放
 
-令分析帧尺寸 W×H，预览实际内容矩形为 (ox,oy,dw,dh)（客户区设备像素，含 DPI、SAR、等比缩放/留边等映射）。在无旋转且分析图已统一方向时：
+令源显示栅格尺寸 W×H，预览实际内容矩形为 (ox,oy,dw,dh)（客户区设备像素，含 DPI、SAR、等比缩放/留边等映射）。在无旋转且分析图已统一方向时：
 
     px = (clientX - ox) * W / dw
     py = (clientY - oy) * H / dh
@@ -360,6 +364,50 @@ FFmpeg 解码原始格式可能为 YUV、多平面、不同 bit depth 或硬件�
 参考分辨率适配：参考尺寸 W0,H0，目标 W,H；比例 ax=W/W0, ay=H/H0。默认仅对 aspect ratio 在预声明容差内的尺寸作近似等比缩放（例如基准取 ax 并校验 ay），不无条件对 HUD 非等比拉伸。FIXED 使用 1；MULTI_SCALE 用基准比例乘候选集合。宽/高按确定的 nearest rounding 取正整数并去重相同尺寸，不能小于 1、越界或超过预算。超出宽高比支持范围的 profile 需提示更换配置/固定尺度；容差待 OP-02，不写死实验结论。缩小/放大的插值（建议 INTER_AREA / INTER_LINEAR）按测试记录，缓存键包含插值与算法版本。
 
 模板与参考截图关联；复制 profile 共享不可变哈希资产而非共享可变文件；编辑模板创建新资产，删除前检查其他 profile/工程快照引用。不能把用户源录像删除、搬移或覆盖。
+
+### 5.3 画幅、锚定 ROI 与空间分析配置（DEC-13）
+
+#### 5.3.1 坐标体系与能力检查
+
+每个输入动态读取 codedWidth/codedHeight、实际解码尺寸、像素格式、stride、SAR、方向/裁切和显示变换，构造 SourceDisplaySize（统一方向的原生显示像素栅格）。以实际解码缓冲为准，正整数宽高不是唯一合法条件：检查 FFmpeg 解码/编码能力、像素格式的子采样/对齐、OpenCV 可处理的尺寸、checked multiplication、资源上限、实际最大缓冲及模板合法性。不得使用分辨率白名单，也不得假定宽高必须为偶数；奇数尺寸和特殊格式由具体编解码器能力决定。必要时使用明确兼容的像素格式/编码组合；不能静默裁边、补边后把不同显示尺寸称为原样输出。
+
+每次 formatEpoch 变化重算有效区域、分析映射、尺度与缓存；无法支持的变化记录实际失败/未知覆盖，不能把它解释为 Miss。不同画幅的识别支持按 profile/变体和实际模板确定，不因源解码成功就宣布识别/导出成功。profile 变体可采用独立配置或同一 profile 多模板并保存其参考尺寸/有效区域；先用可验证适用条件选择启用模板，不凭设备分辨率猜测 HUD 布局。任何自动禁用模板必须有明确配置依据并在任务启动时展示；未授权不减少模板。
+
+#### 5.3.2 有效区域及锚点
+
+可选 schema v1 扩展（旧配置缺省保持原行为）：
+
+| 字段 | 约束与含义 |
+|---|---|
+| activeRegionNormalized | null/缺省表示源显示全帧；否则 [x,y,w,h] 为源显示栅格归一化矩形，值域及舍入遵循 §5.2；由用户配置，不自动裁除疑似黑边 |
+| templates[].referenceActiveSize | 可选参考有效区域尺寸，用于参考尺度基准；缺省为该模板参考显示尺寸 |
+| templates[].searchAnchor | null/缺省表示既有 searchRoiNormalized；否则含 xAnchor（LEFT/CENTER/RIGHT）、yAnchor（TOP/CENTER/BOTTOM）、offsetX/Y、width/height、units（NORMALIZED 或 PIXELS）、region（SOURCE 或 ACTIVE） |
+| templates[].searchRoiNormalized | 继续相对于完整源显示栅格；与非空 searchAnchor 互斥；显式空/缺省时全帧，不能因 activeRegionNormalized 非空而隐式缩小全帧搜索 |
+| templates[].scaleBasis | 可选 SOURCE 或 ACTIVE（缺省 SOURCE）；ACTIVE 用参考及目标有效尺寸适配，明确缺失参考信息时拒绝 |
+
+锚点公式：选定区域 R=(x0,y0,W,H)。令 a_x、a_y 由 LEFT/TOP=0、CENTER=1/2、RIGHT/BOTTOM=1 表示。若 NORMALIZED，则 dx=offsetX×W、dy=offsetY×H、w=width×W、h=height×H；若 PIXELS 则直接用源显示像素。矩形左上角为 (x0+a_x(W-w)+dx, y0+a_y(H-h)+dy)。对左右边界分别 floor/ceil，限制于区域并记录裁剪；完全越界、零面积或模板无法容纳时返回明确 InvalidConfig/Unsupported，部分裁边需在试匹配及任务计划显示。偏移可带符号，宽高必须正且有限；归一化尺寸建议不超过 1，像素尺寸受预算限制。已有 ROI 的定义不随有效区域自动改变。
+
+FIXED 在源显示坐标中保持模板原像素尺寸；REFERENCE_SIZE 按选定 SOURCE/ACTIVE 参考比例近似等比；MULTI_SCALE 在对应基准上乘有限尺度集合，不能无条件各轴拉伸 HUD。宽高比差异超过事先校验的容差时，提示使用 FIXED、独立适配的变体、有效区域或重新配置；已验证的超宽/竖屏布局可按锚定 ROI 匹配。实际 profile 参数待 OP-02，不做“任意模板适配任意画幅”的承诺。
+
+#### 5.3.3 原生及空间降采样
+
+在 GameProfile 的 analysis.spatial 中定义 dense、coarse、refine 三个独立阶段配置（概要设计 §5.2/5.3）。每个项如下：
+
+```json
+{
+  "dense": {"mode": "NATIVE", "maxWidth": null, "maxHeight": null},
+  "coarse": {"mode": "MAX_FIT", "maxWidth": 1280, "maxHeight": 720},
+  "refine": {"mode": "NATIVE", "maxWidth": null, "maxHeight": null}
+}
+```
+
+这只是待验证的空间/时间组合示例，不是默认或已校准的配置。缺省整个 spatial 或某个阶段均为 NATIVE；NATIVE 要求 maxWidth/Height 缺省或 null；MAX_FIT 至少一个正整数上限，另一可空，保持源长宽比，不放大。对源完整显示栅格 W×H，计算 s=min(1, maxWidth/W（若给出）, maxHeight/H（若给出）)，输出 Wa=max(1,floor(W×s))、Ha=max(1,floor(H×s))，用受检有理数取整避免超上限。记录实际 sx=Wa/W、sy=Ha/H；因整数舍入两者可略不同，严禁以理想 s 代替实际映射。若实际尺寸无法容纳有效模板或精度不达标，不把低分辨率结果当作真实阴性。
+
+建议基线先统一分析栅格后从中取映射 ROI；ROI 优先裁剪的优化必须采用一致的采样网格与必要插值边界/halo，或作为独立经验证的方案，不能因裁剪重置采样相位而悄然改变响应。按原生模板的合法源尺度先确定目标源像素尺寸，再按相同 sx/sy 转到分析栅格，记录插值/舍入；源模板资产不修改。ROI 边界按实际比例 floor/ceil 后取半开区域；分析坐标的最佳框 [xa,ya,xa+wa,ya+ha) 加上裁剪偏移，再逆映射到源显示坐标（left/top floor，right/bottom ceil，裁至合法源范围）。同时保存原始分析框、实际比例、舍入与置信/定位量化，不宣称低分辨率空间框逐像素精确。识别 FrameKey、PTS、帧号始终源媒体标识，不因空间缩小或预览而改变。
+
+举例：3840×2160 源、MAX_FIT 1280×720，分析栅格为 1280×720，实际比例均为 1/3；若源搜索框 [300,600)×[90,390)，映射为 [100,200)×[30,130)，其逆映射回原范围；非整除边界要依半开舍入记录量化误差。目标视频尺寸和源模板尺度适配是不同步骤。精确导出不使用这些图像，而读取源视频的选定显示帧。
+
+DENSE 仅使用 dense 空间设置与 threshold；COARSE_TO_FINE 的粗阶段使用 coarse 空间设置及 coarseThreshold（缺省复用 threshold），精阶段使用 refine 空间设置及 threshold。原生 DENSE CPU 是识别对照；可选低分辨率 DENSE/粗/精模式、不同 ROI 或阈值须按 OP-02/08 的独立样本验证，用户确认实际适用配置后才使用。原生及降采样阈值不能默认等价，若不同空间配置需不同阈值则保存独立 profile/变体或以后正式扩展 schema；本版仍沿用每模板 threshold/coarseThreshold，不自动调整。原始分辨率截图及 native 重新分析始终可用（受合法媒体与资源条件限制）。
 
 ## 6. OpenCV 模板匹配实现细节
 
@@ -414,7 +462,17 @@ return FrameDetection(Hit or Miss, score, bbox, scale, method, phase)
 
 每帧按启用模板顺序产生一个结果。多个模板共享预处理图像、同一区域积分图及尺寸缓存，但各自阈值和证据保留。UI 可显示某模板的最高响应、合法/非法候选数量、匹配框、阈值、方向、是否命中及警告；短区间试匹配走同一 CPU 算法，不改变正式分析结果或 profile，保存操作才建立新 revision。
 
-可选 GPU 实现 `ITemplateMatcher` 的同一行为契约。OpenCV CUDA 的具体方法、类型、内存及掩码支持按锁定版本实际验证；若无法完成有效性检查或保持数值语义，回退 CPU。GPU 结果在阈值附近使用锁定的数值容差和明确策略（建议临界值 CPU 重算），不能用不同方向/阈值生成不一致的业务判定。后端失败记录任务/帧/原因；CPU 重试为同一逻辑检测记录，不产生重复命中。GPU 匹配与硬件解码/编码能力独立。
+可选 GPU 实现 `ITemplateMatcher` 的同一行为契约。OpenCV CUDA 的具体方法、类型、内存及掩码支持按锁定版本实际验证；若无法完成有效性检查或保持数值语义，按 §12.4 的开关及回退许可选择等价 CPU 路径，否则明确失败。GPU 结果在阈值附近使用锁定的数值容差和明确策略（建议临界值 CPU 重算），不能用不同方向/阈值生成不一致的业务判定。后端失败记录任务/帧/原因；获准的等价 CPU 重试为同一逻辑检测记录，不产生重复命中。GPU 匹配与硬件解码/编码能力独立。
+
+### 6.4 低开销匹配、分块与缓存复用
+
+优先减少已授权搜索区域、共享同一 phase/formatEpoch 的灰度或 BGR 转换、按模板/尺度复用缓存及工作区；不能为降低资源自动将 BGR 改为 GRAY、删尺度、缩 ROI、跳帧或改阈值。预处理及响应工作区尽量按需分配、释放或限额 LRU；积分图可按搜索区域、通道、方法和帧共享，只为需要的统计量计算。CCOEFF 需要 sum/sumSq，CCORR/SQDIFF 仅需要能量；采用经过溢出/数值验证的存储精度。多模板串行复用响应图优先于无界并行，记录实际分配字节而非仅以 W×H 估计。
+
+对 W×H、模板 w×h 的合法搜索栅格，响应元素数 R=(W-w+1)(H-h+1)，response 约 4R 字节；两张 64 位单通道积分图约 16(W+1)(H+1) 字节（多通道乘实际通道数，方法不同可减少）。例如 4K 灰度全帧、很小模板：图像约 7.91 MiB，响应图上界约 31.64 MiB，两张积分图约 126.66 MiB，合计约 166 MiB，仅是理论像素/工作区估算，不含 stride、OpenCV/FFmpeg、并发与驱动。640/720p 或小 ROI 实测收益不能由该公式直接推断。
+
+当单张响应图/积分图超工作区预算时，考虑按候选位置分块而非改变搜索空间。令输出候选网格 [0,W-w+1)×[0,H-h+1)，将其分割为互不重叠矩形 [x0,x1)×[y0,y1)。输入块覆盖 [x0,x1+w-1)×[y0,y1+h-1)，含模板所需右下 halo；局部 matchTemplate 得到恰好该候选块的响应，局部有效性检查和坐标映射与全局一致。跨块按原方法的分数比较及稳定 scale/y/x tie-break 求全局合法极值，每个候选只评估一次。处理块可逐个释放复用内存；边缘、奇数尺寸、退化候选及跨块模板必须测试。库内部算法/积分图舍入可能因块大小产生差异，按锁定容差比较分数、极值、阈值判定；未经等价验证不自动替换原生基线。无法满足预算或等价性时排队/减并发/明确 ResourceExhausted，不缩搜索范围。
+
+PreparedTemplate 缓存键追加 phase、AnalysisGeometry、active region、实际整数尺寸、采样/插值、tile algorithm revision（如启用）及 profile 适用变体。匹配统计增加 response 候选数、合法/非法数、tile count、实际工作区峰值、转换/上传/下载成本。分块、缓存复用、CPU SIMD 优化和 GPU 后端比较必须以同一任务的准确性门槛及端到端测量为前提。
 
 ## 7. 检测流水线与粗细两阶段算法
 
@@ -676,6 +734,12 @@ flowchart TD
 
 顺序：创建 temp → 写头/数据/尾 → 关闭 IO → 独立验证 → 在同目录以不覆盖方式提交最终文件（Windows 原生无替换移动，具体原子行为和长路径能力需验证）→ 记录成功。最后提交前再检查源身份及路径冲突；若外部进程抢占目标，返回 Conflict，绝不覆盖。取消在提交前检查；进入不可中断提交区后，以实际是否已提交决定终态，不能既产生已提交输出又报告「无文件」；清理/留存临时文件的结果记录。磁盘不足、编码失败、验证失败不得覆盖原始录像或现有输出。
 
+### 10.7 输出显示属性与同质量约束
+
+ClipRequest/ExportPlan 记录源 coded/display size、SAR/方向/色彩属性、用户选择的编码器、quality/bitrate/preset 与约束、计划输出 coded/display size 和所有变更及确认。默认保持源显示栅格大小、方向与显示宽高比；已应用方向变换时等价重建元数据，避免二次旋转。快速复制保持码流内容（仅允许必要无损封装/BSF）；精确重新编码有损时不能声称源像素完全不变，需用 OP-05/08 锁定的质量指标、颜色处理和同步要求验收。对奇数尺寸、非标准 SAR、HDR/高 bit depth、动态尺寸等，先查询并实测支持的组合；不能原样保留则明确拒绝或列出经用户批准的替代编码器/转换，不静默取偶数、降低分辨率、裁切或改变颜色。分析/预览分辨率不得参与编码尺寸计算。
+
+性能比较使用固定源帧区间、输出尺寸/显示属性和质量条件。软件和硬件编码器的 CRF/CQ/QP 或 preset 数值不可直接视为同等质量；应对解码后同一源帧按锁定色彩/对齐口径比较质量（例如 PSNR/SSIM，并辅以视觉/特定内容检查）、输出码率/大小及同步，候选需通过质量门槛后才比较速度和资源。若原质量不可由另一后端满足，不因 AUTO 自动启用。快速与精确模式边界/压缩语义不同，分别报告，不以快速模式冒充帧精确加速。
+
 ## 11. Win32 GUI、预览与交互详细设计
 
 ### 11.1 窗口组织
@@ -707,6 +771,14 @@ UI 事件（WM_COMMAND、WM_NOTIFY、WM_PAINT、WM_SIZE、WM_DPICHANGED 等）�
 时间轴屏幕 x 位置对应当前 viewport [t0,t1)，按有理数媒体时刻或经过检查的 GUI 转换映射；绘制大量命中时按像素聚合显示（只为渲染，不改变证据），放大后逐帧显示。拖动 start/end 边界先预览候选时间，松开时经 BoundaryResolver 对齐至实际帧，提交单条 EditCommand；区间 invalid 时显示错误，不静默交换 start/end。可通过输入帧号或 PTS 定位（仅在可靠索引存在时）。
 
 ROI 编辑冻结当前帧，分别选择「模板 ROI」与「搜索 ROI」模式，显示坐标、模板裁片和归一化搜索区域；保存时通过 profile 校验。试匹配使用独立轻量任务及当前 profile draft 快照。异常候选显示证据、缺失边界及重叠对象，用户可选择实际帧补全、重新配对、排除或确认。快速模式显示预计实际切割边界和偏差，用户可切换精确模式；遇未确认流排除则先显示具体清单。批量导出只选择合法且已授权的对局。
+
+### 11.5 屏幕/DPI 自适应及资源控制界面
+
+建议应用 manifest 与线程 DPI 上下文采用 Per-Monitor V2（目标 Windows 支持范围按 OP-06 验证）。使用显示器实际工作区而非全屏像素或固定 1080p；Win32 客户区尺寸和控件布局使用明确的逻辑单位/DPI 转换。处理 WM_DPICHANGED 的建议窗口矩形、WM_SIZE、显示器配置变化和最大化/还原；重建 DPI 相关渲染资源、字体、图标、视频内容矩形与 ROI 逆映射。正常工作区多面板并列；窄/低工作区折叠非核心侧栏或切换标签，滚动/键盘保证导入、播放、截图、ROI、区间修正、分析、取消、导出可达，不强制固定像素最小窗口超出工作区。具体 DIP 切换断点在 P5 实测锁定；高 DPI 的 720p 可能实际可用逻辑面积很小，未支持组合须如实报告。
+
+DPI/预览变更只影响渲染映射，不重新采样原始截图或改 profile、FrameKey、搜索区域、输出设置。跨不同 DPI 显示器移动窗口时若正在拖动 ROI，建议取消当前手势并按保存的源坐标重绘，避免混用坐标系。专项 PT-07 验证鼠标/键盘可达性、跨屏及源像素对应；不是已经完成兼容性测试。
+
+设置界面提供 BALANCED（默认）、LOW_RESOURCE、HIGH_PERFORMANCE、CUSTOM 及高级线程/并发/预算，独立显示解码/模板匹配/编码后端和实际能力、回退原因；空间分析配置位于 profile/分析页，质量和编码配置位于导出页，不能由资源模式开关隐式修改。任务页显示请求与有效配置、实时或采样资源指标、处理进度和不可测状态，避免过高刷新频率本身成为负担。
 
 ## 12. 任务调度、并发、资源预算及错误恢复
 
@@ -740,7 +812,50 @@ stateDiagram-v2
 
 JobProgress 含 phase、processedDisplayFrames、decodedFrames、matchedFrames、matchedTemplateCalls、processedMediaTime、optional total、elapsed、warnings；总量未知使用不定进度。粗扫、精扫、时序、导出、验证分阶段显示；局部精扫窗口扩张会增加工作量，不虚构固定分母。Succeeded/验证提交完成前不显示最终成功。使用 steady_clock 测量耗时，各并行 worker 耗时总和与墙钟耗时分开统计。
 
-每次失败提供 ErrorCode、消息、源/流/帧/路径/字段位置、底层库错误、任务终态、可否重试及部分结果位置。单帧异常和整个任务失败明确区分。对媒体断裂或读取错误首版采取保守终止/保留 Partial 策略，不跨不可恢复区间伪造检测。任务取消或重试时保留已完成的其他视频结果；清理失败也要记录。GPU 失败按 §6.3 回退，不把 GPU 失败误作检测 Miss。
+每次失败提供 ErrorCode、消息、源/流/帧/路径/字段位置、底层库错误、任务终态、可否重试及部分结果位置。单帧异常和整个任务失败明确区分。对媒体断裂或读取错误首版采取保守终止/保留 Partial 策略，不跨不可恢复区间伪造检测。任务取消或重试时保留已完成的其他视频结果；清理失败也要记录。GPU 失败按 §6.3/12.4 的开关及回退许可处理，不把 GPU 失败误作检测 Miss。
+
+### 12.4 运行模式、资源配置与 BALANCED 选择
+
+运行设置（独立于 GameProfile，未发布 schema v1 草案）示例：
+
+```json
+{
+  "schemaVersion": 1,
+  "performance": {
+    "mode": "BALANCED",
+    "maxConcurrentAnalysisJobs": null,
+    "maxConcurrentExportJobs": null,
+    "maxMatchingThreads": null,
+    "decoderThreads": null,
+    "encoderThreads": null,
+    "frameQueueCapacity": null,
+    "memoryBudgetMiB": null,
+    "gpuMemoryBudgetMiB": null,
+    "hardwareDecoding": "AUTO",
+    "hardwareMatching": "AUTO",
+    "hardwareEncoding": "AUTO",
+    "allowCpuFallback": true
+  }
+}
+```
+
+null 表示 auto（不是无限制或零），上述数字字段均可配置为正整数；解析后生成具体有限预算/并发/线程和队列上限（GPU 未用则不分配）。mode 枚举 BALANCED/LOW_RESOURCE/HIGH_PERFORMANCE/CUSTOM；自定义限额无论模式均不得突破。MiB 按 2^20 bytes 换算，检查溢出；GPU 共享内存与专用内存报告分开，预算针对可控分配，不能把共享内存全部当 VRAM。hardware* 独立枚举 OFF（CPU）、AUTO（可选择经验证后端）、ON（明确请求可用硬件后端）。allowCpuFallback 为 true 时 ON 不可用/运行失败可在等价质量条件下回退并告警；false 时 ON 不可用明确失败，AUTO 本身可选 CPU。不能保持精度/输出质量的回退不得静默执行；用户必须选择兼容策略。若导出中途切换编码器，应停止该临时文件，重新计划并从源重试完整导出，不混合不兼容码流。
+
+ResourceManager 建议接口：resolve(settings, capabilities, workload, constraints) -> EffectiveResourcePlan；tryReserve(resourceKind, bytes/tokens, jobId) -> Reservation（RAII）或等待/ResourceExhausted；release 随资源生命周期归还；snapshot 返回实际受控计量、高水位及系统遥测。预算包含解码/转换持有的帧、响应图/积分图、模板缓存、音频 FIFO、队列/乱序缓冲、预览、编码及任务临时对象；外部库/驱动内部内存只能估计/监测并预留余量，不能保证 OS 实测总量严格不超过该配置。跨任务共享总预算；避免所有 worker 同时持有部分资源又等待其余资源，按统一顺序或一次申请完整工作集，预算压力时先释放/缩减安全并发，再等待或失败。CPU 线程数与占用率不同；线程上限不是 CPU 百分比保证。可选节流以采样指标调整并发/等待，不能改识别覆盖或编码质量。
+
+BALANCED 决策流程：
+1. 收集能力：Windows/CPU 逻辑处理器及可用内存，FFmpeg 构建/codec/像素格式、硬件设备/驱动，OpenCV 后端/方法及实际传输能力；探测只证明可尝试，不能证明性能或准确性。
+2. 生成候选：同一已选检测策略、空间/模板参数、输出质量约束下的 CPU/GPU 组合、并发/线程、工作区复用/等价分块。只有用户明确允许且已通过独立精度/质量验证的替代配置才作为独立候选；未验证的粗采样、降采样或编码质量更改不进入默认自动选择。
+3. 剔除不满足媒体/设备/资源、准确性、帧边界、输出质量、音视频同步、GUI 响应约束的候选；缺少必要验证的后端不标可自动选择。
+4. 从同环境同工作负载实测可行候选中剔除被支配方案（耗时和资源均不优且至少一项更差）；比较墙钟耗时、累计 CPU 时间、CPU 利用率、RAM 峰值、GPU 引擎/内存等。BALANCED 采用专项 §6 的归一化成本规则（权重/容差在 OP-08 测试前锁定，不能声称已有最优数字）；LOW_RESOURCE 优先资源，HIGH_PERFORMANCE 优先时间，CUSTOM 遵用户约束。
+5. 缺测时采用保守的有界 CPU 基线（候选：单分析、单导出、低并发且统一资源仲裁），实际有限数值由 P1 按设备与最小工作集验证；未具备证据不声称最优。保存选择、环境签名、候选数据、有效预算和原因。设备/驱动/版本/codec/尺寸/profile/策略变化使不适用的比较缓存失效；运行中可只调整语义等价的调度，记实际变化。
+6. 后端初始化或运行错误时按独立开关和回退策略处理；CPU 重算保持原 FrameKey、阈值及有效性检查；编码切换遵完整重试规则。没有合法候选时报告具体限制及可选操作，不能悄悄减帧、缩图、缩 ROI、降低输出质量或放松验收。
+
+### 12.5 性能测量接口及采样
+
+PerformanceCollector 建议输出 runId、阶段/任务、单调时间、源/策略/后端、工作量及定期 ResourceSample。CPU 使用进程累计 user+kernel 时间（候选 GetProcessTimes）求差；归一化 CPU 利用率为 ΔCPU_seconds/(Δwall_seconds×已声明的逻辑处理器基数)×100%，另记录未归一化核心等效百分比和累计 CPU 秒。不能以低 CPU 占用率推断低总 CPU 时间。RAM 同时记录 Working Set/PeakWorkingSet 与 Private Bytes/Commit（候选 GetProcessMemoryInfo 及采样），受控资源计量单独记录。
+
+GPU 按设备、引擎（Compute/3D/Video Decode/Video Encode/Copy）和可获得的进程归属采样（候选 Windows 性能计数器/PDH、DXGI 显存预算/使用量或经验证的厂商接口）；专用/共享 GPU 内存分开。不能将异构引擎利用率直接求和为一个百分比，不将设备总量冒充进程量；DXGI 的进程相关预算/使用与实际专用/共享遥测分别标明口径。驱动/计数器不可用标 N/A 和原因，记录采样间隔/方法、短任务峰值漏采风险及测量开销。能耗若有可比设备遥测可选记录，不能由 CPU/GPU 百分比直接推导。GUI 与 benchmark 可使用相同采集接口；详细协议与结果 schema 见专项 §5/7。
 
 ## 13. 持久化、工程结构与交换格式
 
@@ -821,6 +936,10 @@ profile、project、analysis、exchange 各自 schemaVersion。当前 v1 仍是�
 
 每次执行记录 AT ID、子项、日期、代码提交、环境/依赖、夹具版本/哈希、配置、期望、实际、PASS/FAIL/BLOCKED/NOT_RUN 及证据路径，主状态维护在需求追踪表或其约定的结果入口。不得以文档检查替代软件验收。计时用 steady_clock，对 probe/decode、预处理、matchTemplate/有效性检查、粗/精扫描、temporal、编码、mux、验证、总耗时分别记录；并发阶段累计耗时与墙钟分开。记录峰值 RAM/显存、队列最高水位、CPU/GPU 后端、实际解码/匹配次数。AT-N04 的 GUI 响应预算、AT-F06 数值容差和 AT-F24 音视频时间容差应在相应用例执行前锁定，不事后修改标准。
 
+### 14.4 分辨率兼容与专项基准实现
+
+新增候选 acgv_bench，复用同一媒体、视觉、分析、时序及导出模块，不另写不同识别实现。命令行测试驱动读取固定 fixture manifest、profile、run configuration 与质量约束，可分别运行探测/解码、预处理/匹配、完整扫描、导出与端到端；参数、版本、环境和结果以 JSON/CSV/日志输出。GUI/DPI 及资源压力另用集成/人工用例，确保真实窗口、ROI 和跨屏切换。专项 [PERFORMANCE_TEST_PLAN.md](PERFORMANCE_TEST_PLAN.md) 定义 PT-01～PT-11、输入矩阵、基线、质量门槛、重复测量及结果格式；需求 §12 仍为唯一验收台账。新增 AT-N11～N17 的实现验证按专项执行，未实现/测试，不声明具体分辨率、GPU 或占用数字已经达标。
+
 ## 15. 实现顺序与详细设计覆盖
 
 开发阶段沿用概要设计 §15，不另设路线或改变优先级。下表给出实现单元与本文细节落点；验收状态仍以需求 §12 为准。详细设计级需求导航见 §15.1。
@@ -828,14 +947,14 @@ profile、project、analysis、exchange 各自 schemaVersion。当前 v1 仍是�
 | 阶段 | 预期交付/依赖顺序 | 本文设计章节 |
 |---|---|---|
 | P0 | 文档修订、详细设计草案、保留基线冻结决策 | §1,16 |
-| P1 | CMake/依赖锁定候选 → core → FFmpeg RAII/probe → decode/索引/seek → T-MEDIA 子项；记录 OP-06/07 | §2～4,14 |
-| P2 | profile/schema/资产 → CPU 模板匹配与有效性检查 → ROI/试匹配核心接口 → T-VIS；有真实样本再作 OP-01/02 结论 | §5～6,14 |
-| P3 | 有界检测流水线 → DENSE → 粗细策略 → 事件/配对/边界 → T-EVENT；OP-02/03 真实参数保留 | §7～8,12,14 |
-| P4 | ExportPlan/流策略 → 安全 remux → 精确视频/音频 → 输出事务/验证；OP-04/05 支持范围锁定 | §10,14 |
-| P5 | app/Win32 窗口 → 预览/ROI → 时间轴/人工修订 → 单视频端到端 | §9,11～12 |
-| P6 | 批量、持久化、任务恢复、错误注入；逐项验证 P0 需求 | §9,12～14 |
-| P7 | 交换格式、真实样本评估、性能、可选 GPU；关闭相应 OP 或记录未达标 | §6.3,12～14 |
-| P8 | 干净环境部署、回归、许可证及分发门禁 | §2,14,16 |
+| P1 | CMake/依赖锁定候选 → core → FFmpeg RAII/probe → decode/索引/seek → T-MEDIA 子项；记录 OP-06/07；PT-01/03 | §2～4,14 |
+| P2 | profile/schema/资产 → CPU 模板匹配与有效性检查 → ROI/试匹配核心接口 → T-VIS；有真实样本再作 OP-01/02 结论；PT-02/04 | §5～6,14 |
+| P3 | 有界检测流水线 → DENSE → 粗细策略 → 事件/配对/边界 → T-EVENT；OP-02/03 真实参数保留；PT-05 | §7～8,12,14 |
+| P4 | ExportPlan/流策略 → 安全 remux → 精确视频/音频 → 输出事务/验证；OP-04/05 支持范围锁定；PT-06 | §10,14 |
+| P5 | app/Win32 窗口 → 预览/ROI → 时间轴/人工修订 → 单视频端到端；PT-07 | §9,11～12 |
+| P6 | 批量、持久化、任务恢复、错误注入；逐项验证 P0 需求；PT-08 | §9,12～14 |
+| P7 | 交换格式、真实样本评估、性能、可选 GPU；关闭相应 OP 或记录未达标；PT-09/10 | §6.3,12～14 |
+| P8 | 干净环境部署、回归、许可证及分发门禁；PT-11 | §2,14,16 |
 
 接口可先以合成夹具验证，不因 OP-01 缺失停止 P1/P2 合成工作；不同阶段需有真实输入或平台能力时只阻塞对应验收，不能宣称阶段所有门禁已过。当前仓库仍无代码，本文不是实现进度报告。
 
@@ -882,6 +1001,13 @@ profile、project、analysis、exchange 各自 schemaVersion。当前 v1 仍是�
 | NFR-08 | D§2,3,10,14 | DD§2.1–2.2, DD§3.3–3.5, DD§14.1 | AT-N08 |
 | NFR-09 | D§5,13,14 | DD§3.2–3.5, DD§5.1, DD§6.2, DD§13.1–13.3, DD§14.2–14.3 | AT-N09 |
 | NFR-10 | D§1,15,17 | DD§2.1, DD§14.1, DD§15, DD§16.2 | AT-N10 |
+| NFR-11 | D§4,5.3,9,14.2 | DD§4.1, DD§4.5, DD§5.3, DD§10.7, DD§14.4 | AT-N11 |
+| NFR-12 | D§11.1,14.2 | DD§5.2, DD§11.5, DD§14.4 | AT-N12 |
+| NFR-13 | D§4,5.3,9,14.2 | DD§3.5, DD§4.5, DD§5.3, DD§6.4, DD§10.7, DD§14.4 | AT-N13 |
+| NFR-14 | D§12.1,14.2 | DD§7.1, DD§6.4, DD§12.2, DD§12.4, DD§12.5, DD§14.4 | AT-N14 |
+| NFR-15 | D§12.1,14.2 | DD§6.4, DD§10.7, DD§12.4, DD§12.5, DD§14.4 | AT-N15 |
+| NFR-16 | D§12.1,14.2 | DD§4.5, DD§6.3, DD§10.7, DD§12.4, DD§12.5, DD§14.4 | AT-N16 |
+| NFR-17 | D§12.1,14.2 | DD§2.1, DD§12.5, DD§14.3, DD§14.4 | AT-N17 |
 
 AT-R01 为真实录像验收，关联需求及阻塞状态见需求 §12.1；概要设计 §14.1 对应本文 §14.2～14.3，并涉及 §5～8 的配置、匹配、检测及时序实现。该验收仍需 OP-01/02/03/08，不能以合成夹具或文档索引通过代替。
 
@@ -892,18 +1018,18 @@ AT-R01 为真实录像验收，关联需求及阻塞状态见需求 §12.1；概
 | OP | 详细设计中的影响 | 何时处理 |
 |---|---|---|
 | OP-01 | 游戏 profile、模板实际可识别性、真实数据 | P2 真实验证前由用户提供合法可用录像/截图；合成验证可先做 |
-| OP-02 | 尺度/宽高比、方差警告、模板阈值、采样/窗口 | P2/P3 用调参集校准；不能达到目标时先报告，不擅自换算法 |
+| OP-02 | 尺度/宽高比、锚定 ROI、有效区域、方差警告、模板阈值、空间与时间采样/窗口 | P2/P3 用调参集校准、独立测试；不能达到目标时先报告，不擅自换算法或启用降采样 |
 | OP-03 | FIRST_HIT/LAST_HIT、Unknown/冲突、时长/偏移、结算保留 | P3/P5 游戏专用默认值前；保守策略为本文建议 |
 | OP-04 | 原点、可靠时间戳、seek、快速随机访问及对齐偏差 | P1 做基础验证，P4 锁定支持范围及偏差 |
-| OP-05 | 容器/编码器、音轨/字幕/附件策略、有声同步容差 | P4 前完成候选验证；需要变更需求或排除内容时由用户明确裁决 |
-| OP-06 | 工具链、Windows 最低版本、长路径、GPU/渲染 | P1 锁定 CPU 基线，P5 渲染/音频后端验证，P7 GPU 能力 |
+| OP-05 | 容器/编码器、奇数尺寸/显示属性、输出质量、音轨/字幕/附件策略、有声同步容差 | P4 前完成同质量候选验证；需要变更需求、降质或排除内容时由用户明确裁决 |
+| OP-06 | 工具链、Windows 最低版本、长路径、GUI/DPI、编解码及 GPU/遥测能力 | P1 锁定 CPU/媒体基线，P5 屏幕支持，P7 GPU 与遥测能力 |
 | OP-07 | 实际依赖版本、项目许可证、链接与分发 | P1 记录构建清单，P8 发布前由用户决定项目许可证并完成审查 |
-| OP-08 | 数值容差、数据集、性能/内存预算、验收口径 | 各自测执行前锁定相应容差；P7 正式真实/性能评估前 |
+| OP-08 | 数值容差、数据集、性能/内存预算、质量门槛、平衡权重及验收口径 | 各自测执行前锁定相应容差；P7 正式真实/性能评估前完成专项比较 |
 
 ### 16.1 当前需用户确认的事项
 
-- **DF-01（文档冻结待决事项，OPEN）**：是否将《需求分析 v0.2》《概要设计 v0.2》及复评修订后的《详细设计 v0.1》确认为个人项目文档基线。该事项属于项目文档状态管理，不是新增业务需求决策，不占用 DEC 编号，也不增设业务 OP；现有 DEC-01～DEC-12 及 OP-01～OP-08 不变。用户尚未明确确认冻结。待用户决定后，记录确认日期、版本/提交及基线状态；保留尚未关闭的业务开放问题。未确认时三份文档均继续作为基线候选草案。
-- 本次详细设计未产生必须立即改变 DEC-01～DEC-12 的问题。建议的内部接口名、资产分块形式、保守 Unknown 处理、快速模式对齐候选、WASAPI/Direct2D、CMake 目标和测试组织均为可修订实现细节或既有 OP 的候选方案，不代表用户已选定。
+- **DF-01（文档冻结待决事项，OPEN）**：是否将《需求分析 v0.3》《概要设计 v0.3》《详细设计 v0.2》及配套专项方案 v0.1 确认为个人项目文档基线。该事项属于项目文档状态管理，不是新增业务需求决策，不占用 DEC 编号，也不增设业务 OP；现有 DEC-01～DEC-12 保留，DEC-13/14 为 2026-12-07 新确认并正式登记的业务决策（与历史未登记的冻结编号无关）；OP-01～OP-08 保留编号，按需求 v0.3 扩充验证范围。用户尚未明确确认冻结。待用户决定后，记录确认日期、版本/提交及基线状态；保留尚未关闭的业务开放问题。未确认时三份设计文档及专项方案均保持草案。
+- 本次详细设计落实已确认的 DEC-13/14，未产生必须立即改变原 DEC-01～DEC-12 的问题。建议的内部接口名、资产分块形式、保守 Unknown 处理、快速模式对齐候选、WASAPI/Direct2D、CMake 目标和测试组织均为可修订实现细节或既有 OP 的候选方案，不代表用户已选定。
 
 未来若实际模板匹配无法满足业务目标、快速模式无法安全复制特定媒体、精确导出无法保留要求的时间轴、必须改变已确认需求/技术路线或出现分发许可选择，应立即向用户给出问题、证据、备选及推荐；未经确认不得擅自改用 YOLO、外部 FFmpeg CLI 或缩减已确认范围。可推迟的事项按 OP 台账处理，不要求用户在当前文档阶段提前给出所有参数。
 
@@ -913,4 +1039,4 @@ AT-R01 为真实录像验收，关联需求及阻塞状态见需求 §12.1；概
 
 实现时按锁定版本核对官方 API 和示例：[OpenCV 模板匹配接口](https://docs.opencv.org/4.x/df/dfb/group__imgproc__object.html)、[FFmpeg 库 API](https://ffmpeg.org/doxygen/trunk/index.html)、[FFmpeg 示例](https://ffmpeg.org/doxygen/trunk/examples.html)、[Win32 桌面应用文档](https://learn.microsoft.com/en-us/windows/win32/)。参考开源项目及复制限制沿用概要设计 §16。本文的 API 名称、流程与数值行为需通过实际构建和夹具验证，不把候选伪代码视作已编译代码。
 
-本轮仅按详细设计复评意见修订文档，所有源代码、测试及性能验证仍待后续阶段执行。
+本轮仅按新增分辨率与平衡性能需求修订详细设计及专项方案，所有源代码、测试及性能验证仍待后续阶段执行。
