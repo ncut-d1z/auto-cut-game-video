@@ -1,0 +1,21 @@
+Verified and extracted libavcodec-dev 7:7.1.5-0+deb13u1
+Verified and extracted libavformat-dev 7:7.1.5-0+deb13u1
+Verified and extracted libavutil-dev 7:7.1.5-0+deb13u1
+Verified and extracted libopencv-core-dev 4.10.0+dfsg-5
+Verified and extracted libopencv-core410 4.10.0+dfsg-5
+Verified and extracted libopencv-dev 4.10.0+dfsg-5
+Verified and extracted libopencv-imgcodecs-dev 4.10.0+dfsg-5
+Verified and extracted libopencv-imgcodecs410 4.10.0+dfsg-5
+Verified and extracted libopencv-imgproc-dev 4.10.0+dfsg-5
+Verified and extracted libopencv-imgproc410 4.10.0+dfsg-5
+Verified and extracted libopencv-photo410 4.10.0+dfsg-5
+Verified and extracted libopencv-shape410 4.10.0+dfsg-5
+Verified and extracted libopencv-stitching410 4.10.0+dfsg-5
+Verified and extracted libopencv-superres410 4.10.0+dfsg-5
+Verified and extracted libopencv-videostab410 4.10.0+dfsg-5
+Verified and extracted libopencv-viz410 4.10.0+dfsg-5
+Verified and extracted libswresample-dev 7:7.1.5-0+deb13u1
+Verified and extracted libswscale-dev 7:7.1.5-0+deb13u1
+Prepared supplemental prefix: /workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr
+Source environment: . /workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/environment.sh
+CMake option: -DOpenCV_DIR=/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu/cmake/opencv4

@@ -1,0 +1,6 @@
+[1/6] Building CXX object CMakeFiles/acgv_bootstrap.dir/src/app/main.cpp.o
+[2/6] Building CXX object CMakeFiles/acgv_core_tests.dir/tests/core/core_tests.cpp.o
+[3/6] Linking CXX executable acgv_bootstrap
+[4/6] Linking CXX executable acgv_core_tests
+[5/6] Building CXX object CMakeFiles/acgv_dependency_smoke.dir/tests/integration/dependency_smoke.cpp.o
+[6/6] Linking CXX executable acgv_dependency_smoke

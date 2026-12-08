@@ -41,7 +41,7 @@ DEC-13/14 登记广泛分辨率兼容和默认 BALANCED，DEC-15 登记 Windows 
 
 - `acgv_core`：带类型的稳定 ID、错误与 Result、受检整数运算、精确有理数时间比较/换算、半开帧区间、可选 PTS/帧身份、取消与 RAII。
 - `acgv_bootstrap --version / --self-check`：只验证工程启动与真实 core API；尚未实现最终 Win32 GUI 或视频工作流。
-- `acgv_core_tests`：六组独立运行期检查，Release 中仍有效；补充宿主 Debug/Release 的 CTest 均通过 2/2。
-- `acgv_dependency_smoke`：显式启用的 FFmpeg/OpenCV 链接与 API 验证入口，当前未执行，不计入已通过测试。
+- `acgv_core_tests`：六组独立运行期检查，Release 中仍有效；最新补充宿主 Debug/Release 的 CTest 均通过 3/3（包含依赖 smoke）。
+- `acgv_dependency_smoke`：实际通过 FFmpeg 五库链接、头文件/运行库版本核对、CPU OpenCV 模板定位与 PNG 无损往返；提供固定宿主开发包准备脚本和构建信息记录。
 
-本轮实际测试环境为 Linux/GCC，仅提供公共核心的补充工程证据；Windows 11/MSVC、媒体读取/匹配/导出与端到端验收仍待实施。命令、失败修复及限制见 [首批实现证据](docs/evidence/2026-12-08-p1-bootstrap.md)。
+实际测试环境为 Linux/GCC，提供公共核心和媒体依赖的补充工程证据；Windows 11/MSVC、固定 Windows vcpkg pin 及媒体读取/匹配/导出端到端验收仍待实施。命令、版本和限制见 [首批实现证据](docs/evidence/2026-12-08-p1-bootstrap.md) 与 [依赖验证证据](docs/evidence/2026-12-08-p1-dependencies.md)。

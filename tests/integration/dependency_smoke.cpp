@@ -19,6 +19,7 @@ extern "C" {
 #include <iostream>
 #include <memory>
 #include <stdexcept>
+#include <string_view>
 #include <vector>
 
 namespace {
@@ -34,8 +35,18 @@ void checkFfmpeg() {
     const std::array<unsigned, 5> versions{
         avformat_version(), avcodec_version(), avutil_version(),
         swscale_version(), swresample_version()};
-    for (const auto version : versions) {
-        require(version != 0, "FFmpeg library reported an invalid version");
+    constexpr std::array<unsigned, 5> headerVersions{
+        LIBAVFORMAT_VERSION_INT, LIBAVCODEC_VERSION_INT, LIBAVUTIL_VERSION_INT,
+        LIBSWSCALE_VERSION_INT, LIBSWRESAMPLE_VERSION_INT};
+    constexpr std::array<const char*, 5> names{
+        "libavformat", "libavcodec", "libavutil", "libswscale", "libswresample"};
+    for (std::size_t index = 0; index < versions.size(); ++index) {
+        const auto version = versions[index];
+        require(version == headerVersions[index],
+                "FFmpeg headers and linked runtime versions differ");
+        std::cout << names[index] << '=' << AV_VERSION_MAJOR(version) << '.'
+                  << AV_VERSION_MINOR(version) << '.' << AV_VERSION_MICRO(version)
+                  << " (headers match runtime)\n";
     }
 
     const auto releaseFormat = [](AVFormatContext* context) noexcept {
@@ -62,6 +73,8 @@ void checkFfmpeg() {
 }
 
 void checkOpenCv() {
+    require(cv::getVersionString() == CV_VERSION,
+            "OpenCV headers and linked runtime versions differ");
     cv::ocl::setUseOpenCL(false);
     cv::setNumThreads(1);
     cv::Mat source(6, 7, CV_8UC1, cv::Scalar{100});
@@ -86,10 +99,20 @@ void checkOpenCv() {
 
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
     try {
+        const bool printBuildInformation = argc == 2 &&
+            std::string_view{argv[1]} == "--build-information";
+        if (argc != 1 && !printBuildInformation) {
+            std::cerr << "Usage: acgv_dependency_smoke [--build-information]\n";
+            return 2;
+        }
         checkFfmpeg();
         checkOpenCv();
+        if (printBuildInformation) {
+            std::cout << "FFmpeg avcodec configuration:\n" << avcodec_configuration()
+                      << "\nOpenCV build information:\n" << cv::getBuildInformation() << '\n';
+        }
         std::cout << "Dependency smoke passed; full workflow/platform acceptance pending.\n";
         return 0;
     } catch (const std::exception& error) {

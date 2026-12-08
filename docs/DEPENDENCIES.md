@@ -39,3 +39,36 @@
 - [Microsoft vcpkg 版本规则](https://learn.microsoft.com/en-us/vcpkg/users/versioning)
 - [OpenCV 模板匹配 API](https://docs.opencv.org/4.x/df/dfb/group__imgproc__object.html)
 - [FFmpeg 库 API](https://ffmpeg.org/doxygen/trunk/index.html)
+
+## 5. Debian 13 补充开发环境（2026-12-08）
+
+为了在当前主机实际编译和运行媒体 C API 检查，新增一套与 Windows 清单分开的宿主开发依赖准备方式。当前主机已有 Debian FFmpeg `7:7.1.5-0+deb13u1` 和 OpenCV `4.10.0+dfsg-5` 运行库，但没有开发头文件和 CMake/pkg-config 元数据。脚本从固定 Debian snapshot 获取对应包，校验已登记 SHA256，再解压到用户目录；它不执行系统安装、不修改 `/usr`，也不更换 Windows vcpkg 基线。
+
+| 宿主组件 | 实际库/API 版本 |
+|---|---|
+| libavformat | 61.7.103 |
+| libavcodec | 61.19.101 |
+| libavutil | 59.39.100 |
+| libswscale | 8.3.100 |
+| libswresample | 5.3.100 |
+| OpenCV core / imgproc / imgcodecs | 4.10.0 |
+
+固定包清单为 [scripts/debian13-host-packages.json](../scripts/debian13-host-packages.json)，包含 18 个 Debian `amd64` 包的精确版本、snapshot URL、长度和 SHA256。来源是 `20261204T015000Z` 的 Debian trixie 与 trixie-security 包索引。清单包括五个 FFmpeg 开发包、四个 OpenCV 开发包、三个直接使用的 OpenCV 运行库，以及当前宿主缺失但官方 OpenCV CMake 全模块导出要求存在的六个运行库。其他未参与本项目链接的 OpenCV 导出路径引用现有同版本宿主文件，保持官方 CMake 配置不变。项目仍只链接 `core/imgproc/imgcodecs`，不因此增加识别算法或 GUI 后端。
+
+准备脚本只适用于具备上述运行库的 Debian 13 amd64 宿主，需要 Python ≥ 3.11 和 `dpkg-deb`；Python 用于开发环境准备，不是应用运行依赖。它在解压前调用五个 FFmpeg 库的版本 API 校验宿主与头文件版本，并拒绝缓存包的 SHA256 不一致。缓存、头文件、库、配置和原始证据都放在 Git 忽略的 `artifacts/host-dependencies/`；`--destination` 可指定其他用户可写位置。
+
+```sh
+python scripts/prepare_debian13_host_dependencies.py
+. artifacts/host-dependencies/environment.sh
+
+cmake -S . -B build/dependency-host-debug -G Ninja \
+  -DACGV_PORTABLE_DEV=ON -DACGV_BUILD_DEPENDENCY_SMOKE=ON \
+  -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Debug \
+  -DOpenCV_DIR="$ACGV_HOST_DEPENDENCY_PREFIX/lib/x86_64-linux-gnu/cmake/opencv4"
+cmake --build build/dependency-host-debug --parallel 2
+ctest --test-dir build/dependency-host-debug --output-on-failure
+```
+
+Release 使用独立目录并将 `CMAKE_BUILD_TYPE` 改为 `Release`。准备脚本生成 `prepared.json`（包清单哈希、实际宿主 FFmpeg 库哈希/API 版本、前缀和 OpenCV 配置位置）以及显式加载的 `environment.sh`。FFmpeg 动态库使用已经核对版本的宿主运行库；OpenCV 三个直接依赖来自解压包，其他间接运行依赖仍来自宿主。此目录不是独立可分发包，也不意味着构建可脱离该宿主复现。
+
+已实际执行的依赖 smoke、Debug/Release 及编译/运行版本核对，见 [P1 依赖证据](evidence/2026-12-08-p1-dependencies.md)；任务状态仍由 PROGRESS 维护。宿主的 FFmpeg 构建选项与 Windows 候选清单不同，包括宿主已经启用的 GPL/外部库选项；不能将这些结果作为 Windows vcpkg pin、Windows 11 实机、目标编码器选择或分发许可的验证。

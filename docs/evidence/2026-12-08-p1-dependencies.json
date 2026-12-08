@@ -1,0 +1,195 @@
+{
+  "date": "2026-12-08",
+  "timezone": "Asia/Singapore",
+  "scope": "P1-T02-S02 supplemental host dependencies; not Windows acceptance",
+  "baseCommit": "93010030b8d5c23f121af96e7662ca6a7deb7fad",
+  "implementationCommit": "Same commit as this evidence; identify by recorded source SHA256 values.",
+  "host": {
+    "os": "Debian GNU/Linux 13",
+    "architecture": "x86_64",
+    "compiler": "GCC 14.2.0",
+    "cmake": "4.5.1",
+    "ninja": "1.13.2.git.kitware.jobserver-pipe-1"
+  },
+  "dependencies": {
+    "ffmpeg": "7.1.5-0+deb13u1",
+    "opencv": "4.10.0",
+    "headerRuntimeVersionMatch": true,
+    "libavformat": "61.7.103",
+    "libavcodec": "61.19.101",
+    "libavutil": "59.39.100",
+    "libswscale": "8.3.100",
+    "libswresample": "5.3.100",
+    "hostPreparation": {
+      "scope": "Debian 13 amd64 supplemental host development only; not Windows/vcpkg validation",
+      "manifestSha256": "b7b3a25d7ee860d53c1ce584cc2a6a76e23e4844a58dc332e3dbf5c3abf3a04e",
+      "packageCount": 18,
+      "prefix": "/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr",
+      "hostRuntimeLibraries": [
+        {
+          "path": "/usr/lib/x86_64-linux-gnu/libavformat.so.61.7.103",
+          "apiVersion": [
+            61,
+            7,
+            103
+          ],
+          "sha256": "8cde31eb30ee1ccc7d3758f60fe46dc9f342c4c9fef98cef81ecf7b681b78eeb"
+        },
+        {
+          "path": "/usr/lib/x86_64-linux-gnu/libavcodec.so.61.19.101",
+          "apiVersion": [
+            61,
+            19,
+            101
+          ],
+          "sha256": "c01e80460c07b27883a61c53e549755b9ff052071a83f4912ff285168719219d"
+        },
+        {
+          "path": "/usr/lib/x86_64-linux-gnu/libavutil.so.59.39.100",
+          "apiVersion": [
+            59,
+            39,
+            100
+          ],
+          "sha256": "6c463f7e033438989533aea3c35e4c9a98fd6b0a637ddb8529733c0f3db1850a"
+        },
+        {
+          "path": "/usr/lib/x86_64-linux-gnu/libswscale.so.8.3.100",
+          "apiVersion": [
+            8,
+            3,
+            100
+          ],
+          "sha256": "eae84e83e4972297dec340cd77499b0ef50bef445b3b1dd0eb501bbd466d4f93"
+        },
+        {
+          "path": "/usr/lib/x86_64-linux-gnu/libswresample.so.5.3.100",
+          "apiVersion": [
+            5,
+            3,
+            100
+          ],
+          "sha256": "de57f190891cf107b9c2fb51fc7d45c02c6c652f6fc7992a3c26d1f16f371674"
+        }
+      ],
+      "hostLinksCreatedOrRequired": [
+        {
+          "local": "prefix/usr/lib/x86_64-linux-gnu/libavformat.so.61.7.103",
+          "host": "/usr/lib/x86_64-linux-gnu/libavformat.so.61.7.103"
+        },
+        {
+          "local": "prefix/usr/lib/x86_64-linux-gnu/libavcodec.so.61.19.101",
+          "host": "/usr/lib/x86_64-linux-gnu/libavcodec.so.61.19.101"
+        },
+        {
+          "local": "prefix/usr/lib/x86_64-linux-gnu/libavutil.so.59.39.100",
+          "host": "/usr/lib/x86_64-linux-gnu/libavutil.so.59.39.100"
+        },
+        {
+          "local": "prefix/usr/lib/x86_64-linux-gnu/libswscale.so.8.3.100",
+          "host": "/usr/lib/x86_64-linux-gnu/libswscale.so.8.3.100"
+        },
+        {
+          "local": "prefix/usr/lib/x86_64-linux-gnu/libswresample.so.5.3.100",
+          "host": "/usr/lib/x86_64-linux-gnu/libswresample.so.5.3.100"
+        }
+      ],
+      "openCvConfig": "/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu/cmake/opencv4",
+      "windowsVcpkgValidation": "NOT_RUN"
+    }
+  },
+  "results": {
+    "Debug": {
+      "ctestPassed": 3,
+      "ctestFailed": 0,
+      "coreGroups": 6,
+      "coreChecks": 196788
+    },
+    "Release": {
+      "ctestPassed": 3,
+      "ctestFailed": 0,
+      "coreGroups": 6,
+      "coreChecks": 196788
+    },
+    "dependencySmoke": [
+      "five FFmpeg libraries linked",
+      "exact time rescale/compare",
+      "RAII allocation/release",
+      "CPU template location",
+      "lossless PNG memory roundtrip",
+      "compiled header and runtime versions equal"
+    ],
+    "windows11": "NOT_RUN",
+    "windowsVcpkgPin": "NOT_RUN",
+    "fullAtAcceptance": "NOT_RUN"
+  },
+  "commands": [
+    {
+      "configuration": "Debug",
+      "step": "configure",
+      "exit_code": 0,
+      "log": "artifacts/validation/dependency-host/debug-configure.log"
+    },
+    {
+      "configuration": "Debug",
+      "step": "build",
+      "exit_code": 0,
+      "log": "artifacts/validation/dependency-host/debug-build.log"
+    },
+    {
+      "configuration": "Debug",
+      "step": "ctest",
+      "exit_code": 0,
+      "log": "artifacts/validation/dependency-host/debug-ctest.log"
+    },
+    {
+      "configuration": "Release",
+      "step": "configure",
+      "exit_code": 0,
+      "log": "artifacts/validation/dependency-host/release-configure.log"
+    },
+    {
+      "configuration": "Release",
+      "step": "build",
+      "exit_code": 0,
+      "log": "artifacts/validation/dependency-host/release-build.log"
+    },
+    {
+      "configuration": "Release",
+      "step": "ctest",
+      "exit_code": 0,
+      "log": "artifacts/validation/dependency-host/release-ctest.log"
+    },
+    {
+      "step": "build-information",
+      "exit_code": 0,
+      "log": "artifacts/validation/dependency-host/build-information.log"
+    }
+  ],
+  "sourceSha256LfNormalized": {
+    "CMakeLists.txt": "7fa8a9e23f1e77cca90c14d5a45f786d1e6e8aa5efad0ca3b53474d85abecb81",
+    "cmake/Dependencies.cmake": "13eacfe8c4a87296f5dd8b2a57bd0333c56f27adfbe2b18b2ed2ca4feb0e5036",
+    "cmake/ProjectOptions.cmake": "755a08a339fcd19366cafb28b38fc2d8083c7c026dbae4236a8c6bc17f7ddf60",
+    "tests/integration/dependency_smoke.cpp": "fd7399941e17aa1759060a37d672205ec0c5c417a86a8f1d0bed037f967b31c4",
+    "scripts/prepare_debian13_host_dependencies.py": "3b54e81c514d622b1461ae0317a79810171ee2e3b5ec2721809881ad8bef2417",
+    "scripts/debian13-host-packages.json": "b7b3a25d7ee860d53c1ce584cc2a6a76e23e4844a58dc332e3dbf5c3abf3a04e",
+    "vcpkg.json": "7e96f42708b93a22f7460629685debf2abe48f2fd90da2fbacb8be7077b325db"
+  },
+  "frozenBaselineSha256": {
+    "docs/REQUIREMENTS.md": "6b179b30005cb98d6b1cc6b963ce33fa23a8825db9f10c99db3f6558382dffa0",
+    "docs/DESIGN.md": "8d5555bd334402e3bfb03f9382b4237344b281f8e8922130180cf21354cdbf6a",
+    "docs/DETAILED_DESIGN.md": "50db7f7f5f7734e9265254ae129b1ae87ca50b1d49722201df65a6eda590693a",
+    "docs/PERFORMANCE_TEST_PLAN.md": "aa4476e0b216315e238e50d8dbf66eff6f442c9c31ee6071a5028a2e084869fc"
+  },
+  "evidenceSha256": {
+    "docs/evidence/logs/p1-dependencies-build-information.log": "acf4d9b91186a93ee730dbdfe9382a80c8f84aa127af938d89a87bfe2f2de041",
+    "docs/evidence/logs/p1-dependencies-debug-build.log": "9f287c3cde74174d66bfae3be3519b83dd3e86ae0c673c337cf71c0b2d99afac",
+    "docs/evidence/logs/p1-dependencies-debug-configure.log": "b70a45b1a34225d59bb734d57f368dfd1620c714c7c80636890e84b8adb1d30a",
+    "docs/evidence/logs/p1-dependencies-debug-ctest.log": "35b43d65fc47584ddd502251a9ff4c1f4f0c6785fe891d87e31c8b289b7bf62a",
+    "docs/evidence/logs/p1-dependencies-release-build.log": "bc4271e6d8ff0f51229823b62200d30fc4540e38622a5aebddaeaf46bda9537b",
+    "docs/evidence/logs/p1-dependencies-release-configure.log": "85ea0b9bf21d6abef2250ac8580fb48abbe50ce310c9fd6b65515dfd97f75ba3",
+    "docs/evidence/logs/p1-dependencies-release-ctest.log": "25be2faf84b615bcd11d0ac5eaf3cd83a6c8b0bcd100772040b59a737800a286",
+    "docs/evidence/logs/p1-dependencies-prepare.log": "c2142df23cea9fb7888a39478dabde375955e327fe491674622f63337b61986c"
+  },
+  "logNormalization": "Committed OpenCV build-information log removes trailing whitespace only; original output remains in artifacts/validation/dependency-host/build-information.log."
+}

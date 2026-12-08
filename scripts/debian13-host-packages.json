@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "scope": "Debian 13 amd64 supplemental host development only; not Windows/vcpkg validation",
+  "snapshot": "20261204T015000Z",
+  "packageIndexes": [
+    "https://snapshot.debian.org/archive/debian/20261204T015000Z/dists/trixie/main/binary-amd64/Packages.xz",
+    "https://snapshot.debian.org/archive/debian-security/20261204T015000Z/dists/trixie-security/main/binary-amd64/Packages.xz"
+  ],
+  "packages": [
+    {
+      "name": "libavcodec-dev",
+      "version": "7:7.1.5-0+deb13u1",
+      "architecture": "amd64",
+      "url": "https://snapshot.debian.org/archive/debian-security/20261204T015000Z/pool/updates/main/f/ffmpeg/libavcodec-dev_7.1.5-0+deb13u1_amd64.deb",
+      "size": 6449272,
+      "sha256": "36f190f54441bd3bac0eddcfa4713e41c3b41da6476ac9bb868cc3c9f027fe02"
+    },
+    {
+      "name": "libavformat-dev",
+      "version": "7:7.1.5-0+deb13u1",
+      "architecture": "amd64",
+      "url": "https://snapshot.debian.org/archive/debian-security/20261204T015000Z/pool/updates/main/f/ffmpeg/libavformat-dev_7.1.5-0+deb13u1_amd64.deb",
+      "size": 1411016,
+      "sha256": "73edfc824646be309a8379b2e7dd2faa3b9806815ae815651b8ec15f1088da0e"
+    },
+    {
+      "name": "libavutil-dev",
+      "version": "7:7.1.5-0+deb13u1",
+      "architecture": "amd64",
+      "url": "https://snapshot.debian.org/archive/debian-security/20261204T015000Z/pool/updates/main/f/ffmpeg/libavutil-dev_7.1.5-0+deb13u1_amd64.deb",
+      "size": 580148,
+      "sha256": "71aae526cbdb5fb55cb8269427769eca120308393f70590843ba4d1a1b6befdd"
+    },
+    {
+      "name": "libopencv-core-dev",
+      "version": "4.10.0+dfsg-5",
+      "architecture": "amd64",
+      "url": "https://snapshot.debian.org/archive/debian/20261204T015000Z/pool/main/o/opencv/libopencv-core-dev_4.10.0+dfsg-5_amd64.deb",
+      "size": 2013996,
+      "sha256": "06ecdfca0a8ce36c1120f5467d64ad258e128b03419c90dec90e863529d11927"
+    },
+    {
+      "name": "libopencv-core410",
+      "version": "4.10.0+dfsg-5",
+      "architecture": "amd64",
+      "url": "https://snapshot.debian.org/archive/debian/20261204T015000Z/pool/main/o/opencv/libopencv-core410_4.10.0+dfsg-5_amd64.deb",
+      "size": 1161608,
+      "sha256": "ddd73cfe62b22f44fa3448ee04433062fb8b84a3ffb86db2e0d691180667c1a3"
+    },
+    {
+      "name": "libopencv-dev",
+      "version": "4.10.0+dfsg-5",
+      "architecture": "amd64",
+      "url": "https://snapshot.debian.org/archive/debian/20261204T015000Z/pool/main/o/opencv/libopencv-dev_4.10.0+dfsg-5_amd64.deb",
+      "size": 95716,
+      "sha256": "2af94f845677c7769825959ce1aba1796f03a81f0f4666079348625c05fe035f"
+    },
+    {
+      "name": "libopencv-imgcodecs-dev",
+      "version": "4.10.0+dfsg-5",
+      "architecture": "amd64",
+      "url": "https://snapshot.debian.org/archive/debian/20261204T015000Z/pool/main/o/opencv/libopencv-imgcodecs-dev_4.10.0+dfsg-5_amd64.deb",
+      "size": 211636,
+      "sha256": "c4af24bbe24e588de336e241ef45b49354186a84f091fd011fbb2ce250d09a46"
+    },
+    {
+      "name": "libopencv-imgcodecs410",
+      "version": "4.10.0+dfsg-5",
+      "architecture": "amd64",
+      "url": "https://snapshot.debian.org/archive/debian/20261204T015000Z/pool/main/o/opencv/libopencv-imgcodecs410_4.10.0+dfsg-5_amd64.deb",
+      "size": 148380,
+      "sha256": "fd14ae1518456b67ca998a92c81bcae4c9e7da793893ef6caf405fa295887497"
+    },
+    {
+      "name": "libopencv-imgproc-dev",
+      "version": "4.10.0+dfsg-5",
+      "architecture": "amd64",
+      "url": "https://snapshot.debian.org/archive/debian/20261204T015000Z/pool/main/o/opencv/libopencv-imgproc-dev_4.10.0+dfsg-5_amd64.deb",
+      "size": 1871608,
+      "sha256": "7fca2f9b4298240100978ddbfd6f1c72954d4cbd0c847d2809658ffe1c4472fb"
+    },
+    {
+      "name": "libopencv-imgproc410",
+      "version": "4.10.0+dfsg-5",
+      "architecture": "amd64",
+      "url": "https://snapshot.debian.org/archive/debian/20261204T015000Z/pool/main/o/opencv/libopencv-imgproc410_4.10.0+dfsg-5_amd64.deb",
+      "size": 1458524,
+      "sha256": "64cfbf33689eea9165a7f52611655d35e8fee772f3cedaf791fefce9fa51c280"
+    },
+    {
+      "name": "libopencv-photo410",
+      "version": "4.10.0+dfsg-5",
+      "architecture": "amd64",
+      "url": "https://snapshot.debian.org/archive/debian/20261204T015000Z/pool/main/o/opencv/libopencv-photo410_4.10.0+dfsg-5_amd64.deb",
+      "size": 185596,
+      "sha256": "7529fe3a92024c4ad3b17595dffadf2ca0ea9f63987210c6ac77a08d4cf6ca2c"
+    },
+    {
+      "name": "libopencv-shape410",
+      "version": "4.10.0+dfsg-5",
+      "architecture": "amd64",
+      "url": "https://snapshot.debian.org/archive/debian/20261204T015000Z/pool/main/o/opencv/libopencv-shape410_4.10.0+dfsg-5_amd64.deb",
+      "size": 55772,
+      "sha256": "e0f5f378e7b486ea4fa3ea1f1f0280c7aa101509a9e031d0b5f63a47deba1b0b"
+    },
+    {
+      "name": "libopencv-stitching410",
+      "version": "4.10.0+dfsg-5",
+      "architecture": "amd64",
+      "url": "https://snapshot.debian.org/archive/debian/20261204T015000Z/pool/main/o/opencv/libopencv-stitching410_4.10.0+dfsg-5_amd64.deb",
+      "size": 197068,
+      "sha256": "3f76102a59615ea621d21e7d2e912ff79e33238e7ae9b0182cfc5af9590832ef"
+    },
+    {
+      "name": "libopencv-superres410",
+      "version": "4.10.0+dfsg-5",
+      "architecture": "amd64",
+      "url": "https://snapshot.debian.org/archive/debian/20261204T015000Z/pool/main/o/opencv/libopencv-superres410_4.10.0+dfsg-5_amd64.deb",
+      "size": 49924,
+      "sha256": "8548d207d955e7d9e60b132073b03311508820fa8e167823ba9a397366f9851b"
+    },
+    {
+      "name": "libopencv-videostab410",
+      "version": "4.10.0+dfsg-5",
+      "architecture": "amd64",
+      "url": "https://snapshot.debian.org/archive/debian/20261204T015000Z/pool/main/o/opencv/libopencv-videostab410_4.10.0+dfsg-5_amd64.deb",
+      "size": 77776,
+      "sha256": "996d4f40faab30e32bf4bd6ea2ef20e22bf866f30b8b11b052b9e681843472e8"
+    },
+    {
+      "name": "libopencv-viz410",
+      "version": "4.10.0+dfsg-5",
+      "architecture": "amd64",
+      "url": "https://snapshot.debian.org/archive/debian/20261204T015000Z/pool/main/o/opencv/libopencv-viz410_4.10.0+dfsg-5_amd64.deb",
+      "size": 126424,
+      "sha256": "9211d5b234a92156d31a668f77309ada21220709988b7066cba7e450b9d6c8b7"
+    },
+    {
+      "name": "libswresample-dev",
+      "version": "7:7.1.5-0+deb13u1",
+      "architecture": "amd64",
+      "url": "https://snapshot.debian.org/archive/debian-security/20261204T015000Z/pool/updates/main/f/ffmpeg/libswresample-dev_7.1.5-0+deb13u1_amd64.deb",
+      "size": 123620,
+      "sha256": "f1dc861dcdbcf61d757a0b7e7f189cf1695433a0935c3ceabcaf58709af2b51b"
+    },
+    {
+      "name": "libswscale-dev",
+      "version": "7:7.1.5-0+deb13u1",
+      "architecture": "amd64",
+      "url": "https://snapshot.debian.org/archive/debian-security/20261204T015000Z/pool/updates/main/f/ffmpeg/libswscale-dev_7.1.5-0+deb13u1_amd64.deb",
+      "size": 271216,
+      "sha256": "85cc0875936727d3ee12ebf1dad87ebef313e7cbc4287280fd4c362e539a3cd0"
+    }
+  ]
+}
