@@ -1,0 +1,220 @@
+{
+  "date": "2026-12-08",
+  "timezone": "Asia/Singapore",
+  "scope": "P1-T04-S01 local read-only probe; supplemental Linux validation",
+  "baseCommit": "8dfb8ed06e2f741ab438bd3c27ccf829fe6be49e",
+  "implementationCommit": "Same commit as this evidence; compiled inputs identified by source hashes.",
+  "environmentReference": "2026-12-08-p1-dependencies.json",
+  "results": {
+    "Debug": {
+      "ctestPassed": 4,
+      "ctestFailed": 0,
+      "probeGroups": 3,
+      "probeChecks": 45
+    },
+    "Release": {
+      "ctestPassed": 4,
+      "ctestFailed": 0,
+      "probeGroups": 3,
+      "probeChecks": 45
+    },
+    "windows11": "NOT_RUN",
+    "sequentialDecoder": "Not part of this checkpoint"
+  },
+  "fixtures": {
+    "source": "tests/media/fixture.cpp",
+    "matroska": {
+      "codec": "FFV1",
+      "pixelFormat": "bgr0",
+      "width": 65,
+      "height": 49,
+      "ptsMs": [
+        2000,
+        2040,
+        2080,
+        2120,
+        2160,
+        2200
+      ],
+      "path": "Chinese characters and spaces"
+    },
+    "mp4": {
+      "codec": "native MPEG4",
+      "pixelFormat": "yuv420p",
+      "width": 64,
+      "height": 48,
+      "ptsMs": [
+        0,
+        40,
+        80,
+        120,
+        160,
+        200,
+        240,
+        280,
+        320,
+        360,
+        400,
+        440,
+        480
+      ],
+      "packetReorderingObserved": true
+    },
+    "sourceReadOnlyCheck": "Full source byte equality before and after each probe",
+    "lifecycle": "Each test generates and removes its own temporary files; fixture definition hashes recorded, media binaries not retained"
+  },
+  "commands": [
+    {
+      "configuration": "debug",
+      "step": "configure",
+      "args": [
+        "cmake",
+        "--preset",
+        "portable-dev-media-debug",
+        "-DOpenCV_DIR=/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu/cmake/opencv4"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/media-probe/debug-configure.log"
+    },
+    {
+      "configuration": "debug",
+      "step": "build",
+      "args": [
+        "cmake",
+        "--build",
+        "--preset",
+        "portable-dev-media-debug",
+        "--parallel",
+        "2"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/media-probe/debug-build.log"
+    },
+    {
+      "configuration": "debug",
+      "step": "ctest",
+      "args": [
+        "ctest",
+        "--preset",
+        "portable-dev-media-debug",
+        "--verbose"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/media-probe/debug-ctest.log"
+    },
+    {
+      "configuration": "release",
+      "step": "configure",
+      "args": [
+        "cmake",
+        "--preset",
+        "portable-dev-media-release",
+        "-DOpenCV_DIR=/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu/cmake/opencv4"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/media-probe/release-configure.log"
+    },
+    {
+      "configuration": "release",
+      "step": "build",
+      "args": [
+        "cmake",
+        "--build",
+        "--preset",
+        "portable-dev-media-release",
+        "--parallel",
+        "2"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/media-probe/release-build.log"
+    },
+    {
+      "configuration": "release",
+      "step": "ctest",
+      "args": [
+        "ctest",
+        "--preset",
+        "portable-dev-media-release",
+        "--verbose"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/media-probe/release-ctest.log"
+    },
+    {
+      "configuration": "debug",
+      "step": "final-build",
+      "args": [
+        "cmake",
+        "--build",
+        "--preset",
+        "portable-dev-media-debug",
+        "--parallel",
+        "2"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/media-probe/debug-build.log"
+    },
+    {
+      "configuration": "debug",
+      "step": "final-ctest",
+      "args": [
+        "ctest",
+        "--preset",
+        "portable-dev-media-debug",
+        "--verbose"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/media-probe/debug-ctest.log"
+    },
+    {
+      "configuration": "release",
+      "step": "final-build",
+      "args": [
+        "cmake",
+        "--build",
+        "--preset",
+        "portable-dev-media-release",
+        "--parallel",
+        "2"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/media-probe/release-build.log"
+    },
+    {
+      "configuration": "release",
+      "step": "final-ctest",
+      "args": [
+        "ctest",
+        "--preset",
+        "portable-dev-media-release",
+        "--verbose"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/media-probe/release-ctest.log"
+    }
+  ],
+  "sourceSha256LfNormalized": {
+    "CMakeLists.txt": "ffa29dbb65a0726faf28f6cfdc3c0d3d399cb896844940e54e4bbadb6d13b69d",
+    "CMakePresets.json": "b0c77b5a65832a02b39074abbbeb3cf696507216342f5313a73deb7d25fde2d4",
+    "cmake/Dependencies.cmake": "13eacfe8c4a87296f5dd8b2a57bd0333c56f27adfbe2b18b2ed2ca4feb0e5036",
+    "include/acgv/media/probe.hpp": "68c638763c80d2552fab460c266e8aa825e2457eeffc2e13f6b413436fdb3d68",
+    "src/media/ffmpeg_internal.hpp": "b340b024270f9e900e967688950f46abad80e1e46b1125ea4d6f46aea7a8c8bf",
+    "src/media/input.cpp": "0aac25d89f2c03b622f0f5bdff29b882b4250fb92bea44525c8c0ea622e78d8c",
+    "src/media/probe.cpp": "96ada223982693dc7bed1ad03ee779755cbb10c46d48c9cbf3f13b2a7e670dac",
+    "tests/media/fixture.hpp": "75e8ac9d0bb9147b51640c7fba2e37f72bfeeb0cb138ccfe51e994af9d50e956",
+    "tests/media/fixture.cpp": "05df1aa52c224b94b3b605636959a01978fc47f7db2676a1a8e0a92d8f22d285",
+    "tests/media/test_support.hpp": "fe9ce583a1c44d326349adda0a4f63e515e4292df351eda5a2de5910cc863c49",
+    "tests/media/probe_tests.cpp": "bfe781518f5c0d232cf8714df87c972930a2d74bef1edbf3dcb5d89af291acf0"
+  },
+  "evidenceSha256": {
+    "docs/evidence/logs/p1-media-probe-debug-build.log": "4ed1913ebc76b4cca2bfe6543932e514a7031ccd11c9a2be7b36ca643fa67c11",
+    "docs/evidence/logs/p1-media-probe-debug-configure.log": "94a3508fad26b9b35eae42869ac945afc6767ef4dcc75b4c49190e86d93b0ca0",
+    "docs/evidence/logs/p1-media-probe-debug-ctest.log": "f04306ca431c66e27020dd2f81c8825f5b65ce6a5e148f983db5d661c35906ca",
+    "docs/evidence/logs/p1-media-probe-release-build.log": "2ba4e3b38b2cf604da33f2b383c65a4ae1c69cc809ee7e2b58723321c634e4b2",
+    "docs/evidence/logs/p1-media-probe-release-configure.log": "d6d52ecbbd8823743793330db7d5aa17e6538b9be881a5ff469ce6345d9e6f4a",
+    "docs/evidence/logs/p1-media-probe-release-ctest.log": "aeee14be0348c450bcc94b8f279b384d569d5c9094e82e6621e4340697710011"
+  },
+  "regressionsFixed": [
+    "An explicitly selected nonexistent video stream was initially ignored; probe now rejects it with InvalidArgument."
+  ]
+}

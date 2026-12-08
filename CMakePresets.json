@@ -15,7 +15,8 @@
         "ACGV_WARNINGS_AS_ERRORS": "ON",
         "ACGV_BUILD_BOOTSTRAP": "ON",
         "VCPKG_MANIFEST_MODE": "OFF",
-        "ACGV_BUILD_DEPENDENCY_SMOKE": "OFF"
+        "ACGV_BUILD_DEPENDENCY_SMOKE": "OFF",
+        "ACGV_BUILD_MEDIA": "OFF"
       },
       "name": "base"
     },
@@ -84,27 +85,49 @@
     {
       "name": "win11-x64-media-debug",
       "inherits": "win11-x64-debug",
-      "displayName": "Windows x64 media dependency smoke debug",
+      "displayName": "Windows x64 media module and dependency smoke debug",
       "description": "Opt-in pinned FFmpeg/OpenCV build; requires VCPKG_ROOT and network/dependency build access.",
       "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
       "cacheVariables": {
         "ACGV_BUILD_DEPENDENCY_SMOKE": "ON",
         "VCPKG_MANIFEST_MODE": "ON",
         "VCPKG_MANIFEST_FEATURES": "media-smoke",
-        "VCPKG_TARGET_TRIPLET": "x64-windows"
+        "VCPKG_TARGET_TRIPLET": "x64-windows",
+        "ACGV_BUILD_MEDIA": "ON"
       }
     },
     {
       "name": "win11-x64-media-release",
       "inherits": "win11-x64-release",
-      "displayName": "Windows x64 media dependency smoke release",
+      "displayName": "Windows x64 media module and dependency smoke release",
       "description": "Opt-in pinned FFmpeg/OpenCV build; requires VCPKG_ROOT and network/dependency build access.",
       "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
       "cacheVariables": {
         "ACGV_BUILD_DEPENDENCY_SMOKE": "ON",
         "VCPKG_MANIFEST_MODE": "ON",
         "VCPKG_MANIFEST_FEATURES": "media-smoke",
-        "VCPKG_TARGET_TRIPLET": "x64-windows"
+        "VCPKG_TARGET_TRIPLET": "x64-windows",
+        "ACGV_BUILD_MEDIA": "ON"
+      }
+    },
+    {
+      "name": "portable-dev-media-debug",
+      "inherits": "portable-dev-debug",
+      "displayName": "Supplemental host media debug",
+      "description": "Local media development using explicit host FFmpeg/OpenCV packages; not Windows acceptance.",
+      "cacheVariables": {
+        "ACGV_BUILD_DEPENDENCY_SMOKE": "ON",
+        "ACGV_BUILD_MEDIA": "ON"
+      }
+    },
+    {
+      "name": "portable-dev-media-release",
+      "inherits": "portable-dev-release",
+      "displayName": "Supplemental host media release",
+      "description": "Local media development using explicit host FFmpeg/OpenCV packages; not Windows acceptance.",
+      "cacheVariables": {
+        "ACGV_BUILD_DEPENDENCY_SMOKE": "ON",
+        "ACGV_BUILD_MEDIA": "ON"
       }
     }
   ],
@@ -132,6 +155,14 @@
     {
       "name": "win11-x64-media-release",
       "configurePreset": "win11-x64-media-release"
+    },
+    {
+      "name": "portable-dev-media-debug",
+      "configurePreset": "portable-dev-media-debug"
+    },
+    {
+      "name": "portable-dev-media-release",
+      "configurePreset": "portable-dev-media-release"
     }
   ],
   "testPresets": [
@@ -188,6 +219,26 @@
     {
       "name": "win11-x64-media-release",
       "configurePreset": "win11-x64-media-release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "portable-dev-media-debug",
+      "configurePreset": "portable-dev-media-debug",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "portable-dev-media-release",
+      "configurePreset": "portable-dev-media-release",
       "output": {
         "outputOnFailure": true
       },

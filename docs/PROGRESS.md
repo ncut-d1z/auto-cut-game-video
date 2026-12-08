@@ -12,12 +12,12 @@
 
 - 当前阶段：P0 文档准备完成；P1 工程基础及媒体验证已按用户指令开始。
 - 授权及基线：用户于 2026-12-08（Asia/Singapore）明确要求将 ROADMAP/PROGRESS 移至 docs、冻结四份文档并开始代码实现；DF-01-2026-12-08 为冻结基线（详见详细设计 §16.1）。冻结前 HEAD：[e3778477](https://github.com/ncut-d1z/auto-cut-game-video/commit/e3778477e12701595101ac14fc5eef7185717848)。首次冻结记录与本次文档迁移在同一提交，不填尚不存在的自指 SHA。
-- 当前实现：P1-T01 的可访问宿主盘点完成，真实 Windows 11 渠道受阻；P1-T02/P1-T03 的首批标准 C++ 工程和核心代码已实现并验证。已继续准备与现有宿主运行库匹配的开发依赖，并开始 P1-T04 的本地只读探测、顺序解码和合成夹具。父任务仍未全部满足完成条件，分项见 §4.1。
+- 当前实现：core 与宿主媒体依赖已有证据，P1-T04 本地只读探测已通过 MP4/MKV 合成测试；顺序解码/帧转换继续实现。父任务仍未全部满足完成条件，分项见 §4.1。
 - P1～P8 实现/验证完成：0/40（0% 按任务数量）；P0 文档/过程完成 3/3。开始实施不等于任一软件任务完成或 AT 通过。
 - 实际验证宿主：Debian GNU/Linux 13 x86_64，GCC 14.2.0、CMake 4.5.1、Ninja 1.13.2；已补齐宿主 FFmpeg 7.1.5 / OpenCV 4.10 开发依赖并实际链接运行。未取得 Windows 11/MSVC/SDK/PowerShell 或 Windows vcpkg pin 的运行证据。环境、版本与命令见 [首批证据](evidence/2026-12-08-p1-bootstrap.md) 和 [依赖证据](evidence/2026-12-08-p1-dependencies.md)。
 - 下一步：继续 P1-T04 的 FFmpeg 媒体探测、顺序解码和 C API 合成媒体集成测试；Windows 11 x64 原生环境/固定 vcpkg smoke 独立补证。用户已要求尽早、及时提交并推送，每个可验证增量即同步并回读核验。
 - 原始真实录像/模板：尚未指定，OP-01/02/03/08 保留；不阻止 P1/P2 合成工程工作。其他开放项见需求 §11。
-- 实际测试：最新依赖增量 Debug/Release 各 3/3 CTest 通过（同三项的两套配置）；core 每次 6/6 测试组、196,788 个运行期检查、0 失败。此前独立任意精度 oracle 核对 72,000 项，0 差异；ASan/UBSan 通过，LeakSanitizer 因环境限制未验证。完整 AT 状态保持需求矩阵，不把局部证据升级为全项 PASS。
+- 实际测试：最新探测增量 Debug/Release 各 4/4 CTest 通过；新增 probe 3/3 组、45 项检查。core 每次 6/6 组、196,788 项、0 失败。此前 oracle 72,000 项/0 差异，core ASan/UBSan 通过，LeakSanitizer 未验证。完整 AT 状态保持需求矩阵，不把局部证据升级为全项 PASS。
 
 ## 2. 状态定义及维护规则
 
@@ -37,7 +37,7 @@
 | 阶段 | 任务数 | DONE | 阶段状态 | 说明 |
 |---|---:|---:|---|---|
 | P0 | 3 | 3 | DONE | 四份文档已冻结为 DF-01-2026-12-08，实现授权已记录 |
-| P1 | 6 | 0 | IN_PROGRESS | 四个工程子项已完成；宿主依赖已打通，媒体实现继续，Win11 待补 |
+| P1 | 6 | 0 | IN_PROGRESS | 五个工程子项已完成；基础探测通过，顺序解码继续，Win11 待补 |
 | P2 | 5 | 0 | NOT_STARTED | 未开始，按路线图依赖推进 |
 | P3 | 5 | 0 | NOT_STARTED | 未开始，按路线图依赖推进 |
 | P4 | 6 | 0 | NOT_STARTED | 未开始，按路线图依赖推进 |
@@ -58,7 +58,7 @@
 | P1-T01 | 盘点 Windows 11 开发环境与工具链 | BLOCKED | 2026-12-08 | 宿主盘点/环境采集脚本完成；缺可执行 Windows 11 渠道，见 §4.1 和首批证据 |
 | P1-T02 | 搭建最小 C++20 构建工程与依赖锁定 | IN_PROGRESS | 2026-12-08 | CMake/CTest/core 及固定依赖清单完成；宿主 Debug/Release 各 3/3 含依赖 smoke 通过；Win11/固定 vcpkg 实际构建待补 |
 | P1-T03 | 公共类型、错误/Result、时间/ID/资源所有权 | IN_PROGRESS | 2026-12-08 | 公共核心、6 组单测、独立 oracle 及 ASan/UBSan 通过；待 Win11/MSVC 同代码验证 |
-| P1-T04 | FFmpeg 探测、Unicode 只读路径、解码和帧转换 | IN_PROGRESS | 2026-12-08 | 从 9301003 继续；本地只读探测、顺序解码及 C API 合成媒体夹具已开工，完成后追加实际验证证据 |
+| P1-T04 | FFmpeg 探测、Unicode 只读路径、解码和帧转换 | IN_PROGRESS | 2026-12-08 | 本地只读探测及合成 MP4/MKV 集成通过；顺序解码、完整元数据/兼容矩阵和 Win11 继续，见子项及 [探测证据](evidence/2026-12-08-p1-media-probe.md) |
 | P1-T05 | 统一媒体原点、显示帧索引、seek 和 EOF 边界 | NOT_STARTED | 2026-12-08 | — |
 | P1-T06 | 基础媒体基准与性能遥测 | NOT_STARTED | 2026-12-08 | — |
 | P2-T01 | GameProfile schema、模板资产及校验 | NOT_STARTED | 2026-12-08 | — |
@@ -109,6 +109,10 @@
 | P1-T02-S03 | BLOCKED | 等待 P1-T01-S02 和 P1-T02-S02 的真实 Win11/依赖证据 |
 | P1-T03-S01 | DONE | core 类型/时间/帧元数据/取消/RAII；六组测试、边界及独立 oracle 实际通过 |
 | P1-T03-S02 | BLOCKED | 等待 Win11/MSVC；宿主证据不能替代 |
+| P1-T04-S01 | DONE | 本地 custom AVIO/基础流盘点/选流、MP4/MKV/中文空格路径/非零 PTS/输入不变/失败取消；Debug/Release 各 4/4，probe 3 组 45 检查 |
+| P1-T04-S02 | IN_PROGRESS | CPU 顺序解码及 BGR8 转换实现/集成中；此探测检查点未计入 decoder 运行验收 |
+| P1-T04-S03 | NOT_STARTED | 完整元数据与扩展兼容/负向矩阵待基础 reader 稳定后补齐 |
+| P1-T04-S04 | BLOCKED | 缺真实 Windows 11 原生运行渠道，且 S03 尚未完成 |
 
 ## 5. 人类决策、阻塞和交接
 
@@ -132,6 +136,8 @@
 首批代码增量（2026-12-08，P1-T01～T03）：冻结提交 [6996d35](https://github.com/ncut-d1z/auto-cut-game-video/commit/6996d352a5bc173a7bf704bdbc8865242772f7da) 已同步 main 并安全 fast-forward 到本地。此增量新增 C++20 工程、公共核心、诊断程序、测试、Win11 环境脚本和固定媒体依赖清单；实际版本为包含本条记录与源码/证据的同一提交。Debug/Release 各 2/2 CTest、core 6/6 组及 196,788 个检查通过。Release 初次构建出现 GCC 优化后的 `maybe-uninitialized` 诊断，已简化测试中 variant 临时对象生命周期，未关闭警告或降低优化，修复后两配置重测通过。ASan/UBSan 在禁用环境不支持的 leak 检测后通过；独立 Fraction oracle 为 72,000 项/0 差异。完整命令、来源、日志摘要和限制见 [首批实现证据](evidence/2026-12-08-p1-bootstrap.md) 与同目录 JSON。未实现媒体读取、检测、GUI、导出；未通过 Win11 或任何完整 AT/PT 门禁。
 
 依赖验证增量（2026-12-08，P1-T02-S02）：用户要求继续并尽早、及时提交推送。基于已同步 [9301003](https://github.com/ncut-d1z/auto-cut-game-video/commit/93010030b8d5c23f121af96e7662ca6a7deb7fad)，补齐 Debian 宿主的匹配开发包，增加固定 18 包清单/校验准备脚本；FFmpeg 与 OpenCV CMake 依赖拆分，smoke 核对编译期和运行期版本并可输出实际构建信息。Debug/Release 各 3/3 CTest 通过，S02 → DONE；父任务保持 IN_PROGRESS，Win11 子项保持 BLOCKED。四份冻结文档未改动。证据与当前改动同提交；媒体探测/顺序解码并行启动，运行验证另记。后续按小增量提交、同步和远端回读核验，不积压未同步成果。
+
+探测增量（2026-12-08，P1-T04-S01）：依赖检查点 [8dfb8ed](https://github.com/ncut-d1z/auto-cut-game-video/commit/8dfb8ed06e2f741ab438bd3c27ccf829fe6be49e) 已推送 main，远端提交/树/17 个改动 blob 均回读一致，本地 fast-forward 完成。随后实现独立只读探测模块、C API 小媒体生成器及三组集成；初次发现显式无效流编号被忽略并修复。最终 Debug/Release 各 4/4 CTest，probe 3/3 组45检查，0失败/跳过；[完整证据](evidence/2026-12-08-p1-media-probe.md)。S01 → DONE，顺序解码及其他 S02～S04 保留，四份冻结文档未改。
 
 后续每次会话/任务追加一条实际记录（以下为空模板，不是已执行结果）：
 

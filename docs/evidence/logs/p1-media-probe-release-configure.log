@@ -1,0 +1,22 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found PkgConfig: /usr/bin/pkg-config (found version "1.8.1")
+-- Checking for modules 'libavformat;libavcodec;libavutil;libswscale;libswresample'
+--   Found libavformat, version 61.7.103
+--   Found libavcodec, version 61.19.101
+--   Found libavutil, version 59.39.100
+--   Found libswscale, version 8.3.100
+--   Found libswresample, version 5.3.100
+-- Found OpenCV: /workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr (found version "4.10.0") found components: core imgproc imgcodecs
+-- Building the P1 core; media scope: local-read-only-probe; full workflow and GUI pending.
+-- Build success does not establish Windows 11 runtime or release acceptance.
+-- Configuring done (0.3s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-release

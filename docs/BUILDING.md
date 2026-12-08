@@ -1,6 +1,6 @@
 # 构建与 P1 验证
 
-本文件记录首个工程增量的操作方法。目标产品是 Windows 11 原生 C++ 应用；当前可构建的是公共核心库、单元测试和诊断入口 `acgv_bootstrap`。诊断入口只提供版本与核心自检，尚不提供 Win32 GUI、视频导入、分析或导出。
+本文件记录 P1 工程的操作方法。目标产品是 Windows 11 原生 C++ 应用；当前可构建公共核心、诊断入口和显式启用的本地只读媒体探测模块。`acgv_bootstrap` 只提供版本与核心自检，尚不提供 Win32 GUI 或分析/导出工作流。
 
 完整的 P1-T02 还需要 FFmpeg/OpenCV 依赖 smoke、实际 Windows 11 的 Debug/Release 构建及运行证据。构建脚本存在、主机单元测试通过或依赖版本已写入清单，都不能单独使该任务完成。任务和实际结果见 [ROADMAP.md](ROADMAP.md)、[PROGRESS.md](PROGRESS.md)。
 
@@ -68,7 +68,7 @@ cmake --build --preset win11-x64-media-release
 ctest --preset win11-x64-media-release
 ```
 
-媒体 preset 打开 `ACGV_BUILD_DEPENDENCY_SMOKE`，启用 vcpkg `media-smoke` feature 和 `x64-windows` triplet，增加 `acgv_dependency_smoke` 与 CTest `dependencies.api_smoke`。测试通过 C API/C++ 库链接验证必要接口；这不等于已实现或验收视频处理服务，也不等于许可证或分发门禁已经通过。
+媒体 preset 打开 `ACGV_BUILD_DEPENDENCY_SMOKE` 与 `ACGV_BUILD_MEDIA`，启用 vcpkg `media-smoke` feature 和 `x64-windows` triplet，增加依赖 smoke、`acgv_media`、C API 合成夹具与 CTest `media.probe`。只想使用 FFmpeg 媒体模块时可单独设置 `ACGV_BUILD_MEDIA=ON`、`ACGV_BUILD_DEPENDENCY_SMOKE=OFF`，不查找 OpenCV。库 smoke 与媒体集成仍需分别运行；原生 presets 尚待实际 Win11 验证。
 
 ## 5. 非 Windows 主机的补充开发检查
 
@@ -87,6 +87,17 @@ ctest --preset portable-dev-release
 非 Windows 主机未设置 `ACGV_PORTABLE_DEV=ON` 时配置会被拒绝。这些 preset 只验证跨平台公共代码、错误/时间契约和诊断入口；不能据此关闭 Windows 11 平台门禁。若显式打开媒体 smoke，非 Windows 开发检查使用实际安装的 OpenCV CMake package 和 FFmpeg pkg-config 包，并应单独记录宿主版本，不能作为 Windows vcpkg lock 的验证。
 
 可选的 `scripts/verify_time_math.py` 配合 `tests/tools/time_oracle_driver.cpp` 提供独立任意精度数学核对；它不在默认构建/CTest 中，产品无 Python 运行依赖。实际执行命令、固定种子和结果见 [首批证据 §5](evidence/2026-12-08-p1-bootstrap.md)。
+
+媒体模块可用 `portable-dev-media-debug/release`。在当前 Debian 13 宿主，先按 [DEPENDENCIES §5](DEPENDENCIES.md) 运行准备脚本、加载 `environment.sh`，再执行：
+
+```sh
+cmake --preset portable-dev-media-debug \
+  -DOpenCV_DIR="$ACGV_HOST_DEPENDENCY_PREFIX/lib/x86_64-linux-gnu/cmake/opencv4"
+cmake --build --preset portable-dev-media-debug --parallel 2
+ctest --preset portable-dev-media-debug --verbose
+```
+
+Release 换用对应 preset。此时 CTest 为 core、bootstrap、dependencies smoke、media probe 四项；所有媒体夹具均为临时 C API 合成文件，原始录像不是测试输入。
 
 ## 6. 记录与故障定位
 

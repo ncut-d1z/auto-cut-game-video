@@ -8,11 +8,12 @@ project(auto_cut_game_video VERSION 0.1.0 LANGUAGES CXX)
 option(ACGV_PORTABLE_DEV "Build only the developer subset on a non-Windows host" OFF)
 option(ACGV_WARNINGS_AS_ERRORS "Treat project compiler warnings as errors" ON)
 option(ACGV_BUILD_DEPENDENCY_SMOKE "Compile and run the FFmpeg/OpenCV C API smoke" OFF)
+option(ACGV_BUILD_MEDIA "Build the local read-only FFmpeg media module" OFF)
 option(ACGV_BUILD_BOOTSTRAP "Build the diagnostic bootstrap (not the finished GUI)" ON)
 
 if(NOT WIN32 AND NOT ACGV_PORTABLE_DEV)
     message(FATAL_ERROR
-        "The product target is native Windows 11. For supplemental core development "
+        "The product target is native Windows 11. For supplemental development "
         "only, explicitly select a portable-dev preset or ACGV_PORTABLE_DEV=ON.")
 endif()
 if(WIN32)
@@ -63,8 +64,29 @@ if(BUILD_TESTING)
     endif()
 endif()
 
-if(ACGV_BUILD_DEPENDENCY_SMOKE)
+if(ACGV_BUILD_DEPENDENCY_SMOKE OR ACGV_BUILD_MEDIA)
     include(cmake/Dependencies.cmake)
+endif()
+
+if(ACGV_BUILD_MEDIA)
+    add_library(acgv_media STATIC src/media/input.cpp src/media/probe.cpp)
+    add_library(acgv::media ALIAS acgv_media)
+    target_link_libraries(acgv_media PUBLIC acgv::core PRIVATE acgv::ffmpeg)
+    acgv_project_options(acgv_media)
+    if(BUILD_TESTING)
+        add_library(acgv_media_fixtures STATIC tests/media/fixture.cpp)
+        target_link_libraries(acgv_media_fixtures PRIVATE acgv::ffmpeg)
+        acgv_project_options(acgv_media_fixtures)
+
+        add_executable(acgv_media_probe_tests tests/media/probe_tests.cpp)
+        target_link_libraries(acgv_media_probe_tests PRIVATE acgv::media acgv_media_fixtures)
+        acgv_project_options(acgv_media_probe_tests)
+        add_test(NAME media.probe COMMAND acgv_media_probe_tests)
+        set_tests_properties(media.probe PROPERTIES LABELS "integration;media" TIMEOUT 30)
+    endif()
+    set(ACGV_MEDIA_SCOPE "local-read-only-probe")
+else()
+    set(ACGV_MEDIA_SCOPE "disabled")
 endif()
 
 if(MSVC)
@@ -74,6 +96,6 @@ else()
 endif()
 
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/build-manifest-$<CONFIG>.txt" CONTENT
-"project=auto-cut-game-video\nproject_version=${PROJECT_VERSION}\nconfiguration=$<CONFIG>\nhost_system=${CMAKE_HOST_SYSTEM_NAME}\ntarget_system=${CMAKE_SYSTEM_NAME}\ntarget_processor=${CMAKE_SYSTEM_PROCESSOR}\ncompiler=${CMAKE_CXX_COMPILER_ID}\ncompiler_version=${CMAKE_CXX_COMPILER_VERSION}\ncmake_version=${CMAKE_VERSION}\ncxx_standard=20\ncxx_extensions=OFF\npointer_bytes=${CMAKE_SIZEOF_VOID_P}\nportable_dev=${ACGV_PORTABLE_DEV}\nmsvc_runtime=${ACGV_RUNTIME_DESCRIPTION}\ndependency_smoke=${ACGV_BUILD_DEPENDENCY_SMOKE}\nvcpkg_manifest_mode=${VCPKG_MANIFEST_MODE}\nmedia_and_gui=not-implemented\nwindows11_runtime_acceptance=not-established-by-build\n")
-message(STATUS "Building the P1 bootstrap; production media/vision and GUI are not integrated yet.")
+"project=auto-cut-game-video\nproject_version=${PROJECT_VERSION}\nconfiguration=$<CONFIG>\nhost_system=${CMAKE_HOST_SYSTEM_NAME}\ntarget_system=${CMAKE_SYSTEM_NAME}\ntarget_processor=${CMAKE_SYSTEM_PROCESSOR}\ncompiler=${CMAKE_CXX_COMPILER_ID}\ncompiler_version=${CMAKE_CXX_COMPILER_VERSION}\ncmake_version=${CMAKE_VERSION}\ncxx_standard=20\ncxx_extensions=OFF\npointer_bytes=${CMAKE_SIZEOF_VOID_P}\nportable_dev=${ACGV_PORTABLE_DEV}\nmsvc_runtime=${ACGV_RUNTIME_DESCRIPTION}\ndependency_smoke=${ACGV_BUILD_DEPENDENCY_SMOKE}\nvcpkg_manifest_mode=${VCPKG_MANIFEST_MODE}\nmedia_scope=${ACGV_MEDIA_SCOPE}\ngui=not-implemented\nwindows11_runtime_acceptance=not-established-by-build\n")
+message(STATUS "Building the P1 core; media scope: ${ACGV_MEDIA_SCOPE}; full workflow and GUI pending.")
 message(STATUS "Build success does not establish Windows 11 runtime or release acceptance.")
