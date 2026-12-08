@@ -1,10 +1,19 @@
 #include "acgv/media/indexed_reader.hpp"
+#include "acgv/media/frame_locator.hpp"
+#include "acgv/core/checked.hpp"
 
 #include "ffmpeg_internal.hpp"
 
+extern "C" {
+#include <libavutil/mem.h>
+#include <libavutil/sha.h>
+}
+
+#include <array>
 #include <exception>
 #include <new>
 #include <optional>
+#include <string_view>
 #include <utility>
 
 namespace acgv::media {
@@ -14,6 +23,60 @@ bool identicalKey(const FrameKey& lhs, const FrameKey& rhs) noexcept {
     return sameTimeline(lhs, rhs) && lhs.displayIndex == rhs.displayIndex
         && lhs.originalPts == rhs.originalPts && lhs.bestEffortPts == rhs.bestEffortPts
         && lhs.timeBase == rhs.timeBase && lhs.timestampQuality == rhs.timestampQuality;
+}
+
+bool identicalUnanchoredKey(const FrameKey& lhs, const FrameKey& rhs) noexcept {
+    return !lhs.displayIndex && sameTimeline(lhs, rhs)
+        && lhs.originalPts == rhs.originalPts && lhs.bestEffortPts == rhs.bestEffortPts
+        && lhs.timeBase == rhs.timeBase && lhs.timestampQuality == rhs.timestampQuality;
+}
+
+Result<std::array<std::uint8_t, 32>> frameDigest(const BgrFrame& frame, std::stop_token stop) {
+    if (stop.stop_requested()) return makeError(ErrorCode::Cancelled, "Frame-proof hashing cancelled.");
+    if (!frame.pixels) return makeError(ErrorCode::InternalError, "A replay proof requires owned BGR pixels.");
+    const auto release = [](AVSHA* context) { av_free(context); };
+    const std::unique_ptr<AVSHA, decltype(release)> hash{av_sha_alloc(), release};
+    if (!hash) return makeError(ErrorCode::ResourceExhausted, "Unable to allocate frame-proof digest state.");
+    if (av_sha_init(hash.get(), 256) != 0) return makeError(ErrorCode::InternalError, "Unable to initialize SHA-256 frame proof.");
+    const auto integer = [&](std::uint64_t value) {
+        std::array<std::uint8_t, 8> bytes{};
+        for (std::size_t i = 0; i < bytes.size(); ++i) {
+            bytes[bytes.size() - 1 - i] = static_cast<std::uint8_t>(value & 0xffU);
+            value >>= 8U;
+        }
+        av_sha_update(hash.get(), bytes.data(), bytes.size());
+    };
+    const auto text = [&](std::string_view value) {
+        integer(static_cast<std::uint64_t>(value.size()));
+        if (!value.empty()) av_sha_update(hash.get(), reinterpret_cast<const std::uint8_t*>(value.data()), value.size());
+    };
+    text("acgv:bgr-replay-proof:v1");
+    integer(static_cast<std::uint64_t>(frame.width));
+    integer(static_cast<std::uint64_t>(frame.height));
+    integer(static_cast<std::uint64_t>(frame.stride));
+    integer(frame.sampleAspectRatio ? 1U : 0U);
+    if (frame.sampleAspectRatio) {
+        integer(static_cast<std::uint64_t>(frame.sampleAspectRatio->num));
+        integer(static_cast<std::uint64_t>(frame.sampleAspectRatio->den));
+    }
+    text(frame.sourcePixelFormat);
+    text(frame.colorMatrix);
+    text(frame.colorRange);
+    text(frame.colorPrimaries);
+    text(frame.colorTransfer);
+    text(frame.chromaLocation);
+    integer(static_cast<std::uint64_t>(frame.pixels->size()));
+    for (std::size_t offset = 0; offset < frame.pixels->size();) {
+        if (stop.stop_requested()) return makeError(ErrorCode::Cancelled, "Frame-proof hashing cancelled.");
+        constexpr std::size_t blockBytes = 1024U * 1024U;
+        const auto remaining = frame.pixels->size() - offset;
+        const auto count = remaining < blockBytes ? remaining : blockBytes;
+        av_sha_update(hash.get(), frame.pixels->data() + offset, count);
+        offset += count;
+    }
+    std::array<std::uint8_t, 32> result{};
+    av_sha_final(hash.get(), result.data());
+    return result;
 }
 
 bool identicalSnapshot(const MediaInfo& lhs, const MediaInfo& rhs) noexcept {
@@ -108,7 +171,10 @@ Result<ReadOutcome> IndexedVideoReader::readNext(std::stop_token stop) {
         if (const auto* error = errorIf(read)) return impl_->fail(*error);
         auto outcome = std::get<ReadOutcome>(std::move(read));
         if (const auto* frame = std::get_if<BgrFrame>(&outcome)) {
-            const auto appended = impl_->index->append(frame->key, frame->formatEpoch, frame->duration);
+            const auto digest = frameDigest(*frame, stop);
+            if (const auto* error = errorIf(digest)) return impl_->fail(*error);
+            const FrameReplayProof proof{std::get<std::array<std::uint8_t, 32>>(digest), frame->randomAccessCandidate};
+            const auto appended = impl_->index->append(frame->key, frame->formatEpoch, frame->duration, proof);
             if (const auto* error = errorIf(appended)) return impl_->fail(*error);
         } else {
             const auto end = std::get<EndOfStream>(outcome);
@@ -127,6 +193,19 @@ Result<ReadOutcome> IndexedVideoReader::readNext(std::stop_token stop) {
 
 Result<BgrFrame> IndexedVideoReader::replayFrame(const FrameKey& target, std::stop_token stop) const {
     try {
+        auto located = locateFrame(target, FrameLocationOptions{false, 0}, stop);
+        if (const auto* error = errorIf(located)) return *error;
+        return std::move(std::get<LocatedFrame>(located).frame);
+    } catch (const std::bad_alloc&) {
+        return makeError(ErrorCode::ResourceExhausted, "Memory allocation failed during indexed replay.");
+    } catch (const std::exception&) {
+        return makeError(ErrorCode::InternalError, "Unexpected exception during indexed replay.");
+    }
+}
+
+Result<LocatedFrame> IndexedVideoReader::locateFrame(
+    const FrameKey& target, FrameLocationOptions options, std::stop_token stop) const {
+    try {
         if (stop.stop_requested()) {
             return makeError(ErrorCode::Cancelled, "Indexed frame replay cancelled.");
         }
@@ -144,35 +223,115 @@ Result<BgrFrame> IndexedVideoReader::replayFrame(const FrameKey& target, std::st
             return replayConflict(impl_->source.sourceId, "Replay target differs from the accepted index's raw frame identity.");
         }
         if (const auto valid = detail::verifySourceSnapshot(info()); errorIf(valid) != nullptr) return *errorIf(valid);
-        auto opened = SequentialVideoReader::open(impl_->source, impl_->options, stop);
+        const auto openIndependent = [&]() -> Result<std::unique_ptr<SequentialVideoReader>> {
+            auto opened = SequentialVideoReader::open(impl_->source, impl_->options, stop);
+            if (const auto* error = errorIf(opened)) return *error;
+            auto reader = std::get<std::unique_ptr<SequentialVideoReader>>(std::move(opened));
+            if (!identicalSnapshot(info(), reader->info())) {
+                return replayConflict(impl_->source.sourceId, "SourceChanged: replay opened a different source snapshot.");
+            }
+            return reader;
+        };
+        FrameIndex attemptedFrames = 0;
+        std::optional<FrameIndex> attemptedAnchor;
+        const auto fromStart = [&](ReplayFallback reason) -> Result<LocatedFrame> {
+            const auto total = checkedAdd(attemptedFrames, *target.displayIndex + 1);
+            if (errorIf(total)) return makeError(ErrorCode::ResourceExhausted, "Frame-location work counter exhausted.");
+            auto opened = openIndependent();
+            if (const auto* error = errorIf(opened)) return *error;
+            auto reader = std::get<std::unique_ptr<SequentialVideoReader>>(std::move(opened));
+            for (FrameIndex position = 0;; ++position) {
+                auto read = reader->readNext(stop);
+                if (const auto* error = errorIf(read)) return *error;
+                auto* frame = std::get_if<BgrFrame>(&std::get<ReadOutcome>(read));
+                if (frame == nullptr) return replayConflict(impl_->source.sourceId, "Replay reached EOF before the accepted target frame.");
+                const auto expectedKey = impl_->index->frameKey(position);
+                if (const auto* error = errorIf(expectedKey)) return *error;
+                const auto expectedRecord = impl_->index->record(position);
+                if (const auto* error = errorIf(expectedRecord)) return *error;
+                const auto& record = std::get<FrameIndexRecord>(expectedRecord);
+                const auto digest = frameDigest(*frame, stop);
+                if (const auto* error = errorIf(digest)) return *error;
+                if (!identicalKey(frame->key, std::get<FrameKey>(expectedKey)) || frame->formatEpoch != record.formatEpoch
+                    || !record.replayProof || std::get<std::array<std::uint8_t, 32>>(digest) != record.replayProof->contentDigest) {
+                    return replayConflict(impl_->source.sourceId, "Replay did not reproduce the accepted frame identity, format, or pixel proof.");
+                }
+                if (position == *target.displayIndex) {
+                    if (const auto valid = detail::verifySourceSnapshot(info()); errorIf(valid) != nullptr) return *errorIf(valid);
+                    return LocatedFrame{std::move(*frame), FrameLocationMethod::FromStart,
+                        std::get<FrameIndex>(total), attemptedAnchor, reason};
+                }
+            }
+        };
+        if (!options.tryRandomAccess) return fromStart(ReplayFallback::Disabled);
+        if (impl_->index->completion() != IndexCompletion::Complete) return fromStart(ReplayFallback::IncompleteIndex);
+        if (!impl_->index->canReplayLocally()) return fromStart(ReplayFallback::UnverifiedIndex);
+        const auto targetRecord = impl_->index->record(*target.displayIndex);
+        if (const auto* error = errorIf(targetRecord)) return *error;
+        const auto anchor = std::get<FrameIndexRecord>(targetRecord).precedingRandomAccess;
+        if (!anchor || *anchor == 0) return fromStart(ReplayFallback::NoLaterKeyFrame);
+        if (options.maxRandomAccessFrames == 0) return fromStart(ReplayFallback::AttemptBudget);
+        const auto anchorRecord = impl_->index->record(*anchor);
+        if (const auto* error = errorIf(anchorRecord)) return *error;
+        const auto anchorTime = std::get<FrameIndexRecord>(anchorRecord).reliableStart;
+        if (!anchorTime) return fromStart(ReplayFallback::UnverifiedIndex);
+        attemptedAnchor = anchor;
+        auto opened = openIndependent();
         if (const auto* error = errorIf(opened)) return *error;
         auto reader = std::get<std::unique_ptr<SequentialVideoReader>>(std::move(opened));
-        if (!identicalSnapshot(info(), reader->info())) {
-            return replayConflict(impl_->source.sourceId, "SourceChanged: replay opened a different source snapshot.");
+        const auto fallback = [&](ReplayFallback reason) -> Result<LocatedFrame> {
+            // Release every tentative decoder/packet before reopening fallback.
+            reader.reset();
+            return fromStart(reason);
+        };
+        if (const auto sought = reader->seekForReplay(*anchorTime, stop); errorIf(sought) != nullptr) {
+            const auto* error = errorIf(sought);
+            if (error->code != ErrorCode::Unsupported) return *error;
+            return fallback(ReplayFallback::SeekRejected);
         }
-        FrameIndex position = 0;
-        for (;;) {
+        std::optional<FrameIndex> position;
+        while (attemptedFrames < options.maxRandomAccessFrames) {
             auto read = reader->readNext(stop);
-            if (const auto* error = errorIf(read)) return *error;
-            auto& outcome = std::get<ReadOutcome>(read);
-            auto* frame = std::get_if<BgrFrame>(&outcome);
-            if (frame == nullptr) {
-                return replayConflict(impl_->source.sourceId, "Replay reached EOF before the accepted target frame.");
+            if (const auto* error = errorIf(read)) {
+                if (error->code == ErrorCode::DecodeError || error->code == ErrorCode::TimestampUnreliable
+                    || error->code == ErrorCode::Unsupported) return fallback(ReplayFallback::AlignmentRejected);
+                return *error;
             }
-            const auto expectedKey = impl_->index->frameKey(position);
+            auto* frame = std::get_if<BgrFrame>(&std::get<ReadOutcome>(read));
+            if (frame == nullptr) return fallback(ReplayFallback::AlignmentRejected);
+            ++attemptedFrames;
+            if (!position) {
+                if (!frame->key.originalPts) return fallback(ReplayFallback::AlignmentRejected);
+                const auto aligned = frameAtOrAfter(*impl_->index, Timestamp{*frame->key.originalPts, frame->key.timeBase});
+                if (const auto* error = errorIf(aligned)) {
+                    if (error->code == ErrorCode::ResourceExhausted || error->code == ErrorCode::InternalError) return *error;
+                    return fallback(ReplayFallback::AlignmentRejected);
+                }
+                const auto& key = std::get<FrameKey>(aligned);
+                if (!key.displayIndex || *key.displayIndex > *anchor) return fallback(ReplayFallback::AlignmentRejected);
+                position = key.displayIndex;
+            }
+            const auto expectedKey = impl_->index->frameKey(*position);
             if (const auto* error = errorIf(expectedKey)) return *error;
-            const auto expectedRecord = impl_->index->record(position);
+            const auto expectedRecord = impl_->index->record(*position);
             if (const auto* error = errorIf(expectedRecord)) return *error;
-            if (!identicalKey(frame->key, std::get<FrameKey>(expectedKey))
-                || frame->formatEpoch != std::get<FrameIndexRecord>(expectedRecord).formatEpoch) {
-                return replayConflict(impl_->source.sourceId, "Replay did not reproduce the accepted prefix frame identity or format epoch.");
+            const auto& record = std::get<FrameIndexRecord>(expectedRecord);
+            const auto digest = frameDigest(*frame, stop);
+            if (const auto* error = errorIf(digest)) return *error;
+            if (!identicalUnanchoredKey(frame->key, std::get<FrameKey>(expectedKey))
+                || frame->formatEpoch != record.formatEpoch || !record.replayProof
+                || std::get<std::array<std::uint8_t, 32>>(digest) != record.replayProof->contentDigest) {
+                return fallback(ReplayFallback::AlignmentRejected);
             }
-            if (position == *target.displayIndex) {
+            if (*position == *target.displayIndex) {
                 if (const auto valid = detail::verifySourceSnapshot(info()); errorIf(valid) != nullptr) return *errorIf(valid);
-                return std::move(*frame);
+                frame->key = std::get<FrameKey>(expectedKey);
+                return LocatedFrame{std::move(*frame), FrameLocationMethod::RandomAccess,
+                    attemptedFrames, attemptedAnchor, ReplayFallback::None};
             }
-            ++position;
+            ++*position;
         }
+        return fallback(ReplayFallback::AttemptBudget);
     } catch (const std::bad_alloc&) {
         return makeError(ErrorCode::ResourceExhausted, "Memory allocation failed during indexed replay.");
     } catch (const std::exception&) {

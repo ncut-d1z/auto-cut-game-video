@@ -8,6 +8,30 @@
 
 namespace acgv::media {
 
+enum class FrameLocationMethod { FromStart, RandomAccess };
+enum class ReplayFallback {
+    None, Disabled, IncompleteIndex, UnverifiedIndex, NoLaterKeyFrame,
+    AttemptBudget, SeekRejected, AlignmentRejected
+};
+
+struct FrameLocationOptions {
+    bool tryRandomAccess{true};
+    // Limits only the tentative local decode. Zero requests immediate fallback;
+    // from-start fallback can still decode the entire accepted target prefix.
+    FrameIndex maxRandomAccessFrames{512};
+};
+
+struct LocatedFrame {
+    BgrFrame frame;
+    FrameLocationMethod method;
+    // Successfully produced BGR frames, including a discarded local attempt
+    // and fallback. Excludes stream-info probing and failed conversions; this
+    // count alone is not an end-to-end decode-work or speedup measurement.
+    FrameIndex decodedFrames;
+    std::optional<FrameIndex> attemptedAnchor;
+    ReplayFallback fallback;
+};
+
 // Sequential decoding with an owned, bounded metadata index. Returned pixels
 // remain caller-owned; the index retains none of them. A completed scan does
 // not promote a provisional origin or a duration hint into a trusted boundary.
@@ -42,6 +66,15 @@ public:
     // This is linear replay, not an accelerated random-access seek API.
     [[nodiscard]] Result<BgrFrame> replayFrame(
         const FrameKey& target, std::stop_token stop = {}) const;
+
+    // Independent exact frame retrieval. On eligible complete indexes, seek to
+    // a recorded key-frame candidate and align original PTS, full keys, format
+    // and SHA-256 pixel/provenance digests. Otherwise replay from the beginning.
+    // The global displayIndex is assigned only after verification. A successful
+    // seek API call alone never establishes frame identity. No original session
+    // position changes; this is not the eventual stateful preview cursor API.
+    [[nodiscard]] Result<LocatedFrame> locateFrame(const FrameKey& target,
+        FrameLocationOptions options = {}, std::stop_token stop = {}) const;
 
 private:
     struct Impl;

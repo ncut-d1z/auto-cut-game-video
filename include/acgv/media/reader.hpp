@@ -33,6 +33,8 @@ struct BgrFrame {
     std::string colorTransfer;
     std::string chromaLocation;
     std::vector<std::string> diagnostics;
+    // Decoder key-frame flag is only a seek candidate, never identity proof.
+    bool randomAccessCandidate{false};
 };
 
 struct EndOfStream {
@@ -58,6 +60,10 @@ public:
     [[nodiscard]] Result<ReadOutcome> readNext(std::stop_token stop = {});
 
 private:
+    friend class IndexedVideoReader;
+    // Internal local-replay entry point. Subsequent keys have no global
+    // displayIndex until the caller independently aligns them to its index.
+    [[nodiscard]] Status seekForReplay(Timestamp rawTime, std::stop_token stop);
     struct Impl;
     explicit SequentialVideoReader(std::unique_ptr<Impl> implementation);
     std::unique_ptr<Impl> impl_;

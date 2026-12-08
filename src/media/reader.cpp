@@ -146,6 +146,7 @@ struct SequentialVideoReader::Impl {
     bool eof{false};
     std::optional<Error> terminalError;
     FrameIndex decodedFrames{0};
+    bool globalDisplayIndexKnown{true};
     std::optional<std::int64_t> previousPts;
     bool missingPtsSinceLastKnown{false};
     std::uint64_t formatEpoch{0};
@@ -300,7 +301,8 @@ struct SequentialVideoReader::Impl {
         if (decodedFrames == std::numeric_limits<FrameIndex>::max()) {
             return makeError(ErrorCode::ResourceExhausted, "Display-frame index counter exhausted.");
         }
-        const FrameKey key{information.sourceId, streamIndex, information.timelineRevision, decodedFrames,
+        const FrameKey key{information.sourceId, streamIndex, information.timelineRevision,
+            globalDisplayIndexKnown ? std::optional<FrameIndex>{decodedFrames} : std::nullopt,
             original, bestEffort, timeBase, quality};
         std::optional<Timestamp> duration;
         if (frame->duration > 0) {
@@ -316,7 +318,7 @@ struct SequentialVideoReader::Impl {
             pixelName != nullptr ? pixelName : "unknown", matrixName != nullptr ? matrixName : "unknown",
             rangeName != nullptr ? rangeName : "unknown", primariesName != nullptr ? primariesName : "unknown",
             transferName != nullptr ? transferName : "unknown", chromaName != nullptr ? chromaName : "unknown",
-            std::move(diagnostics)};
+            std::move(diagnostics), (frame->flags & AV_FRAME_FLAG_KEY) != 0};
         ++decodedFrames;
         return result;
     }
@@ -489,6 +491,49 @@ Result<std::unique_ptr<SequentialVideoReader>> SequentialVideoReader::open(
 }
 
 const MediaInfo& SequentialVideoReader::info() const noexcept { return impl_->information; }
+
+Status SequentialVideoReader::seekForReplay(Timestamp rawTime, std::stop_token stop) {
+    try {
+        if (stop.stop_requested()) return makeError(ErrorCode::Cancelled, "Local frame replay cancelled before seeking.");
+        if (!impl_->input || !impl_->codec || impl_->terminalError || impl_->eof) {
+            return makeError(ErrorCode::Conflict, "Local replay needs a live independent decoder session.");
+        }
+        const auto timestamp = rescaleTimestamp(rawTime, impl_->timeBase, Rounding::Exact);
+        if (const auto* error = errorIf(timestamp)) return *error;
+        impl_->input->setStopToken(stop);
+        if (const auto status = impl_->input->checkState(); errorIf(status) != nullptr) return *errorIf(status);
+        auto* format = impl_->input->format();
+        // This is an independent video-only replay; audio presentation/priming
+        // is not inferred from the seek position and no audio packets are used.
+        for (unsigned int i = 0; i < format->nb_streams; ++i) {
+            format->streams[i]->discard = format->streams[i]->index == impl_->streamIndex
+                ? AVDISCARD_DEFAULT : AVDISCARD_ALL;
+        }
+        const auto ticks = std::get<Timestamp>(timestamp).ticks;
+        const int sought = avformat_seek_file(format, impl_->streamIndex,
+            std::numeric_limits<std::int64_t>::min(), ticks, ticks, 0);
+        if (const auto status = impl_->input->checkState(); errorIf(status) != nullptr) return *errorIf(status);
+        if (sought < 0) return detail::ffmpegError(ErrorCode::Unsupported, "Seek to indexed random-access candidate", sought);
+        avcodec_flush_buffers(impl_->codec.get());
+        av_packet_unref(impl_->packet.get());
+        av_frame_unref(impl_->frame.get());
+        impl_->converter.reset();
+        impl_->packetPending = false;
+        impl_->demuxEnded = false;
+        impl_->flushSent = false;
+        impl_->decodedFrames = 0;
+        impl_->globalDisplayIndexKnown = false;
+        impl_->previousPts.reset();
+        impl_->missingPtsSinceLastKnown = false;
+        impl_->formatEpoch = 0;
+        impl_->previousFormat.reset();
+        return success();
+    } catch (const std::bad_alloc&) {
+        return makeError(ErrorCode::ResourceExhausted, "Allocation failed while seeking for local frame replay.");
+    } catch (const std::exception&) {
+        return makeError(ErrorCode::InternalError, "Unexpected exception while seeking for local frame replay.");
+    }
+}
 
 Result<ReadOutcome> SequentialVideoReader::readNext(std::stop_token stop) {
     try {

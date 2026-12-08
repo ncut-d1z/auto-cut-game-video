@@ -115,8 +115,21 @@ target's global display index and raw timestamps. It also checks native file
 identity, size and modification time against the opened source snapshot before
 and after replay. Accepted prefixes can be replayed while the original scan is
 building, complete, cancelled or failed, without changing its position or index.
-This is the linear replay correctness baseline; accelerated random-access seek
-has not been established by these tests.
+`replayFrame` remains the linear correctness baseline. `locateFrame` can instead
+seek in an independent session when the complete index has strictly ordered
+original timestamps, a single format epoch and a SHA-256 proof for every frame.
+The proof includes BGR pixels, dimensions/stride, SAR and pixel/color provenance
+using length-delimited, fixed-endian values. Hashing checks cancellation in
+1 MiB blocks. Both local and from-start paths verify this proof.
+
+A decoder key-frame flag is only a candidate. After `avformat_seek_file` and
+codec flush, local frames carry no global display index until raw timestamps,
+full keys, format and content proof align with the completed index. An
+unverifiable or over-budget attempt is discarded before a fresh from-start
+fallback; cancellation and stale-source conflicts propagate directly. The
+reported work count covers successfully produced BGR frames, not FFmpeg's
+stream-info probing, failed conversion work or total I/O. It is not by itself
+an end-to-end speed measurement or a stateful preview cursor.
 
 ## Test programs
 
@@ -170,6 +183,15 @@ has not been established by these tests.
   source-snapshot conflicts, cancellation isolation and source-byte preservation.
   On Windows, native sharing may prevent the test-owned source mutation; that
   branch is reported explicitly rather than claiming the later Conflict path ran.
+- `frame_locator_tests.cpp` checks exact rational raw-time ceil lookup on
+  complete reliable indexes, including VFR, negative/zero timestamps, extreme
+  cross-time-base comparisons, page crossings and incomplete/anomalous input.
+  A request beyond the last frame start cannot infer EOF from a duration hint.
+- `locate_tests.cpp` uses sixteen-picture FFV1 CFR/VFR and reordered MPEG4
+  recordings with multiple GOPs. It checks authored timestamps and full pixels,
+  nonzero-anchor local seeks, backwards/repeated requests, time-to-frame lookup,
+  tentative decode budgets, exact fallback, independent cancellation, duplicate
+  PTS and stale-source conflicts. The original source bytes remain unchanged.
 
 ### Targeted verification snapshot
 
@@ -179,18 +201,20 @@ The targeted Linux GCC Debug harness runs on 2026-12-08 produced these results:
 |---|---:|---:|
 | `timeline_tests.cpp` | 8 | 147 |
 | `indexed_reader_tests.cpp` | 10 | 755 |
+| `frame_locator_tests.cpp` | 8 | 181 |
+| `locate_tests.cpp` | 7 | 391 |
 
-The subsequent full integration run passed Debug CTest **11/11**, Release CTest
-**11/11**, and ASan/UBSan CTest **9/9** (two core and seven media programs, with
+The subsequent location integration run passed Debug CTest **13/13**, Release CTest
+**13/13**, and ASan/UBSan CTest **11/11** (two core and nine media programs, with
 bootstrap and dependency-smoke programs disabled for that sanitizer run).
 LeakSanitizer was disabled. The run configuration, source/build-input snapshot
 and coverage limits are recorded in the
-[indexed-media evidence](../../docs/evidence/2026-12-08-p1-media-indexed.md).
+[location evidence](../../docs/evidence/2026-12-08-p1-media-locate.md).
 
 All programs link the actual `acgv_media` implementation; the media integration
 programs also exercise the real FFmpeg libraries.
 They use runtime checks in Debug and Release. Local Linux results remain
 supplemental evidence; Windows Unicode paths and native sharing still require
-an actual Windows 11 run. Accelerated random-access seek, verified common-origin
-selection including audio priming, real missing/reversed-PTS media, and trusted
-final-frame boundaries remain further P1-T05 work.
+an actual Windows 11 run. A stateful preview cursor, verified common-origin
+selection including audio priming, real missing/reversed-PTS integration, trusted
+final-frame boundaries and long-recording seek performance remain further work.

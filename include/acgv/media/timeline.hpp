@@ -3,6 +3,7 @@
 #include "acgv/core/model.hpp"
 #include "acgv/media/probe.hpp"
 
+#include <array>
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -70,6 +71,13 @@ enum class FrameTimeIssue : std::uint32_t {
 
 enum class IndexedTimeStatus { Reliable, Missing, Unreliable };
 
+struct FrameReplayProof {
+    // SHA-256 over BGR pixels and the explicit output-format provenance.
+    // Fixed metadata, not retained pixels; local replay must match it.
+    std::array<std::uint8_t, 32> contentDigest{};
+    bool randomAccessCandidate{false};
+};
+
 // Fixed metadata only. Source/stream/revision are stored once by the index.
 // timestampQuality and both raw PTS fields preserve the producer's evidence;
 // timeStatus/reliableStart express the index's additional conservative checks.
@@ -87,6 +95,8 @@ struct FrameIndexRecord {
     std::optional<Timestamp> endExclusive{};
     std::optional<Timestamp> durationHint{};
     std::uint64_t formatEpoch{0};
+    std::optional<FrameReplayProof> replayProof{};
+    std::optional<FrameIndex> precedingRandomAccess{};
 };
 
 struct IndexBudget {
@@ -117,7 +127,7 @@ public:
     // creation). All validation/allocation precedes commit, including the prior
     // frame's end update; failure leaves the accepted index unchanged.
     [[nodiscard]] Status append(const FrameKey& key, std::uint64_t formatEpoch,
-        std::optional<Timestamp> durationHint = {});
+        std::optional<Timestamp> durationHint = {}, std::optional<FrameReplayProof> replayProof = {});
     // Const queries may update a constant-size page-location hint; callers keep
     // the same single-worker ownership as append. Returned records stay values.
     [[nodiscard]] Result<FrameIndexRecord> record(FrameIndex displayIndex) const;
@@ -133,6 +143,9 @@ public:
     [[nodiscard]] std::uint64_t allocatedBytes() const noexcept;
     [[nodiscard]] IndexCompletion completion() const noexcept;
     [[nodiscard]] bool hasTimestampIssues() const noexcept;
+    // A conservative prerequisite, not proof that any demuxer seek succeeds:
+    // complete, strictly ordered original PTS, one format epoch, all digests.
+    [[nodiscard]] bool canReplayLocally() const noexcept;
 
 private:
     struct Impl;

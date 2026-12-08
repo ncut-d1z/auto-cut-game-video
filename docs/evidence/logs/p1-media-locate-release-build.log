@@ -1,0 +1,30 @@
+COMMAND: ["cmake", "--build", "--preset", "portable-dev-media-release", "--parallel", "2"]
+[1/29] Building CXX object CMakeFiles/acgv_media.dir/src/media/timeline.cpp.o
+[2/29] Building CXX object CMakeFiles/acgv_media.dir/src/media/reader.cpp.o
+[3/29] Building CXX object CMakeFiles/acgv_media.dir/src/media/frame_locator.cpp.o
+[4/29] Building CXX object CMakeFiles/acgv_media.dir/src/media/indexed_reader.cpp.o
+[5/29] Linking CXX static library libacgv_media.a
+[6/29] Building CXX object CMakeFiles/acgv_media_fixtures.dir/tests/media/fixture.cpp.o
+[7/29] Linking CXX static library libacgv_media_fixtures.a
+[8/29] Building CXX object CMakeFiles/acgv_media_probe_tests.dir/tests/media/probe_tests.cpp.o
+[9/29] Building CXX object CMakeFiles/acgv_media_decode_tests.dir/tests/media/decode_tests.cpp.o
+[10/29] Building CXX object CMakeFiles/acgv_media_metadata_tests.dir/tests/media/metadata_fixture.cpp.o
+[11/29] Building CXX object CMakeFiles/acgv_media_robustness_tests.dir/tests/media/robustness_tests.cpp.o
+[12/29] Building CXX object CMakeFiles/acgv_media_metadata_tests.dir/tests/media/metadata_tests.cpp.o
+[13/29] Building CXX object CMakeFiles/acgv_media_timeline_tests.dir/tests/media/metadata_fixture.cpp.o
+[14/29] Building CXX object CMakeFiles/acgv_media_timeline_tests.dir/tests/media/timeline_tests.cpp.o
+[15/29] Building CXX object CMakeFiles/acgv_media_indexed_reader_tests.dir/tests/media/timeline_fixture.cpp.o
+[16/29] Building CXX object CMakeFiles/acgv_media_indexed_reader_tests.dir/tests/media/indexed_reader_tests.cpp.o
+[17/29] Building CXX object CMakeFiles/acgv_media_indexed_reader_tests.dir/tests/media/metadata_fixture.cpp.o
+[18/29] Building CXX object CMakeFiles/acgv_media_frame_locator_tests.dir/tests/media/frame_locator_tests.cpp.o
+[19/29] Building CXX object CMakeFiles/acgv_media_locate_tests.dir/tests/media/timeline_fixture.cpp.o
+[20/29] Linking CXX executable acgv_media_probe_tests
+[21/29] Linking CXX executable acgv_media_decode_tests
+[22/29] Linking CXX executable acgv_media_metadata_tests
+[23/29] Linking CXX executable acgv_media_robustness_tests
+[24/29] Linking CXX executable acgv_media_container_bounds_tests
+[25/29] Linking CXX executable acgv_media_timeline_tests
+[26/29] Linking CXX executable acgv_media_indexed_reader_tests
+[27/29] Linking CXX executable acgv_media_frame_locator_tests
+[28/29] Building CXX object CMakeFiles/acgv_media_locate_tests.dir/tests/media/locate_tests.cpp.o
+[29/29] Linking CXX executable acgv_media_locate_tests

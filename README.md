@@ -49,10 +49,12 @@ DEC-13/14 登记广泛分辨率兼容和默认 BALANCED，DEC-15 登记 Windows 
 - 媒体元数据：保留容器/流原始标签、codec/pixel/color 信息、声道布局及未知状态、原始显示矩阵、文件身份/时间；稳定选择普通视频流并排除封面。六流 MKV、PNG 封面 MP4、旋转及元数据预算共五组396检查通过。
 - 异常输入与资源边界：修复精确BGR预算误拒、有限容器截断和损坏MKV块头被误当作正常EOF的问题；容器结构检查有明确预算、取消及覆盖诊断。合法unknown-size输入与相同重复Tracks保持可用；五组342项真实媒体回归、十组9,256项结构检查通过。
 - `TimelineOrigin` / `FrameIndexStore`：从容器及全部普通音视频流的起点提示中精确选择共同原点候选，状态保持 `Provisional` 或 `Unknown`；修订必须提高 timeline revision。索引按固定页存放元数据，保留原始时间戳、生产者质量和格式 epoch，显式记录重复/缺失/逆序，按相邻可靠帧起点补半开末边界；EOF 尾端保持未知。八组147检查通过。
-- `IndexedVideoReader`：顺序解码与有预算索引集成；按已接受的 `FrameKey` 在独立会话中从头重放，逐帧核对原始身份和格式 epoch，并复核源快照。CFR/VFR/B帧、重复/负 PTS、显式多流、预算、取消和冲突共十组755检查通过。
+- `IndexedVideoReader`：顺序解码与有预算索引集成；按已接受的 `FrameKey` 在独立会话中从头重放，逐帧核对原始身份、格式 epoch 及 SHA-256 像素/格式证明，并复核源快照。CFR/VFR/B帧、重复/负 PTS、显式多流、预算、取消和冲突共十组755检查通过。
+- `frameAtOrAfter`：在完整且全序列无时间戳异常的索引上，精确比较原始有理数时间，返回首个起点不早于请求的帧；不先换算舍入，不应用暂定原点。早于首帧时按 ceil 语义返回首帧，晚于最后帧起点时因尾端未知返回 `TimestampUnreliable`。八组181检查通过。
+- `locateFrame`：为具备完整证明、可靠原始 PTS 和单一格式 epoch 的索引尝试独立局部 seek，flush 后逐帧核对原始身份与像素/格式证明，再赋予全局显示索引；不满足条件、对齐失败或超出局部尝试预算时重新从头回放。取消和源冲突保留错误。七组391检查通过；真实 FFV1 CFR/VFR 各6次通过非零候选位置的局部定位，MPEG4 B帧为5次局部定位、1次从头回放。
 
-本次完整媒体配置 Debug/Release 各11/11项 CTest通过；ASan/UBSan通过9/9项（core两项、media七项，关闭bootstrap与依赖smoke）。LeakSanitizer未验证，宿主第三方共享库未重新插桩。P1 的16个工程子项已有10项完成，P1-T05父任务仍为 `IN_PROGRESS`，43项稳定父任务口径不变。
+本定位检查点完整媒体配置 Debug/Release 各13/13项 CTest通过；ASan/UBSan通过11/11项（core两项、media九项，关闭bootstrap与依赖smoke）。九条configure/build/ctest命令均退出0，51份源码/构建输入在最终验证前后保持一致。LeakSanitizer未验证，宿主第三方共享库未重新插桩。P1 的16个工程子项为10项DONE、5项BLOCKED、1项IN_PROGRESS；P1-T05-S04及其父任务均保持 `IN_PROGRESS`，43项稳定父任务口径不变。
 
-实际测试环境为 Linux/GCC，提供公共核心、依赖、探测、受限顺序解码、元数据、异常输入及索引/从头重放的补充工程证据。共同原点尚未经过首样本验证，可信最终边界和加速随机seek仍未实现；真实媒体保留了重复及负PTS，缺失/逆序PTS本批只验证纯元数据契约，未冒充真实媒体覆盖。容器检查不认证任意编码载荷/CRC，也不证明unknown-size文件完整；长录像打开、索引和重放成本仍需实际测量。Windows 11/MSVC、固定Windows vcpkg pin、广泛格式/尺寸兼容、匹配/导出及完整验收仍待补齐。
+实际测试环境为 Linux/GCC，提供公共核心、依赖、探测、受限顺序解码、元数据、异常输入、索引及独立定位的补充工程证据。共同原点仍为Provisional/Unknown，可信最终边界尚未建立；真实missing/reversed PTS及音视频首样本、priming/延迟/尾端证据属于下一增量，本检查点没有将它们计为已集成。局部定位不改变原顺序会话，也不是最终有状态预览游标；返回的工作计数仅统计成功产出的BGR帧，不包含探测内部工作或失败转换，不能单独证明端到端加速。容器检查不认证任意编码载荷/CRC，也不证明unknown-size文件完整；长录像打开、索引和定位成本仍需实际测量。Windows 11/MSVC、固定Windows vcpkg pin、广泛格式/尺寸兼容、匹配/导出及完整验收仍待补齐。
 
-命令、版本和限制见 [首批实现证据](docs/evidence/2026-12-08-p1-bootstrap.md)、[依赖验证证据](docs/evidence/2026-12-08-p1-dependencies.md)、[媒体探测证据](docs/evidence/2026-12-08-p1-media-probe.md)、[顺序解码证据](docs/evidence/2026-12-08-p1-media-decode.md)、[元数据证据](docs/evidence/2026-12-08-p1-media-metadata.md)、[异常输入修复证据](docs/evidence/2026-12-08-p1-media-robustness.md)、[精确时间差证据](docs/evidence/2026-12-08-p1-time-difference.md) 和 [共同原点、索引及重放证据](docs/evidence/2026-12-08-p1-media-indexed.md)。
+命令、版本和限制见 [首批实现证据](docs/evidence/2026-12-08-p1-bootstrap.md)、[依赖验证证据](docs/evidence/2026-12-08-p1-dependencies.md)、[媒体探测证据](docs/evidence/2026-12-08-p1-media-probe.md)、[顺序解码证据](docs/evidence/2026-12-08-p1-media-decode.md)、[元数据证据](docs/evidence/2026-12-08-p1-media-metadata.md)、[异常输入修复证据](docs/evidence/2026-12-08-p1-media-robustness.md)、[精确时间差证据](docs/evidence/2026-12-08-p1-time-difference.md)、[共同原点、索引及重放证据](docs/evidence/2026-12-08-p1-media-indexed.md) 和 [精确查找与独立定位证据](docs/evidence/2026-12-08-p1-media-locate.md)。

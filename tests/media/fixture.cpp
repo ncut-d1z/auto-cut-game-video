@@ -154,6 +154,7 @@ Fixture writeFixture(const std::filesystem::path& path, const FixtureSpec& spec)
             "Fixture needs 1..16 frames and a positive final duration.");
     require(spec.sampleAspectRatioNum > 0 && spec.sampleAspectRatioDen > 0,
             "Fixture sample aspect ratio must be positive.");
+    require(spec.gopSize > 0 && spec.gopSize <= 300, "Fixture GOP size must be in 1..300.");
     for (std::size_t i = 1; i < spec.ptsMs.size(); ++i) {
         require(spec.ptsMs[i] > spec.ptsMs[i - 1], "Fixture authoring PTS must increase.");
     }
@@ -190,7 +191,7 @@ Fixture writeFixture(const std::filesystem::path& path, const FixtureSpec& spec)
     codec->pix_fmt = rgb ? AV_PIX_FMT_BGR0 : AV_PIX_FMT_YUV420P;
     codec->sample_aspect_ratio = AVRational{spec.sampleAspectRatioNum, spec.sampleAspectRatioDen};
     codec->thread_count = 1;
-    codec->gop_size = 30;
+    codec->gop_size = spec.gopSize;
     codec->max_b_frames = mpeg ? 2 : 0;
     codec->bit_rate = 2'000'000;
     codec->color_range = rgb ? AVCOL_RANGE_JPEG : AVCOL_RANGE_MPEG;

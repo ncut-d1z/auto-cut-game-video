@@ -1,0 +1,14 @@
+COMMAND: ["cmake", "--build", "--preset", "portable-dev-media-debug", "--parallel", "2"]
+[1/13] Building CXX object CMakeFiles/acgv_media.dir/src/media/indexed_reader.cpp.o
+[2/13] Linking CXX static library libacgv_media.a
+[3/13] Building CXX object CMakeFiles/acgv_media_indexed_reader_tests.dir/tests/media/indexed_reader_tests.cpp.o
+[4/13] Linking CXX executable acgv_media_probe_tests
+[5/13] Linking CXX executable acgv_media_decode_tests
+[6/13] Linking CXX executable acgv_media_metadata_tests
+[7/13] Linking CXX executable acgv_media_robustness_tests
+[8/13] Linking CXX executable acgv_media_container_bounds_tests
+[9/13] Linking CXX executable acgv_media_timeline_tests
+[10/13] Linking CXX executable acgv_media_indexed_reader_tests
+[11/13] Linking CXX executable acgv_media_frame_locator_tests
+[12/13] Building CXX object CMakeFiles/acgv_media_locate_tests.dir/tests/media/locate_tests.cpp.o
+[13/13] Linking CXX executable acgv_media_locate_tests

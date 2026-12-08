@@ -113,6 +113,8 @@ struct FrameIndexStore::Impl {
     std::uint64_t allocatedBytes{0};
     IndexCompletion completion{IndexCompletion::Building};
     bool hasTimestampIssues{false};
+    bool localReplayEvidence{true};
+    std::optional<FrameIndex> precedingRandomAccess{};
     // Conservative high-water timestamp. Missing values never clear it, and
     // a reversed timestamp cannot make later values below it look ordered.
     std::optional<Timestamp> latestKnownTime{};
@@ -163,7 +165,8 @@ Result<std::unique_ptr<FrameIndexStore>> FrameIndexStore::create(
     }
 }
 
-Status FrameIndexStore::append(const FrameKey& key, std::uint64_t formatEpoch, std::optional<Timestamp> durationHint) {
+Status FrameIndexStore::append(const FrameKey& key, std::uint64_t formatEpoch,
+    std::optional<Timestamp> durationHint, std::optional<FrameReplayProof> replayProof) {
     try {
         if (impl_->completion != IndexCompletion::Building) {
             return makeError(ErrorCode::Conflict, "A terminal frame index cannot accept additional frames.");
@@ -198,6 +201,9 @@ Status FrameIndexStore::append(const FrameKey& key, std::uint64_t formatEpoch, s
         accepted.timestampQuality = key.timestampQuality;
         accepted.durationHint = durationHint;
         accepted.formatEpoch = formatEpoch;
+        accepted.replayProof = replayProof;
+        accepted.precedingRandomAccess = replayProof && replayProof->randomAccessCandidate
+            ? std::optional<FrameIndex>{impl_->count} : impl_->precedingRandomAccess;
         std::optional<Timestamp> candidate;
         if (key.timestampQuality == TimestampQuality::BestEffort && key.bestEffortPts) {
             candidate = Timestamp{*key.bestEffortPts, key.timeBase};
@@ -253,6 +259,10 @@ Status FrameIndexStore::append(const FrameKey& key, std::uint64_t formatEpoch, s
         impl_->lastRecord = &slot;
         impl_->latestKnownTime = latestKnown;
         impl_->hasTimestampIssues = impl_->hasTimestampIssues || accepted.issues != FrameTimeIssue::None;
+        impl_->localReplayEvidence = impl_->localReplayEvidence && replayProof.has_value()
+            && formatEpoch == 1 && accepted.timeStatus == IndexedTimeStatus::Reliable
+            && key.timestampQuality == TimestampQuality::Original && key.originalPts.has_value();
+        impl_->precedingRandomAccess = accepted.precedingRandomAccess;
         ++impl_->count;
         return success();
     } catch (const std::bad_alloc&) {
@@ -304,5 +314,8 @@ FrameIndex FrameIndexStore::count() const noexcept { return impl_->count; }
 std::uint64_t FrameIndexStore::allocatedBytes() const noexcept { return impl_->allocatedBytes; }
 IndexCompletion FrameIndexStore::completion() const noexcept { return impl_->completion; }
 bool FrameIndexStore::hasTimestampIssues() const noexcept { return impl_->hasTimestampIssues; }
+bool FrameIndexStore::canReplayLocally() const noexcept {
+    return impl_->completion == IndexCompletion::Complete && impl_->count != 0 && impl_->localReplayEvidence;
+}
 
 } // namespace acgv::media

@@ -23,6 +23,7 @@ struct FixtureSpec {
     std::optional<std::int32_t> colorPrimaries;
     std::optional<std::int32_t> colorTransfer;
     std::optional<std::int32_t> chromaLocation;
+    std::int32_t gopSize{30};
 };
 
 struct Fixture {
