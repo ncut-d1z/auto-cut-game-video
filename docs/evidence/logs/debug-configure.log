@@ -1,0 +1,5 @@
+-- Building the P1 bootstrap; production media/vision and GUI are not integrated yet.
+-- Build success does not establish Windows 11 runtime or release acceptance.
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: <repo>/build/portable-dev-debug

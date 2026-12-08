@@ -14,6 +14,8 @@
 | [分辨率兼容与性能专项测试方案](docs/PERFORMANCE_TEST_PLAN.md) | 录像尺寸、画幅、屏幕/DPI、CPU/GPU/RAM/VRAM 测量、质量门禁、BALANCED 选型及分阶段基准 |
 | [代码实现路线图 ROADMAP.md](docs/ROADMAP.md) | P0～P8 的 AI Agent 任务分解、依赖、完成条件、阶段门及执行/交接规则 |
 | [项目进度 PROGRESS.md](docs/PROGRESS.md) | 唯一实施任务状态台账、证据引用、当前任务、人类决策和交接记录 |
+| [构建与验证](docs/BUILDING.md) | Windows 11 环境盘点、Debug/Release presets、补充宿主测试命令 |
+| [依赖清单](docs/DEPENDENCIES.md) | 固定 vcpkg 基线、CPU 媒体库 features 及依赖 smoke 范围 |
 
 ## 技术路线
 
@@ -31,6 +33,15 @@
 
 DEC-13/14 登记广泛分辨率兼容和默认 BALANCED，DEC-15 登记 Windows 11 必需运行平台；DF-01 已登记为 FROZEN（见详细设计 §16.1），与业务 DEC/OP 独立；冻结不代表待验证参数或软件验收通过。专项方案定义 18 种候选录像尺寸、GUI/DPI 场景及 PT-01～PT-11；其 §4.3 提供 R/G/S→PT→AT 覆盖导航。这些是计划，不是实测支持声明或性能数据。复审请从本页文档索引打开完整 Markdown（GitHub Raw 可获取全文），勿以聊天预览或截断片段替代原文件。
 
-文档覆盖 15 项 DEC、26 项有效 FR（FR-15 保留为撤销项）及 17 项 NFR。实施计划含 43 项稳定任务（P1～P8 为 40 项实现/验证任务）；实际任务进度以 PROGRESS 为准，任务定义以 ROADMAP 为准。统一追踪和验收清单位于需求文档 §12；8 项开放问题及阻塞阶段位于 §11。实际构建与测试结果见 [PROGRESS.md](docs/PROGRESS.md)，软件全项验收仍以需求 §12 为准。当前从 P1-T01 环境/工具链盘点开始，随后按路线图依赖推进媒体时间轴与模板匹配等工作。目标游戏及真实录像尚未指定，识别阈值、边界语义、准确率和加速性能均需验证。软件许可证和具体依赖版本尚未确定。
+文档覆盖 15 项 DEC、26 项有效 FR（FR-15 保留为撤销项）及 17 项 NFR。实施计划含 43 项稳定父任务（P1～P8 为 40 项实现/验证任务）；实际任务进度以 PROGRESS 为准，任务定义以 ROADMAP 为准。统一追踪和验收清单位于需求文档 §12；8 项开放问题及阻塞阶段位于 §11。首个工程增量已建立 C++20 core、诊断入口、单元测试、CMake presets 及 Windows 11 环境采集脚本。实际构建与测试结果见 [PROGRESS.md](docs/PROGRESS.md)，软件全项验收仍以需求 §12 为准。目标游戏及真实录像尚未指定，识别阈值、边界语义、准确率和加速性能均需验证。初始媒体依赖清单已固定，实际 Win11 依赖构建、项目许可证及分发验证尚待完成。
 
 当前处于首批代码实现阶段，尚无经过完整 Windows 11 验收的可发布应用；未提供实测性能或完整兼容性结论。
+
+## 首批代码
+
+- `acgv_core`：带类型的稳定 ID、错误与 Result、受检整数运算、精确有理数时间比较/换算、半开帧区间、可选 PTS/帧身份、取消与 RAII。
+- `acgv_bootstrap --version / --self-check`：只验证工程启动与真实 core API；尚未实现最终 Win32 GUI 或视频工作流。
+- `acgv_core_tests`：六组独立运行期检查，Release 中仍有效；补充宿主 Debug/Release 的 CTest 均通过 2/2。
+- `acgv_dependency_smoke`：显式启用的 FFmpeg/OpenCV 链接与 API 验证入口，当前未执行，不计入已通过测试。
+
+本轮实际测试环境为 Linux/GCC，仅提供公共核心的补充工程证据；Windows 11/MSVC、媒体读取/匹配/导出与端到端验收仍待实施。命令、失败修复及限制见 [首批实现证据](docs/evidence/2026-12-08-p1-bootstrap.md)。

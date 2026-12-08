@@ -1,0 +1,24 @@
+{
+  "name": "auto-cut-game-video",
+  "version-semver": "0.1.0",
+  "description": "Native Windows 11 game recording cutter; initial engineering baseline",
+  "builtin-baseline": "a06f181f28277b10436c3d239af078d6d0c1bc32",
+  "dependencies": [],
+  "features": {
+    "media-smoke": {
+      "description": "CPU library linkage and API smoke tests; no GUI or media workflow claim",
+      "dependencies": [
+        {
+          "name": "ffmpeg",
+          "default-features": false,
+          "features": ["avcodec", "avformat", "swresample", "swscale"]
+        },
+        {
+          "name": "opencv4",
+          "default-features": false,
+          "features": ["png"]
+        }
+      ]
+    }
+  }
+}

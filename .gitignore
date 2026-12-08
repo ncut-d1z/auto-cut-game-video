@@ -1,0 +1,8 @@
+/build/
+/artifacts/
+/CMakeUserPresets.json
+/.vs/
+/.vscode/
+/vcpkg_installed/
+*.user
+*.suo

@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-08",
+  "date_timezone": "Asia/Singapore",
+  "scope": "P1 initial core implementation; supplemental Linux developer evidence",
+  "frozen_baseline": "DF-01-2026-12-08",
+  "parent_and_frozen_docs_commit": "6996d352a5bc173a7bf704bdbc8865242772f7da",
+  "implementation_commit": "The same commit containing this evidence and the listed source files; no self-referential SHA",
+  "environment": {
+    "os": "Debian GNU/Linux 13 (trixie)",
+    "kernel": "6.18.64",
+    "architecture": "x86_64",
+    "compiler": "GCC 14.2.0 (Debian 14.2.0-19)",
+    "cmake": "4.5.1",
+    "ninja": "1.13.2.git.kitware.jobserver-pipe-1",
+    "python_for_optional_oracle": "3.12.16",
+    "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+    "visible_logical_cpus": 9,
+    "reported_memtotal_kib": 10206448,
+    "gpu": "NOT_TESTED"
+  },
+  "commands": [
+    {
+      "command": "cmake --preset portable-dev-debug",
+      "exit_code": 0
+    },
+    {
+      "command": "cmake --build --preset portable-dev-debug",
+      "exit_code": 0
+    },
+    {
+      "command": "ctest --preset portable-dev-debug --output-on-failure",
+      "exit_code": 0,
+      "tests_passed": 2,
+      "tests_failed": 0,
+      "tests_skipped": 0
+    },
+    {
+      "command": "build/portable-dev-debug/acgv_core_tests",
+      "exit_code": 0,
+      "test_groups_passed": 6,
+      "assertions": 196788,
+      "failures": 0
+    },
+    {
+      "command": "cmake --preset portable-dev-release",
+      "exit_code": 0
+    },
+    {
+      "command": "cmake --build --preset portable-dev-release",
+      "exit_code": 0
+    },
+    {
+      "command": "ctest --preset portable-dev-release --output-on-failure",
+      "exit_code": 0,
+      "tests_passed": 2,
+      "tests_failed": 0,
+      "tests_skipped": 0
+    },
+    {
+      "command": "build/portable-dev-release/acgv_core_tests",
+      "exit_code": 0,
+      "test_groups_passed": 6,
+      "assertions": 196788,
+      "failures": 0
+    },
+    {
+      "command": "build/portable-dev-release/acgv_bootstrap --version",
+      "exit_code": 0
+    },
+    {
+      "command": "build/portable-dev-release/acgv_bootstrap --self-check",
+      "exit_code": 0
+    },
+    {
+      "command": "build/portable-dev-release/acgv_bootstrap --invalid",
+      "exit_code": 2,
+      "expected_rejection": true
+    },
+    {
+      "command": "cmake --list-presets=all",
+      "exit_code": 0
+    },
+    {
+      "command": "cmake -S . -B build/platform-guard-final -G Ninja",
+      "exit_code": 1,
+      "expected_rejection": true
+    },
+    {
+      "command": "cmake --preset portable-dev-debug -B build/portable-dev-media-check -DACGV_BUILD_DEPENDENCY_SMOKE=ON",
+      "exit_code": 1,
+      "reason": "OpenCV package configuration unavailable",
+      "dependency_smoke_passed": false
+    }
+  ],
+  "sanitizers": {
+    "address": "PASS",
+    "undefined_behavior": "PASS",
+    "leak": "NOT_TESTED",
+    "run_exit_code": 0,
+    "test_groups_passed": 6,
+    "assertions": 196788,
+    "ASAN_OPTIONS": "detect_leaks=0",
+    "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1",
+    "early_attempt": "LeakSanitizer failed due unsupported ptrace environment; retained as limitation"
+  },
+  "independent_time_oracle": {
+    "seed": 44135,
+    "comparisons": 12000,
+    "rescale_inputs": 12000,
+    "rounding_modes_per_input": 5,
+    "total_cases": 72000,
+    "mismatches": 0,
+    "oracle": "Python fractions.Fraction with arbitrary-precision integers",
+    "input_sha256": "7a926e28094d6548a8700a7723b7c045f93b18e775bee08983cc21f1cc9a1d75",
+    "result_sha256": "48318032178aecb06548a452e3a116dcec83878cd851136728c5b140e7d95bc0"
+  },
+  "fixed_dependency_registry": "a06f181f28277b10436c3d239af078d6d0c1bc32",
+  "dependency_smoke": "NOT_RUN: development packages unavailable; no Windows vcpkg build",
+  "windows11_runtime": "NOT_RUN",
+  "powershell_script_execution": "NOT_RUN",
+  "msvc_build": "NOT_RUN",
+  "full_at_status_changed": false,
+  "known_fixed_failure": "Initial Release test compilation failed on GCC -O3 maybe-uninitialized diagnostics for an array of nontrivial Result variants. Simplified individual result lifetimes; kept optimization/warnings/all assertions; Debug and Release revalidated.",
+  "source_hash_normalization": "SHA-256 of UTF-8 source text with LF line endings",
+  "source_sha256": {
+    ".gitattributes": "01b892b665d988119c9d18e4019938ec8b783e26c6f6cc054e870c75cf773959",
+    ".gitignore": "71fb8e80ea00ff410ebbc534af6d85a5e9e758d2e5aaef324abd1a68d06c6773",
+    "CMakeLists.txt": "7fa8a9e23f1e77cca90c14d5a45f786d1e6e8aa5efad0ca3b53474d85abecb81",
+    "CMakePresets.json": "250edc2c98f1c59a7129db34a45d91cbb23bfdafd244c75644e7036b5b1276fa",
+    "cmake/Dependencies.cmake": "72f27d322458d6eb00a4d0e53d7ee72a54d379f8f1aaf7a7a335b1ca19d93df2",
+    "cmake/ProjectOptions.cmake": "755a08a339fcd19366cafb28b38fc2d8083c7c026dbae4236a8c6bc17f7ddf60",
+    "include/acgv/core/cancellation.hpp": "9df7781ffb9ab7aa9f9a1d34acffbca153687f8da3b0b21f842661edfe420a2a",
+    "include/acgv/core/checked.hpp": "06ae7c65dd697ae1aeaf27e2ab07c557b944e78175869d984adec5e20885092d",
+    "include/acgv/core/error.hpp": "c0d684b3d6366aa27cc03b20f48b2b93a1f9ef1115e9fb4d08134c04ed40b45a",
+    "include/acgv/core/ids.hpp": "418f30de7d9eb25e6cf544ce15f83eb07e716a1e0c1857dfd9a501895103eb05",
+    "include/acgv/core/model.hpp": "53e4a0b4f0557ce2cc28447ebfcdb075af62f84752fd8ca785e5c5a92d5faed9",
+    "include/acgv/core/resource.hpp": "48bb6f2bd38eb06d4254c2c7547838059918d442d7157e9edc83f3fa18ccf63d",
+    "include/acgv/core/result.hpp": "1539c2f7c3361798f52ee0e123f0ceb27cb8fae3f782282709bef1443a0496a6",
+    "include/acgv/core/time.hpp": "e94c542ffa6f6c1e8ccd9eeca2a37950b3080c3861fd05c2ed25a9795e6d5cde",
+    "scripts/Get-Windows11Environment.ps1": "8db3d9e28e38a83bd86aaa3a8e3e6b78486e402142401b891dad925ee2aa4f5b",
+    "scripts/verify_time_math.py": "d3dd7fd3a491fbbdfdf3e1621bd6437eb5ce4f9893aaeb27906c7195374ad554",
+    "src/app/main.cpp": "a7736070bcb72252108b1879f84821ccf6da14ac0a93c91febfa1124d40ae174",
+    "src/core/model.cpp": "85c9b8c5605a881b3e3b8d33d6a7a4092001f7489c3e0839f99698fc29097b2e",
+    "src/core/time.cpp": "d77c3d1c739e34ee12909bf9a65456d764b3c8af88875ef91a8cd5ed9db66569",
+    "tests/core/core_tests.cpp": "3dedde1e798afdf9f51ac45228752a652f825af5cc1676ba773cf8c7727f179a",
+    "tests/integration/dependency_smoke.cpp": "901116b327a7b6443f62ae14286e8d390aec39ceac4c929287df12db4274825b",
+    "tests/tools/time_oracle_driver.cpp": "0ebf8468dd61b477f5036af3299355a740bb9b614a5264822bc9d786c3db8c55",
+    "vcpkg.json": "7e96f42708b93a22f7460629685debf2abe48f2fd90da2fbacb8be7077b325db"
+  },
+  "log_sha256": {
+    "docs/evidence/logs/debug-build.log": "c73419f56d5e0cf0cd01ae5de9e41ee338a398aefc607650ceea51cafe6a3d44",
+    "docs/evidence/logs/debug-configure.log": "bd29bed1154e2410f4546593956d6df1438fe529560050339bb797c5ca00bdb6",
+    "docs/evidence/logs/debug-core-direct.log": "c4d25f3132d30fdd4e5ff4564977f1ed079cb634a5b075a832b92a3e668626da",
+    "docs/evidence/logs/debug-ctest.log": "27a72847437bdf393eaf8e7b7d2491593730a8c75ae161580db1d96dc36ffaac",
+    "docs/evidence/logs/missing-media-dependencies.log": "2cfcc38d7277098c1d02c6c418e9bc85747d2c3385d43e1a23b3b5547be3823f",
+    "docs/evidence/logs/platform-guard.log": "4928045ff27f166815b0144d84aa47acf43786369630a6e5de10f5e4c2fc9a44",
+    "docs/evidence/logs/release-build.log": "c73419f56d5e0cf0cd01ae5de9e41ee338a398aefc607650ceea51cafe6a3d44",
+    "docs/evidence/logs/release-configure.log": "2561c4d08343fb82c784523616e1c02b1f6b7ee6230182271f5abd370af7bd1f",
+    "docs/evidence/logs/release-ctest.log": "e164b6683ccc08e6419344cada2f9ae9d65a40b449c5940d187d6846cb8e5ac4",
+    "docs/evidence/logs/sanitizer-run.log": "c4d25f3132d30fdd4e5ff4564977f1ed079cb634a5b075a832b92a3e668626da"
+  }
+}

@@ -1,0 +1,79 @@
+cmake_minimum_required(VERSION 3.24)
+
+# CMP0091 must be NEW before project() enables the MSVC ABI.
+cmake_policy(SET CMP0091 NEW)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
+project(auto_cut_game_video VERSION 0.1.0 LANGUAGES CXX)
+
+option(ACGV_PORTABLE_DEV "Build only the developer subset on a non-Windows host" OFF)
+option(ACGV_WARNINGS_AS_ERRORS "Treat project compiler warnings as errors" ON)
+option(ACGV_BUILD_DEPENDENCY_SMOKE "Compile and run the FFmpeg/OpenCV C API smoke" OFF)
+option(ACGV_BUILD_BOOTSTRAP "Build the diagnostic bootstrap (not the finished GUI)" ON)
+
+if(NOT WIN32 AND NOT ACGV_PORTABLE_DEV)
+    message(FATAL_ERROR
+        "The product target is native Windows 11. For supplemental core development "
+        "only, explicitly select a portable-dev preset or ACGV_PORTABLE_DEV=ON.")
+endif()
+if(WIN32)
+    if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+        message(FATAL_ERROR "The current native Windows build candidate requires MSVC.")
+    endif()
+    if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8 OR
+       (DEFINED CMAKE_CXX_COMPILER_ARCHITECTURE_ID AND
+        NOT CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "x64"))
+        message(FATAL_ERROR "The current Windows build candidate requires native x64.")
+    endif()
+endif()
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+include(CTest)
+find_package(Threads REQUIRED)
+include(cmake/ProjectOptions.cmake)
+
+add_library(acgv_core STATIC src/core/time.cpp src/core/model.cpp)
+add_library(acgv::core ALIAS acgv_core)
+target_include_directories(acgv_core PUBLIC "$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>")
+target_compile_features(acgv_core PUBLIC cxx_std_20)
+target_link_libraries(acgv_core PUBLIC Threads::Threads)
+acgv_project_options(acgv_core)
+
+if(ACGV_BUILD_BOOTSTRAP)
+    add_executable(acgv_bootstrap src/app/main.cpp)
+    target_link_libraries(acgv_bootstrap PRIVATE acgv::core)
+    target_compile_definitions(acgv_bootstrap PRIVATE ACGV_PROJECT_VERSION="${PROJECT_VERSION}")
+    acgv_project_options(acgv_bootstrap)
+    if(ACGV_PORTABLE_DEV AND NOT WIN32)
+        target_compile_definitions(acgv_bootstrap PRIVATE ACGV_PORTABLE_DEV=1)
+    endif()
+endif()
+
+if(BUILD_TESTING)
+    add_executable(acgv_core_tests tests/core/core_tests.cpp)
+    target_link_libraries(acgv_core_tests PRIVATE acgv::core)
+    acgv_project_options(acgv_core_tests)
+    add_test(NAME core.contracts COMMAND acgv_core_tests)
+    set_tests_properties(core.contracts PROPERTIES LABELS "unit;core" TIMEOUT 30)
+    if(TARGET acgv_bootstrap)
+        add_test(NAME bootstrap.self_check COMMAND acgv_bootstrap --self-check)
+        set_tests_properties(bootstrap.self_check PROPERTIES LABELS "smoke;bootstrap" TIMEOUT 10)
+    endif()
+endif()
+
+if(ACGV_BUILD_DEPENDENCY_SMOKE)
+    include(cmake/Dependencies.cmake)
+endif()
+
+if(MSVC)
+    set(ACGV_RUNTIME_DESCRIPTION "${CMAKE_MSVC_RUNTIME_LIBRARY}")
+else()
+    set(ACGV_RUNTIME_DESCRIPTION "N/A (non-MSVC developer build)")
+endif()
+
+file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/build-manifest-$<CONFIG>.txt" CONTENT
+"project=auto-cut-game-video\nproject_version=${PROJECT_VERSION}\nconfiguration=$<CONFIG>\nhost_system=${CMAKE_HOST_SYSTEM_NAME}\ntarget_system=${CMAKE_SYSTEM_NAME}\ntarget_processor=${CMAKE_SYSTEM_PROCESSOR}\ncompiler=${CMAKE_CXX_COMPILER_ID}\ncompiler_version=${CMAKE_CXX_COMPILER_VERSION}\ncmake_version=${CMAKE_VERSION}\ncxx_standard=20\ncxx_extensions=OFF\npointer_bytes=${CMAKE_SIZEOF_VOID_P}\nportable_dev=${ACGV_PORTABLE_DEV}\nmsvc_runtime=${ACGV_RUNTIME_DESCRIPTION}\ndependency_smoke=${ACGV_BUILD_DEPENDENCY_SMOKE}\nvcpkg_manifest_mode=${VCPKG_MANIFEST_MODE}\nmedia_and_gui=not-implemented\nwindows11_runtime_acceptance=not-established-by-build\n")
+message(STATUS "Building the P1 bootstrap; production media/vision and GUI are not integrated yet.")
+message(STATUS "Build success does not establish Windows 11 runtime or release acceptance.")

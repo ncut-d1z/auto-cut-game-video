@@ -1,0 +1,7 @@
+PASS checked integer boundaries and exhaustive int8
+PASS exact rational timestamp comparison
+PASS timestamp rounding and representable range
+PASS half-open frame intervals
+PASS stable identity and missing metadata
+PASS result cancellation and ownership
+6/6 test groups passed; 196788 assertions; 0 failed.

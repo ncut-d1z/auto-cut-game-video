@@ -1,0 +1,199 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 24,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "BUILD_TESTING": "ON",
+        "ACGV_WARNINGS_AS_ERRORS": "ON",
+        "ACGV_BUILD_BOOTSTRAP": "ON",
+        "VCPKG_MANIFEST_MODE": "OFF",
+        "ACGV_BUILD_DEPENDENCY_SMOKE": "OFF"
+      },
+      "name": "base"
+    },
+    {
+      "name": "win11-x64-debug",
+      "inherits": "base",
+      "displayName": "win11-x64 debug",
+      "description": "Native Windows x64 candidate; actual Windows 11 runtime evidence is required.",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "ACGV_PORTABLE_DEV": "OFF",
+        "CMAKE_CXX_COMPILER": "cl"
+      }
+    },
+    {
+      "name": "win11-x64-release",
+      "inherits": "base",
+      "displayName": "win11-x64 release",
+      "description": "Native Windows x64 candidate; actual Windows 11 runtime evidence is required.",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "ACGV_PORTABLE_DEV": "OFF",
+        "CMAKE_CXX_COMPILER": "cl"
+      }
+    },
+    {
+      "name": "portable-dev-debug",
+      "inherits": "base",
+      "displayName": "portable-dev debug",
+      "description": "Supplemental developer subset only; no product platform support claim.",
+      "condition": {
+        "type": "notEquals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "ACGV_PORTABLE_DEV": "ON"
+      }
+    },
+    {
+      "name": "portable-dev-release",
+      "inherits": "base",
+      "displayName": "portable-dev release",
+      "description": "Supplemental developer subset only; no product platform support claim.",
+      "condition": {
+        "type": "notEquals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "ACGV_PORTABLE_DEV": "ON"
+      }
+    },
+    {
+      "name": "win11-x64-media-debug",
+      "inherits": "win11-x64-debug",
+      "displayName": "Windows x64 media dependency smoke debug",
+      "description": "Opt-in pinned FFmpeg/OpenCV build; requires VCPKG_ROOT and network/dependency build access.",
+      "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+      "cacheVariables": {
+        "ACGV_BUILD_DEPENDENCY_SMOKE": "ON",
+        "VCPKG_MANIFEST_MODE": "ON",
+        "VCPKG_MANIFEST_FEATURES": "media-smoke",
+        "VCPKG_TARGET_TRIPLET": "x64-windows"
+      }
+    },
+    {
+      "name": "win11-x64-media-release",
+      "inherits": "win11-x64-release",
+      "displayName": "Windows x64 media dependency smoke release",
+      "description": "Opt-in pinned FFmpeg/OpenCV build; requires VCPKG_ROOT and network/dependency build access.",
+      "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+      "cacheVariables": {
+        "ACGV_BUILD_DEPENDENCY_SMOKE": "ON",
+        "VCPKG_MANIFEST_MODE": "ON",
+        "VCPKG_MANIFEST_FEATURES": "media-smoke",
+        "VCPKG_TARGET_TRIPLET": "x64-windows"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "win11-x64-debug",
+      "configurePreset": "win11-x64-debug"
+    },
+    {
+      "name": "win11-x64-release",
+      "configurePreset": "win11-x64-release"
+    },
+    {
+      "name": "portable-dev-debug",
+      "configurePreset": "portable-dev-debug"
+    },
+    {
+      "name": "portable-dev-release",
+      "configurePreset": "portable-dev-release"
+    },
+    {
+      "name": "win11-x64-media-debug",
+      "configurePreset": "win11-x64-media-debug"
+    },
+    {
+      "name": "win11-x64-media-release",
+      "configurePreset": "win11-x64-media-release"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "win11-x64-debug",
+      "configurePreset": "win11-x64-debug",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "win11-x64-release",
+      "configurePreset": "win11-x64-release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "portable-dev-debug",
+      "configurePreset": "portable-dev-debug",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "portable-dev-release",
+      "configurePreset": "portable-dev-release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "win11-x64-media-debug",
+      "configurePreset": "win11-x64-media-debug",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "win11-x64-media-release",
+      "configurePreset": "win11-x64-media-release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    }
+  ]
+}
