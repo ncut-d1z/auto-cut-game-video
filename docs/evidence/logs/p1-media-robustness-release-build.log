@@ -1,0 +1,10 @@
+[1/10] Building CXX object CMakeFiles/acgv_media.dir/src/media/input.cpp.o
+[2/10] Building CXX object CMakeFiles/acgv_media.dir/src/media/container_bounds.cpp.o
+[3/10] Building CXX object CMakeFiles/acgv_media.dir/src/media/metadata.cpp.o
+[4/10] Linking CXX static library libacgv_media.a
+[5/10] Linking CXX executable acgv_media_probe_tests
+[6/10] Linking CXX executable acgv_media_decode_tests
+[7/10] Linking CXX executable acgv_media_metadata_tests
+[8/10] Linking CXX executable acgv_media_robustness_tests
+[9/10] Building CXX object CMakeFiles/acgv_media_container_bounds_tests.dir/tests/media/container_bounds_tests.cpp.o
+[10/10] Linking CXX executable acgv_media_container_bounds_tests

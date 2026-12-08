@@ -466,7 +466,9 @@ Result<std::unique_ptr<SequentialVideoReader>> SequentialVideoReader::open(
         }
         context->pkt_timebase = stream->time_base;
         context->thread_count = options.decoderThreads;
-        context->max_pixels = static_cast<std::int64_t>(options.maxFrameBytes / 3ULL);
+        // maxFrameBytes limits our tightly packed BGR output, not codec-private
+        // padded surfaces. Retain FFmpeg's independent decoder safety defaults;
+        // enforce the output budget on source dimensions and each actual frame.
         context->get_format = softwareFormat;
         context->apply_cropping = 0;
         context->error_concealment = 0;

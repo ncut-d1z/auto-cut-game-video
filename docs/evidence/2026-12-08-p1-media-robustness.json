@@ -1,0 +1,270 @@
+{
+  "date": "2026-12-08",
+  "timezone": "Asia/Singapore",
+  "scope": "P1-T04-S02/S03 BGR output budget and scoped container declaration/header validation; supplemental Linux evidence",
+  "baseCommit": "4b304793eeba93bcca314b6ca5db72e0c6f89ef6",
+  "implementationCommit": "Same commit as this evidence; final compiled inputs identified by source hashes.",
+  "environmentReference": "2026-12-08-p1-dependencies.json",
+  "results": {
+    "Debug": {
+      "ctestPassed": 8,
+      "ctestFailed": 0,
+      "skipped": 0,
+      "probeGroups": 3,
+      "probeChecks": 45,
+      "decodeGroups": 9,
+      "decodeChecks": 640,
+      "metadataGroups": 5,
+      "metadataChecks": 396,
+      "robustnessGroups": 5,
+      "robustnessChecks": 342,
+      "containerBoundsGroups": 10,
+      "containerBoundsChecks": 9256,
+      "coreGroups": 6,
+      "coreChecks": 196788
+    },
+    "Release": {
+      "ctestPassed": 8,
+      "ctestFailed": 0,
+      "skipped": 0,
+      "probeGroups": 3,
+      "probeChecks": 45,
+      "decodeGroups": 9,
+      "decodeChecks": 640,
+      "metadataGroups": 5,
+      "metadataChecks": 396,
+      "robustnessGroups": 5,
+      "robustnessChecks": 342,
+      "containerBoundsGroups": 10,
+      "containerBoundsChecks": 9256,
+      "coreGroups": 6,
+      "coreChecks": 196788
+    },
+    "ASanUBSan": {
+      "mediaTestsPassed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "sameMediaCheckCountsAsDebug": true,
+      "leakDetection": "Disabled because the host leak sanitizer previously failed under ptrace; leak freedom not claimed.",
+      "libraryInstrumentation": "Project and fixture code instrumented; host third-party shared libraries not rebuilt."
+    }
+  },
+  "preFixEvidence": {
+    "initialRobustness": "Earlier four-group test version: zero passed, four failed, 198 checks executed. Final version adds a valid unknown-size control.",
+    "recurringTracks": "New legitimate identical Tracks recurrence failed against initial helper: eight groups passed, one failed. Corrected the initial wrong negative expectation using RFC9559/RFC8794.",
+    "finalRerun": "Initial full run passed before the independent review identified recurrence; final logs are a fresh complete run after that correction."
+  },
+  "limits": {
+    "containerHeaderChecks": 1048576,
+    "lacingHeaderBytes": 1048576,
+    "storedTrackNumbers": 4096,
+    "recurringComparedBytePositions": 67108864,
+    "recurringComparisonBufferBytes": 8192,
+    "exhaustion": "ResourceExhausted"
+  },
+  "scopeLimits": [
+    "Open-time scan cost grows with inspected headers/bytes; long-recording startup performance unmeasured.",
+    "Opaque codec payloads, CRCs, arbitrary nested data and timeline completeness are not authenticated.",
+    "Unknown/open-ended inputs retain limited-scan diagnostics; physical EOF is not proof of intact media."
+  ],
+  "commands": [
+    {
+      "configuration": "debug",
+      "step": "configure",
+      "args": [
+        "cmake",
+        "--preset",
+        "portable-dev-media-debug",
+        "-DOpenCV_DIR=/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu/cmake/opencv4"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/media-robustness/debug-configure.log"
+    },
+    {
+      "configuration": "debug",
+      "step": "build",
+      "args": [
+        "cmake",
+        "--build",
+        "--preset",
+        "portable-dev-media-debug",
+        "--parallel",
+        "2"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/media-robustness/debug-build.log"
+    },
+    {
+      "configuration": "debug",
+      "step": "ctest",
+      "args": [
+        "ctest",
+        "--preset",
+        "portable-dev-media-debug",
+        "--verbose"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/media-robustness/debug-ctest.log"
+    },
+    {
+      "configuration": "release",
+      "step": "configure",
+      "args": [
+        "cmake",
+        "--preset",
+        "portable-dev-media-release",
+        "-DOpenCV_DIR=/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu/cmake/opencv4"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/media-robustness/release-configure.log"
+    },
+    {
+      "configuration": "release",
+      "step": "build",
+      "args": [
+        "cmake",
+        "--build",
+        "--preset",
+        "portable-dev-media-release",
+        "--parallel",
+        "2"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/media-robustness/release-build.log"
+    },
+    {
+      "configuration": "release",
+      "step": "ctest",
+      "args": [
+        "ctest",
+        "--preset",
+        "portable-dev-media-release",
+        "--verbose"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/media-robustness/release-ctest.log"
+    },
+    {
+      "configuration": "sanitizer",
+      "step": "configure",
+      "args": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build/portable-dev-media-sanitized",
+        "-G",
+        "Ninja",
+        "-DACGV_PORTABLE_DEV=ON",
+        "-DACGV_BUILD_MEDIA=ON",
+        "-DACGV_BUILD_DEPENDENCY_SMOKE=OFF",
+        "-DACGV_BUILD_BOOTSTRAP=OFF",
+        "-DBUILD_TESTING=ON",
+        "-DACGV_WARNINGS_AS_ERRORS=ON",
+        "-DVCPKG_MANIFEST_MODE=OFF",
+        "-DCMAKE_BUILD_TYPE=Debug",
+        "-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer",
+        "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/media-robustness/sanitizer-configure.log"
+    },
+    {
+      "configuration": "sanitizer",
+      "step": "build",
+      "args": [
+        "cmake",
+        "--build",
+        "build/portable-dev-media-sanitized",
+        "--target",
+        "acgv_media_probe_tests",
+        "acgv_media_decode_tests",
+        "acgv_media_metadata_tests",
+        "acgv_media_robustness_tests",
+        "acgv_media_container_bounds_tests",
+        "--parallel",
+        "2"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/media-robustness/sanitizer-build.log"
+    },
+    {
+      "configuration": "sanitizer",
+      "step": "ctest",
+      "args": [
+        "ctest",
+        "--test-dir",
+        "build/portable-dev-media-sanitized",
+        "--verbose",
+        "--output-on-failure",
+        "-R",
+        "^media[.]"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/media-robustness/sanitizer-ctest.log",
+      "environment": {
+        "ASAN_OPTIONS": "detect_leaks=0",
+        "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
+      }
+    }
+  ],
+  "sourceSha256LfNormalized": {
+    "CMakeLists.txt": "a844cc34d31be13f82da8ec0f3246419d26ae7bbb2a3e2f6a27c3a3b500b78f1",
+    "CMakePresets.json": "b0c77b5a65832a02b39074abbbeb3cf696507216342f5313a73deb7d25fde2d4",
+    "cmake/Dependencies.cmake": "13eacfe8c4a87296f5dd8b2a57bd0333c56f27adfbe2b18b2ed2ca4feb0e5036",
+    "cmake/ProjectOptions.cmake": "755a08a339fcd19366cafb28b38fc2d8083c7c026dbae4236a8c6bc17f7ddf60",
+    "include/acgv/media/probe.hpp": "cb949c9eeb850629c1196bcdc503efb43dabe3f4083d11c255d6048d418a409e",
+    "include/acgv/media/reader.hpp": "58536577ba354ea9ef9997fc9eaecf2d8f0e97f8deddc582775c16cc46dacd0b",
+    "src/media/container_bounds.hpp": "6e9fae6936372e8c6a46d4345301a6622909f95a029dafd4c9b2db119ae8adc8",
+    "src/media/container_bounds.cpp": "9d0fa93e3187c37262ea34fcdaa30eb3a72154ace5a0c6007cd9807a28b844f6",
+    "src/media/ffmpeg_internal.hpp": "e4d6462acc4c6cc837a37c45e4d3bb65f14b73ac5cd8f323f4135035d276cb57",
+    "src/media/input.cpp": "491c7f0b0107373f41cb73e2887d5b0a05e1e44bdb5b7592acdd8a8370d46152",
+    "src/media/metadata.cpp": "a11dd245c3accab3b3233424eaf8636ad7eed6b5f7f6dd083042d3fb9a26d290",
+    "src/media/probe.cpp": "96ada223982693dc7bed1ad03ee779755cbb10c46d48c9cbf3f13b2a7e670dac",
+    "src/media/reader.cpp": "3eed437fffb586db9cb627b256e6fc966db33f68368899d2424f2b4205c000ed",
+    "tests/media/fixture.hpp": "0aa7ae8555dfd7fe706692b6b5a11d90d3375f649d378f842bcd930e7e5d2c2d",
+    "tests/media/fixture.cpp": "679c8f7224918631f76047db5155c538e5794e8fcb745df990c7c7522f8af034",
+    "tests/media/test_support.hpp": "fe9ce583a1c44d326349adda0a4f63e515e4292df351eda5a2de5910cc863c49",
+    "tests/media/probe_tests.cpp": "bfe781518f5c0d232cf8714df87c972930a2d74bef1edbf3dcb5d89af291acf0",
+    "tests/media/decode_tests.cpp": "3d5b54bfa15bcd2227b0384624a2d0891cc1d48f09d12089d8371226110c9471",
+    "tests/media/metadata_fixture.hpp": "99396bb00bd740b573ccc49fb7bd2ac3dee10b69acb92c9c9f1f7fea229dea5a",
+    "tests/media/metadata_fixture.cpp": "6beec313540964302757374fd3f7ab41f3d5acec22f34a1184e03c20f60d4baa",
+    "tests/media/metadata_tests.cpp": "8823f5a66089771e9a6c8137960f648785b83673dc73d73c726ddd4ad5432b16",
+    "tests/media/robustness_tests.cpp": "7cb8c67eb697565c88954fad39aaa304b1f0b6818cec85d0466f3de16ddddc69",
+    "tests/media/container_bounds_tests.cpp": "b5c786350f957c75ae62096773a4dc5c6cd2b9abad2b9ab75b3bf858c1f6d31a"
+  },
+  "sourceStableDuringAllValidation": true,
+  "frozenBaselineSha256": {
+    "docs/REQUIREMENTS.md": "6b179b30005cb98d6b1cc6b963ce33fa23a8825db9f10c99db3f6558382dffa0",
+    "docs/DESIGN.md": "8d5555bd334402e3bfb03f9382b4237344b281f8e8922130180cf21354cdbf6a",
+    "docs/DETAILED_DESIGN.md": "50db7f7f5f7734e9265254ae129b1ae87ca50b1d49722201df65a6eda590693a",
+    "docs/PERFORMANCE_TEST_PLAN.md": "aa4476e0b216315e238e50d8dbf66eff6f442c9c31ee6071a5028a2e084869fc"
+  },
+  "evidenceSha256": {
+    "docs/evidence/logs/p1-media-robustness-debug-configure.log": "7e6371a7767580653b8b3854ae9f0476dd0849ac8270dd84867ca949574f9094",
+    "docs/evidence/logs/p1-media-robustness-debug-build.log": "d921214d38a0f2e2afa514dc01e65ea2ed13c04973d5a701a95b2eb873e3b312",
+    "docs/evidence/logs/p1-media-robustness-debug-ctest.log": "6748f956183741e7a4524e7bc4f5b57689504634cdecc787be2604b2f0c63560",
+    "docs/evidence/logs/p1-media-robustness-release-configure.log": "02a263cac385d735c123878052d3014486e3d4e3f6e356e2ad07c319cd8a6768",
+    "docs/evidence/logs/p1-media-robustness-release-build.log": "3b072c9d24d148308ffbc5d816339930c50fde0650f937fadd0f0492f3ac1a96",
+    "docs/evidence/logs/p1-media-robustness-release-ctest.log": "7f0047d078496e4e9a5353b59dbbcf99c5321405c531fc11569ad1d9eab076f8",
+    "docs/evidence/logs/p1-media-robustness-sanitizer-configure.log": "cb2f2abe3dc54681511ececdf6d3503db97441698526f436c21bce05b8f5d087",
+    "docs/evidence/logs/p1-media-robustness-sanitizer-build.log": "261692fb5573f13860523ddeba58eb52d842838582eea7cf5aaf1294bd05756f",
+    "docs/evidence/logs/p1-media-robustness-sanitizer-ctest.log": "d2b87114f19fa1dbea4d9b030f42d1bfd90af4a98770a2feb6b2e6c4562fed4b",
+    "docs/evidence/logs/p1-media-robustness-before-fix.log": "cd98eed44de9adf40c941f549e4050b31829e4e10b58d0783fd0c21323e5c78e",
+    "docs/evidence/logs/p1-media-recurring-before-stdout.log": "e4e67a9159c9f7b26b4bcc48d04808d88a2fb5de2e9a58c35a9a8d3388aee9cb",
+    "docs/evidence/logs/p1-media-recurring-before-stderr.log": "0ebebfa299f3a82df8c7e6313f3fef7cb1d8cec953a91d51b2414f1704e3d01c"
+  },
+  "logNormalization": "None; raw command output copied.",
+  "specificationReferences": [
+    "https://www.rfc-editor.org/rfc/rfc9559.html#section-10",
+    "https://www.rfc-editor.org/rfc/rfc9559.html#section-5.1.4",
+    "https://www.rfc-editor.org/rfc/rfc8794.html#section-11.1.17"
+  ],
+  "notRun": [
+    "LeakSanitizer",
+    "Windows 11/MSVC/SDK",
+    "Fixed Windows vcpkg pin",
+    "Long-recording startup/performance acceptance",
+    "Full AT/PT acceptance"
+  ]
+}

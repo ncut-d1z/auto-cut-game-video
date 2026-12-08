@@ -70,7 +70,8 @@ endif()
 
 if(ACGV_BUILD_MEDIA)
     add_library(acgv_media STATIC
-        src/media/input.cpp src/media/metadata.cpp src/media/probe.cpp src/media/reader.cpp)
+        src/media/container_bounds.cpp src/media/input.cpp src/media/metadata.cpp
+        src/media/probe.cpp src/media/reader.cpp)
     add_library(acgv::media ALIAS acgv_media)
     target_link_libraries(acgv_media PUBLIC acgv::core PRIVATE acgv::ffmpeg)
     acgv_project_options(acgv_media)
@@ -98,6 +99,20 @@ if(ACGV_BUILD_MEDIA)
         acgv_project_options(acgv_media_metadata_tests)
         add_test(NAME media.metadata COMMAND acgv_media_metadata_tests)
         set_tests_properties(media.metadata PROPERTIES LABELS "integration;media" TIMEOUT 30)
+
+        add_executable(acgv_media_robustness_tests tests/media/robustness_tests.cpp)
+        target_link_libraries(acgv_media_robustness_tests PRIVATE
+            acgv::media acgv_media_fixtures acgv::ffmpeg)
+        acgv_project_options(acgv_media_robustness_tests)
+        add_test(NAME media.robustness COMMAND acgv_media_robustness_tests)
+        set_tests_properties(media.robustness PROPERTIES LABELS "integration;media" TIMEOUT 30)
+
+        add_executable(acgv_media_container_bounds_tests tests/media/container_bounds_tests.cpp)
+        target_include_directories(acgv_media_container_bounds_tests PRIVATE src/media)
+        target_link_libraries(acgv_media_container_bounds_tests PRIVATE acgv::media)
+        acgv_project_options(acgv_media_container_bounds_tests)
+        add_test(NAME media.container_bounds COMMAND acgv_media_container_bounds_tests)
+        set_tests_properties(media.container_bounds PROPERTIES LABELS "unit;media" TIMEOUT 30)
     endif()
     set(ACGV_MEDIA_SCOPE "local-read-only-probe-and-sequential-cpu-decode")
 else()

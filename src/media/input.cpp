@@ -1,4 +1,5 @@
 #include "ffmpeg_internal.hpp"
+#include "container_bounds.hpp"
 
 #include "acgv/core/cancellation.hpp"
 #include "acgv/core/resource.hpp"
@@ -220,6 +221,7 @@ struct InputSession::State {
     bool sourceChanged{false};
     bool ioFailed{false};
     bool externalOpenAttempted{false};
+    std::optional<ContainerBoundsReport> containerBounds;
     FilePtr file;
     std::unique_ptr<AVIOContext, AvioCloser> avio;
     std::unique_ptr<AVFormatContext, FormatCloser> format;
@@ -383,6 +385,34 @@ Result<std::unique_ptr<InputSession>> InputSession::open(
         if (opened < 0) {
             return ffmpegError(ErrorCode::IoError, "Open/probe local MP4 or Matroska input", opened);
         }
+        ContainerKind containerKind;
+        if (session->format()->iformat == av_find_input_format("mov")) {
+            containerKind = ContainerKind::IsoBmff;
+        } else if (session->format()->iformat == av_find_input_format("matroska")
+            || session->format()->iformat == av_find_input_format("webm")) {
+            containerKind = ContainerKind::MatroskaWebM;
+        } else {
+            return makeError(ErrorCode::Unsupported, "Declared-boundary validation is unavailable for the identified container.");
+        }
+        // The helper restores the native FILE's logical position, including on
+        // failure/cancellation. Leave AVIO's unread cache and its bookkeeping
+        // untouched: its next read callback resumes at the same native offset.
+        if (const auto status = session->checkState(); errorIf(status) != nullptr) {
+            return *errorIf(status);
+        }
+        const auto bounds = validateDeclaredContainerBounds(session->state_->file.get(),
+            session->state_->initial.size, containerKind, stop);
+        if (const auto status = session->checkState(); errorIf(status) != nullptr) {
+            return *errorIf(status);
+        }
+        if (const auto* failure = errorIf(bounds)) {
+            auto contextual = *failure;
+            contextual.message = "Validate declared container bounds: " + contextual.message;
+            contextual.sourceId = source.sourceId.value();
+            contextual.fieldPath = "container.declaredBounds";
+            return contextual;
+        }
+        session->state_->containerBounds = std::get<ContainerBoundsReport>(bounds);
         const int identified = avformat_find_stream_info(session->format(), nullptr);
         if (const auto status = session->checkState(); errorIf(status) != nullptr) {
             return *errorIf(status);
@@ -434,6 +464,9 @@ Status InputSession::checkState() const {
 }
 
 Result<MediaInfo> InputSession::metadata() const {
+    if (!state_->containerBounds) {
+        return makeError(ErrorCode::InternalError, "Container declaration preflight has not completed.");
+    }
 #ifdef _WIN32
     const FileIdentity identity{FileIdentityKind::WindowsVolumeFileIndex,
         state_->initial.device, state_->initial.identity};
@@ -450,7 +483,7 @@ Result<MediaInfo> InputSession::metadata() const {
         static_cast<std::uint32_t>(state_->initial.modifiedLow)};
 #endif
     return extractMetadata(state_->format.get(), state_->source, state_->initial.size,
-        identity, modified, state_->options);
+        identity, modified, state_->options, *state_->containerBounds);
 }
 
 } // namespace acgv::media::detail

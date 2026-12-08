@@ -14,6 +14,8 @@ extern "C" {
 
 namespace acgv::media::detail {
 
+struct ContainerBoundsReport;
+
 struct CodecDeleter {
     void operator()(AVCodecContext* value) const noexcept { avcodec_free_context(&value); }
 };
@@ -35,7 +37,8 @@ using ScalePtr = std::unique_ptr<SwsContext, ScaleDeleter>;
 [[nodiscard]] std::optional<std::int64_t> optionalPts(std::int64_t value) noexcept;
 [[nodiscard]] std::optional<Rational> optionalRational(AVRational value) noexcept;
 [[nodiscard]] Result<MediaInfo> extractMetadata(AVFormatContext* context, const SourceSpec& source,
-    std::uint64_t fileSize, FileIdentity identity, FileModificationTime modified, const ReaderOptions& options);
+    std::uint64_t fileSize, FileIdentity identity, FileModificationTime modified, const ReaderOptions& options,
+    const ContainerBoundsReport& containerBounds);
 
 // Owns a read-only ordinary file and custom AVIO. No URL is given to FFmpeg,
 // and every demuxer request to open an additional resource is denied.

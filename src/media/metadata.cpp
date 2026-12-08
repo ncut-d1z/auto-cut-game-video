@@ -1,4 +1,5 @@
 #include "ffmpeg_internal.hpp"
+#include "container_bounds.hpp"
 
 extern "C" {
 #include <libavutil/channel_layout.h>
@@ -355,7 +356,8 @@ void videoMetadata(const AVStream& source, StreamInfo& target, MetadataBudget& b
 } // namespace
 
 Result<MediaInfo> extractMetadata(AVFormatContext* context, const SourceSpec& source,
-    std::uint64_t fileSize, FileIdentity identity, FileModificationTime modified, const ReaderOptions& options) {
+    std::uint64_t fileSize, FileIdentity identity, FileModificationTime modified, const ReaderOptions& options,
+    const ContainerBoundsReport& containerBounds) {
     try {
         MetadataBudget budget{options};
         budget.records(1, sizeof(MediaInfo));
@@ -370,6 +372,15 @@ Result<MediaInfo> extractMetadata(AVFormatContext* context, const SourceSpec& so
         result.sourcePath = source.path;
         result.fileIdentity = identity;
         result.lastModified = modified;
+        const auto inspected = std::string{containerBounds.kind == ContainerKind::IsoBmff
+            ? "Declared MP4 top-level bounds scan inspected " : "Scoped Matroska/WebM declaration/header scan inspected "}
+            + std::to_string(containerBounds.inspectedHeaders)
+            + " headers. This does not verify complete payload, codec, CRC, nested-structure, or timeline integrity.";
+        diagnostic(result.diagnostics, budget, inspected.c_str());
+        if (containerBounds.unknownSizeEncountered || !containerBounds.reachedPhysicalEof) {
+            diagnostic(result.diagnostics, budget,
+                "Open-ended or unknown-size declarations limit the scan coverage; decoder EOF is not proof of intact media.");
+        }
         result.metadata = dictionary(context->metadata, budget);
         if (const auto start = optionalPts(context->start_time)) {
             result.containerStart = Timestamp{*start, {1, AV_TIME_BASE}};

@@ -3,6 +3,9 @@
 These tests generate small recordings directly with the FFmpeg C API. They do
 not invoke `ffmpeg.exe`, download media, or read the user's recordings. Every run
 creates an isolated temporary directory and removes only that directory on exit.
+The separate container-bounds unit program authors minimal byte structures
+directly. Those structures are not complete playable recordings and are never
+presented as codec/decode evidence.
 
 ## Fixtures and independent truth
 
@@ -17,6 +20,10 @@ creates an isolated temporary directory and removes only that directory on exit.
 | Matroska / six streams | Two FFV1 videos at distinct sizes, SAR and 1000/1100 ms origins; mono/stereo 48 kHz PCM at 1500/1750 ms; SRT at 1200 ms; a text attachment | Complete inventory, original metadata bytes and dispositions, distinct offsets, deterministic default and explicit ordinary-video selection, read-only source identity |
 | MP4 / MPEG4 and PNG cover | Four main-video frames plus a 16×16 PNG `attached_pic` | Independent demux verifies a real cover attachment; cover is inventoried but cannot become the selected ordinary video |
 | MP4 / display matrix | Main video carries the authored nine fixed-point values of a 90° display rotation | Probe retains the raw matrix, provenance and signed angle; the current reader explicitly refuses normalization |
+| Matroska / truncated finite Segment | The complete six-frame FFV1 source is copied only up to the independently inspected first or third packet position; the original finite Segment declaration remains | A missing declared portion produces a structured error instead of successful EOF |
+| MP4 / truncated faststart payload | C API remux places the complete seven-sample metadata before a finite `mdat`; the copy stops before packet three | The full metadata/sample-count hint cannot turn missing media bytes into successful EOF |
+| Matroska / same-size SimpleBlock damage | The third Block's track/timestamp/flags and part of its coded data are overwritten with zero or `0xff`, leaving file size and finite Segment extent unchanged | Invalid Block framing produces a structured error instead of quietly ending after the preceding frames |
+| Matroska / valid unknown-size Segment | Only the finite Segment's size VINT is changed to its same-width unknown-size representation; all six authored frames remain | Valid open-ended input still decodes, while probe diagnostics explicitly state that the limited declaration scan cannot establish intact media |
 
 The generator defines each frame's timestamps and pixels before encoding.
 Expected stream ticks account only for the muxer's time-base choice; they are
@@ -49,6 +56,16 @@ unknown-codec diagnostic for the intentional plain-text attachment, and an
 unspecified timescale for MP4 cover art. These diagnostics are retained in the
 test log; the authored attachment and cover must still be present and checked.
 
+Damaged-container offsets come from a separate C API packet inventory of each
+complete fixture. They are not hard-coded offsets from a prior run. The tests
+first decode the complete control to its independently authored frame count.
+For Matroska, `AVPacket.pos` in this fixture points to the Block TrackNumber
+VINT, four bytes before the coded frame data. The same-size mutation therefore
+tests damaged Block headers and partial data, not an isolated coded-payload
+checksum failure. These examples do not establish exhaustive corruption
+detection, validation of every nested container field, or completeness of an
+unknown-size/open-ended recording.
+
 ## Test programs
 
 - `probe_tests.cpp` checks regular video selection and metadata, MP4/MKV,
@@ -68,8 +85,24 @@ test log; the authored attachment and cover must still be present and checked.
   explicit/default selection, and bounded metadata-copy failures. It does not
   infer a common timeline origin, speaker layout, missing duration or frame
   count. Invalid audio/subtitle/attachment/cover selections are rejected.
+- `robustness_tests.cpp` checks zero, one-byte-insufficient and exact BGR output
+  budgets for the 65×49 source (`0`, `9554`, `9555` bytes), finite-container
+  truncations and same-size SimpleBlock damage. The exact BGR limit must not
+  reject a valid raster merely because the decoder allocates private alignment
+  padding; it remains a limit on returned BGR storage, not total process RAM.
+  Invalid-container results remain errors rather than normal EOF, and every
+  mutation test checks that production probing/decoding leaves source bytes
+  unchanged. A valid unknown-size Segment is also accepted with an explicit
+  scope/uncertainty diagnostic rather than a blanket completeness claim.
+- `container_bounds_tests.cpp` checks declared MP4 box and finite EBML extents,
+  Block track references and reserved flags, fixed/Xiph/EBML lacing arithmetic,
+  valid identical recurring Tracks, unknown-size scope, work/storage budgets,
+  cancellation and restoration of the borrowed read-only FILE position. Its
+  byte fixtures include valid flag/VINT alternatives as well as malformed
+  declarations. They do not authenticate opaque payloads or CRCs.
 
-All programs link the actual `acgv_media` implementation and FFmpeg libraries.
+All programs link the actual `acgv_media` implementation; the media integration
+programs also exercise the real FFmpeg libraries.
 They use runtime checks in Debug and Release. Local Linux results remain
 supplemental evidence; Windows Unicode paths and native sharing still require
 an actual Windows 11 run. Seek/indexing, multi-stream origin and final-frame

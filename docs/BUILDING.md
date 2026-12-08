@@ -97,7 +97,9 @@ cmake --build --preset portable-dev-media-debug --parallel 2
 ctest --preset portable-dev-media-debug --verbose
 ```
 
-Release 换用对应 preset。此时 CTest 为 core、bootstrap、dependencies smoke、media probe、media decode、media metadata 六项；所有媒体夹具均为临时 C API 合成文件，原始录像不是测试输入。夹具覆盖、转换限制及此前媒体ASan/UBSan命令见 [解码证据](evidence/2026-12-08-p1-media-decode.md)、[元数据证据](evidence/2026-12-08-p1-media-metadata.md) 和 [测试说明](../tests/media/README.md)。元数据增量的最终记录为 Debug/Release；此前 sanitizer 结果不自动覆盖后来新增的代码。
+Release 换用对应 preset。此时 CTest 为 core、bootstrap、dependencies smoke、media probe、media decode、media metadata、media robustness、media container_bounds 八项。可解码媒体夹具均为临时 C API 合成文件，容器单元测试另用手工明确字节结构；原始录像不是测试输入。夹具覆盖、转换限制及最新五项媒体ASan/UBSan命令见 [解码证据](evidence/2026-12-08-p1-media-decode.md)、[元数据证据](evidence/2026-12-08-p1-media-metadata.md)、[异常输入证据](evidence/2026-12-08-p1-media-robustness.md) 和 [测试说明](../tests/media/README.md)。
+
+当前每次媒体打开会执行有界的容器声明/块头扫描；它读取头部并跳过不透明编码载荷，扫描成本随所检查元素数量增长。固定上限为1,048,576次头检查、1,048,576字节lacing头、4,096条轨道编号和64MiB重复Tracks比较位置（每位置读取两个副本）。超过任一上限返回ResourceExhausted。此为P1明确限制，尚未验证长录像打开耗时或设备自适应预算，不能从小夹具推导性能结论。
 
 ## 6. 记录与故障定位
 

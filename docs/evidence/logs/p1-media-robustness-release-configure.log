@@ -1,0 +1,5 @@
+-- Building the P1 core; media scope: local-read-only-probe-and-sequential-cpu-decode; full workflow and GUI pending.
+-- Build success does not establish Windows 11 runtime or release acceptance.
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-release

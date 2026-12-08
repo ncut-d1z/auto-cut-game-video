@@ -1,0 +1,9 @@
+[PASS] ISO BMFF box sizes and opaque payload scope
+[PASS] EBML finite extents and unknown-size scope
+[PASS] Block headers, legal flags, and declared tracks
+[PASS] Fixed and Xiph lacing boundaries
+[PASS] EBML signed lacing boundaries
+[PASS] Borrowed input arguments and cancellation
+[PASS] Header-work and track-inventory budgets
+[PASS] Lacing-header byte budget
+Media test groups: 8 passed, 1 failed; 9182 checks.
