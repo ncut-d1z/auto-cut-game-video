@@ -1,0 +1,67 @@
+[matroska,webm @ 0x5577d0466040] Estimating duration from bitrate, this may be inaccurate
+[matroska,webm @ 0x5577d045d500] Estimating duration from bitrate, this may be inaccurate
+[matroska,webm @ 0x5577d045d500] Estimating duration from bitrate, this may be inaccurate
+[matroska,webm @ 0x5577d045d500] Estimating duration from bitrate, this may be inaccurate
+[matroska,webm @ 0x5577d045d500] Estimating duration from bitrate, this may be inaccurate
+[matroska,webm @ 0x5577d0466040] Estimating duration from bitrate, this may be inaccurate
+[matroska,webm @ 0x5577d045d500] Estimating duration from bitrate, this may be inaccurate
+[matroska,webm @ 0x5577d045d500] Estimating duration from bitrate, this may be inaccurate
+[matroska,webm @ 0x5577d045d500] Estimating duration from bitrate, this may be inaccurate
+[matroska,webm @ 0x5577d045d500] Estimating duration from bitrate, this may be inaccurate
+[matroska,webm @ 0x5577d04a9000] Estimating duration from bitrate, this may be inaccurate
+[matroska,webm @ 0x5577d045d500] Estimating duration from bitrate, this may be inaccurate
+[matroska,webm @ 0x5577d045d500] Estimating duration from bitrate, this may be inaccurate
+[matroska,webm @ 0x5577d045d500] Estimating duration from bitrate, this may be inaccurate
+[matroska,webm @ 0x5577d045d500] Estimating duration from bitrate, this may be inaccurate
+[matroska,webm @ 0x5577d04a9000] Estimating duration from bitrate, this may be inaccurate
+[matroska,webm @ 0x5577d045d500] Estimating duration from bitrate, this may be inaccurate
+[matroska,webm @ 0x5577d045d500] Estimating duration from bitrate, this may be inaccurate
+[matroska,webm @ 0x5577d045d500] Estimating duration from bitrate, this may be inaccurate
+[matroska,webm @ 0x5577d045d500] Estimating duration from bitrate, this may be inaccurate
+[matroska,webm @ 0x5577d045d500] Estimating duration from bitrate, this may be inaccurate
+[matroska,webm @ 0x5577d045d500] Estimating duration from bitrate, this may be inaccurate
+[matroska,webm @ 0x5577d045d500] Estimating duration from bitrate, this may be inaccurate
+[matroska,webm @ 0x5577d046a000] Estimating duration from bitrate, this may be inaccurate
+[matroska,webm @ 0x5577d046a000] Estimating duration from bitrate, this may be inaccurate
+[matroska,webm @ 0x5577d046a000] Estimating duration from bitrate, this may be inaccurate
+[matroska,webm @ 0x5577d046a000] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+[matroska,webm @ 0x5577d046a000] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+[matroska,webm @ 0x5577d046a000] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+[matroska,webm @ 0x5577d046a000] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+[matroska,webm @ 0x5577d046a000] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+[matroska,webm @ 0x5577d046a000] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+[matroska,webm @ 0x5577d046a000] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+[matroska,webm @ 0x5577d046a000] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+[matroska,webm @ 0x5577d046a000] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+[matroska,webm @ 0x5577d046a000] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0x5577d046a000] stream 0, timescale not set
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0x5577d046a000] stream 0, timescale not set
+[matroska,webm @ 0x5577d046a000] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+[matroska,webm @ 0x5577d046a000] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+[matroska,webm @ 0x5577d046a000] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+[PASS] PCM raw sample origin without priming
+[PASS] fractional sample skip without millisecond rounding
+[PASS] whole discarded block then partial skip without double count
+[PASS] all-discarded audio requires true drained EOF
+[PASS] whole end-discard and unverified multi-frame skip
+[PASS] real laced PCM padding is unresolved instead of double discarded
+[PASS] nanosecond raw time plus sample offset reduces exactly
+[PASS] all ordinary A/V streams independent of video selection
+[PASS] first FFV1/MPEG4 display and attached-picture exclusion
+[PASS] aggregate work/metadata/frame budgets preserve partial evidence
+[PASS] unsupported codec and unresolved initial padding stay unverified
+[PASS] cancellation and malformed input never become empty success
+Media test groups: 12 passed, 0 failed; 1156 checks.

@@ -1,0 +1,22 @@
+FFmpeg runtime=7.1.5-0+deb13u1
+lace-leading-96-trailing-0.mkv same_block_pos=198 manual_frames=2 automatic_frames=0
+  packet 0 pts=1000 pos=198 skip=96 discard=0 samples=96 first=0 last=0 all_samples_match=1
+  packet 1 pts=1002 pos=198 skip=96 discard=0 samples=96 first=196 last=291 all_samples_match=1
+lace-leading-17-trailing-0.mkv same_block_pos=198 manual_frames=2 automatic_frames=2
+  packet 0 pts=1000 pos=198 skip=17 discard=0 samples=96 first=0 last=195 all_samples_match=1
+  packet 1 pts=1002 pos=198 skip=17 discard=0 samples=96 first=196 last=291 all_samples_match=1
+  automatic frame 0 samples=79 first=117 last=195
+  automatic frame 1 samples=79 first=213 last=291
+lace-leading-0-trailing-96.mkv same_block_pos=198 manual_frames=2 automatic_frames=0
+  packet 0 pts=1000 pos=198 skip=0 discard=96 samples=96 first=100 last=195 all_samples_match=1
+  packet 1 pts=1002 pos=198 skip=0 discard=96 samples=96 first=0 last=0 all_samples_match=1
+lace-leading-0-trailing-17.mkv same_block_pos=198 manual_frames=2 automatic_frames=2
+  packet 0 pts=1000 pos=198 skip=0 discard=17 samples=96 first=100 last=195 all_samples_match=1
+  packet 1 pts=1002 pos=198 skip=0 discard=17 samples=96 first=196 last=0 all_samples_match=1
+  automatic frame 0 samples=79 first=100 last=178
+  automatic frame 1 samples=79 first=196 last=274
+lace-leading-0-trailing-0.mkv same_block_pos=198 manual_frames=2 automatic_frames=2
+  packet 0 pts=1000 pos=198 skip=0 discard=0 samples=96 first=100 last=195 all_samples_match=1
+  packet 1 pts=1002 pos=198 skip=0 discard=0 samples=96 first=196 last=291 all_samples_match=1
+  automatic frame 0 samples=96 first=100 last=195
+  automatic frame 1 samples=96 first=196 last=291

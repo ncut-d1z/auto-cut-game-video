@@ -1,0 +1,32 @@
+{
+  "scope": "Independent construction and verification of legal two-lace PCM fixtures; production evidence tests are owned by the integration agent.",
+  "sources": {
+    "discard_padding": "https://www.rfc-editor.org/rfc/rfc9559.html#section-5.1.3.5.7",
+    "fixed_lacing": "https://www.rfc-editor.org/rfc/rfc9559.html#section-10.3.4"
+  },
+  "source_sha256": {
+    "tests/media/start_evidence_fixture.hpp": "c9f5ca10de6fdd4b2b8ac8886eb2803eb5d724899ae2416195eeb8219506b4d9",
+    "tests/media/start_evidence_fixture.cpp": "484a946af489266f86a6a3b21cb1b15315d3f10b18889a6b1a635aee98d743ce"
+  },
+  "debug_exit": 0,
+  "release_exit": 0,
+  "cases_per_run": 5,
+  "manual_decoded_frames_per_run": 10,
+  "exact_samples_compared_per_run": 960,
+  "whole_leading_96_actual_valid_samples": 96,
+  "whole_trailing_96_actual_valid_samples": 96,
+  "ffmpeg_default_decoder_frames_for_each_whole_96_case": 0,
+  "reason": "FFmpeg repeats Block-level DiscardPadding side data on both laced packets; raw payload truth remains valid.",
+  "new_interface": "writeLacedPcmStartFixture(path, leadingSkip=96, trailingSkip=0); InspectedPcmPacket.position",
+  "warnings": "FFmpeg duration-estimation warnings retained in stderr; no compiler warnings.",
+  "logs": {
+    "build-debug.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build-release.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run-01-debug.log": "83bf87593e795023a9e5d7b48f789aa7092d76e9cb3b7d38097c98a7436807c5",
+    "run-01-debug.stderr.log": "8cc3e52d5d6d8b3adbdf1bf388c1ea43d70175639e9257dcf65841242b1e0a9b",
+    "run-01-release.log": "83bf87593e795023a9e5d7b48f789aa7092d76e9cb3b7d38097c98a7436807c5",
+    "run-01-release.stderr.log": "de49fe0ac97f13509d009dad1463cb05a8693bb34764764f219227fcda33126a"
+  },
+  "independent_structure_sha256": "3e03095c31fbb84ec152879512f392336d20c5ce964d34ef5953f999e6ff9f95",
+  "windows_status": "NOT_RUN"
+}

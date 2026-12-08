@@ -1,0 +1,71 @@
+#include "start_evidence_fixture.hpp"
+
+extern "C" {
+#include <libavutil/avutil.h>
+}
+
+#include <array>
+#include <filesystem>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+
+using namespace acgv::testmedia;
+
+void require(bool condition, const char* message) {
+    if (!condition) throw std::runtime_error{message};
+}
+
+int main(int argc, char** argv) {
+    try {
+        require(argc == 2, "Expected one new output directory.");
+        const std::filesystem::path directory{argv[1]};
+        require(std::filesystem::create_directory(directory), "Output directory already exists.");
+        std::cout << "FFmpeg runtime=" << av_version_info() << '\n';
+        constexpr std::array<std::array<std::uint32_t, 2>, 5> cases{{{96, 0}, {17, 0}, {0, 96}, {0, 17}, {0, 0}}};
+        for (const auto& counts : cases) {
+            const auto path = directory / ("lace-leading-" + std::to_string(counts[0]) + "-trailing-" + std::to_string(counts[1]) + ".mkv");
+            writeLacedPcmStartFixture(path, counts[0], counts[1]);
+            const auto manual = inspectPcmStartFixture(path, true);
+            const auto automatic = inspectPcmStartFixture(path, false);
+            require(manual.drainedEof && automatic.drainedEof && manual.packets.size() == 2 && manual.frames.size() == 2,
+                "Missing packets, manual frames, or true drained EOF.");
+            require(manual.timeBaseNum == 1 && manual.timeBaseDen == 1000 && manual.sampleRate == 48000,
+                "Incorrect authored sample rate or demux time base.");
+            require(manual.packets[0].position >= 0 && manual.packets[0].position == manual.packets[1].position,
+                "Two PCM packets do not share their one authored Block.");
+            std::cout << path.filename().string() << " same_block_pos=" << manual.packets[0].position
+                << " manual_frames=" << manual.frames.size() << " automatic_frames=" << automatic.frames.size() << '\n';
+            for (std::size_t i = 0; i < 2; ++i) {
+                const auto& packet = manual.packets[i];
+                const auto& frame = manual.frames[i];
+                const auto expectedPts = 1000 + static_cast<std::int64_t>(i) * 2;
+                require(packet.pts == expectedPts && frame.pts == expectedPts && frame.bestEffortPts == expectedPts,
+                    "Decoded PCM timestamps do not match exact BlockDuration distribution.");
+                require(packet.leadingSkip == counts[0] && packet.trailingSkip == counts[1]
+                    && frame.leadingSkip == counts[0] && frame.trailingSkip == counts[1],
+                    "Pinned FFmpeg did not expose repeated per-lace skip side data.");
+                require(frame.samples.size() == 96, "Manual decoder trimmed the PCM samples.");
+                for (std::uint32_t j = 0; j < 96; ++j) {
+                    const auto absolute = static_cast<std::uint32_t>(i) * 96 + j;
+                    const auto expected = absolute < counts[0] || absolute >= 192 - counts[1]
+                        ? std::int16_t{0} : pcmMarker(absolute);
+                    require(frame.samples[j] == expected, "A PCM byte changed or padding silence is not Block-relative.");
+                }
+                std::cout << "  packet " << i << " pts=" << *packet.pts << " pos=" << packet.position
+                    << " skip=" << packet.leadingSkip << " discard=" << packet.trailingSkip
+                    << " samples=" << frame.samples.size() << " first=" << frame.samples.front()
+                    << " last=" << frame.samples.back() << " all_samples_match=1\n";
+            }
+            for (std::size_t i = 0; i < automatic.frames.size(); ++i) {
+                const auto& frame = automatic.frames[i];
+                std::cout << "  automatic frame " << i << " samples=" << frame.samples.size()
+                    << " first=" << frame.samples.front() << " last=" << frame.samples.back() << '\n';
+            }
+        }
+        return 0;
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
+}

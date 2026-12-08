@@ -1,5 +1,6 @@
 #include "acgv/media/frame_locator.hpp"
 #include "acgv/media/indexed_reader.hpp"
+#include "adversarial_timeline_fixture.hpp"
 #include "fixture.hpp"
 #include "test_support.hpp"
 #include "timeline_fixture.hpp"
@@ -210,6 +211,71 @@ void sourceAndTargetConflicts() {
     check(!output.fail(), "Could not finish test-owned source mutation.");
     expectError(scanned.reader->locateFrame(target), ErrorCode::Conflict, "source snapshot changed before seek");
 }
+
+void realTimestampAnomaly(bool missing) {
+    TestDirectory directory;
+    const auto truth = missing ? writeMissingPtsFixture(directory.path() / "true missing PTS.mkv")
+                               : writeReversedPtsFixture(directory.path() / "true reversed PTS.mkv");
+    const auto observed = inspectAdversarialTimeline(truth);
+    check(truth.codedPacketBytesUnchanged && truth.crcElementsInMutatedAncestors == 0,
+          "Timestamp fixture changed coded pictures or retained an invalid CRC.");
+    check(observed.timeBaseNum == 1 && observed.timeBaseDen == 1000 && observed.frames.size() == 6,
+          "Independent inspector did not see the authored six-frame timeline.");
+    check(!observed.generatedPtsRequested, "Inspector requested synthesized timestamps.");
+    for (std::size_t i = 0; i < observed.frames.size(); ++i) {
+        const auto expected = truth.expectedFramePtsMilliseconds[i];
+        check(observed.frames[i].originalPts == expected && observed.frames[i].bestEffortPts == expected
+              && observed.frames[i].allPixelsMatchAuthoringTruth && !observed.frames[i].corrupt,
+              "Actual anomaly or its undamaged authored picture did not survive independent decoding.");
+    }
+    const auto originalBytes = fileBytes(truth.path);
+    auto scanned = scan(truth.path);
+    check(scanned.frames.size() == 6 && scanned.reader->index().hasTimestampIssues()
+          && !scanned.reader->index().canReplayLocally(), "Production scan hid the real timestamp anomaly.");
+    for (std::size_t i = 0; i < scanned.frames.size(); ++i) {
+        const auto& frame = scanned.frames[i];
+        check(frame.key.displayIndex == i && frame.key.originalPts == truth.expectedFramePtsMilliseconds[i]
+              && frame.key.bestEffortPts == truth.expectedFramePtsMilliseconds[i],
+              "Production substituted timestamps or lost the global display order.");
+        bool matches = frame.width == 65 && frame.height == 49 && frame.pixels != nullptr;
+        if (matches) {
+            for (std::int32_t y = 0; y < frame.height; ++y) {
+                for (std::int32_t x = 0; x < frame.width; ++x) {
+                    for (std::int32_t channel = 0; channel < 3; ++channel) {
+                        const auto offset = static_cast<std::size_t>(y) * static_cast<std::size_t>(frame.stride)
+                            + static_cast<std::size_t>(x) * 3U + static_cast<std::size_t>(channel);
+                        matches = matches && (*frame.pixels)[offset] == expectedBgrByte(i, x, y, channel);
+                    }
+                }
+            }
+        }
+        check(matches, "Production BGR pixels do not match independently authored lossless pictures.");
+    }
+    const auto anomaly = take(scanned.reader->index().record(2), "read indexed anomaly");
+    check(!anomaly.reliableStart && !anomaly.endExclusive, "Anomalous frame acquired a trusted interval.");
+    if (missing) {
+        check(anomaly.timeStatus == media::IndexedTimeStatus::Missing
+              && media::hasIssue(anomaly.issues, media::FrameTimeIssue::Missing)
+              && scanned.frames[2].key.timestampQuality == TimestampQuality::Unavailable,
+              "Genuinely absent original/best-effort PTS was not retained as unavailable.");
+    } else {
+        check(anomaly.timeStatus == media::IndexedTimeStatus::Unreliable
+              && media::hasIssue(anomaly.issues, media::FrameTimeIssue::Reversed)
+              && scanned.frames[2].key.timestampQuality == TimestampQuality::Unreliable,
+              "Genuine backwards presentation time was not marked unreliable.");
+    }
+    check(!take(scanned.reader->index().record(1), "read interval before anomaly").endExclusive,
+          "Index bridged a half-open interval across a real anomaly.");
+    expectError(media::frameAtOrAfter(scanned.reader->index(), Timestamp{1000, {1, 1000}}),
+                ErrorCode::TimestampUnreliable, "time lookup on actual anomalous media");
+    for (const auto i : std::array<std::size_t, 4>{2, 5, 1, 2}) {
+        const auto located = take(scanned.reader->locateFrame(scanned.frames[i].key), "locate genuine anomalous frame");
+        check(located.method == media::FrameLocationMethod::FromStart && located.fallback == media::ReplayFallback::UnverifiedIndex,
+              "Real anomaly incorrectly used a unique local PTS match.");
+        sameFrame(located.frame, scanned.frames[i]);
+    }
+    check(fileBytes(truth.path) == originalBytes, "Production anomaly handling modified the source recording.");
+}
 } // namespace
 
 int main() {
@@ -221,5 +287,9 @@ int main() {
     run.group("building/cancelled prefixes and independent cancellation preserve sequential position", incompleteAndCancelled);
     run.group("real duplicate PTS always uses exact global from-start identification", duplicateFallback);
     run.group("stale source and invalid target evidence cannot be masked by a successful seek", sourceAndTargetConflicts);
+    run.group("real Matroska missing PTS retains pictures and exact global replay without time fabrication",
+              [] { realTimestampAnomaly(true); });
+    run.group("real Matroska reversed PTS remains unreliable and uses verified from-start fallback",
+              [] { realTimestampAnomaly(false); });
     return run.finish();
 }

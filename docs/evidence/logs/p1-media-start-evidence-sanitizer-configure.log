@@ -1,0 +1,6 @@
+$ cmake -S . -B build/portable-dev-media-sanitized -G Ninja -DACGV_PORTABLE_DEV=ON -DACGV_BUILD_MEDIA=ON -DACGV_BUILD_DEPENDENCY_SMOKE=OFF -DACGV_BUILD_BOOTSTRAP=OFF -DBUILD_TESTING=ON -DACGV_WARNINGS_AS_ERRORS=ON -DVCPKG_MANIFEST_MODE=OFF -DCMAKE_BUILD_TYPE=Debug "-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer" -DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined
+-- Building the P1 core; media scope: local-read-only-probe-sequential-cpu-decode-and-indexed-replay; full workflow and GUI pending.
+-- Build success does not establish Windows 11 runtime or release acceptance.
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-sanitized

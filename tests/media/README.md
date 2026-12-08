@@ -1,8 +1,10 @@
 # Synthetic media integration tests
 
 These tests generate small recordings directly with the FFmpeg C API. They do
-not invoke `ffmpeg.exe`, download media, or read the user's recordings. Every run
-creates an isolated temporary directory and removes only that directory on exit.
+not invoke `ffmpeg.exe`, download media, or read the user's recordings. Each CTest
+integration run creates an isolated temporary directory and removes only that
+directory on exit. The separate adversarial-timeline inspector deliberately
+preserves its new output directory and observation log for review.
 The separate container-bounds unit program authors minimal byte structures
 directly. Those structures are not complete playable recordings and are never
 presented as codec/decode evidence.
@@ -26,6 +28,11 @@ presented as codec/decode evidence.
 | Matroska / valid unknown-size Segment | Only the finite Segment's size VINT is changed to its same-width unknown-size representation; all six authored frames remain | Valid open-ended input still decodes, while probe diagnostics explicitly state that the limited declaration scan cannot establish intact media |
 | Matroska / FFV1 / duplicate PTS | Six distinct lossless pictures at 1000, 1040, 1040, 1080, 1120, 1160 ms | Independent C API demux and CPU decode confirm both equal-PTS frames; their distinct global display indexes select the correct pixels during replay |
 | Matroska / FFV1 / negative PTS | Four lossless pictures at -40, 0, 40, 80 ms | Original packet/frame timestamps survive without clamping; sequential indexing and replay retain the authored frame identities |
+| Matroska / FFV1 / real reversed PTS | Six unchanged coded pictures at 1000, 1040, 1020, 1120, 1160, 1200 ms; only a non-key Block timestamp changes | Independent demux and CPU decode confirm original/best-effort reversal and exact pixels; production indexing keeps all frames, refuses time lookup and verifies from-start location |
+| Matroska / FFV1 / real missing PTS | Six unchanged coded pictures; adjacent pictures 1/2 share a valid Xiph lace with no default duration; timestamps are 1000, 1040, absent, 1120, 1160, 1200 ms | Both original and best-effort PTS are genuinely absent on picture 2; production preserves unavailable time, avoids bridging boundaries and replays the global frame identity |
+| Matroska / PCM_S16LE / sample markers | Mono 48 kHz, 96 samples per block at a 1000 ms origin; unpadded, 17-sample leading skip, whole-block skip, and end-discard cases | Independent manual/default decoding distinguishes raw samples from one application of padding; production retains exact sample offsets and requires true drain EOF for an empty presentation |
+| Matroska / PCM_S16LE / padded fixed lace | Two 96-sample pictures in one BlockGroup with a 4 ms duration; 17 or 96 samples are silent padding at the whole Block's beginning or end | Packet positions prove shared Block identity; actual FFmpeg repeats skip data on both packets, so production keeps padded-lace evidence `Unknown`; an unpadded control remains usable |
+| Matroska / PCM_S16LE / nanosecond time base | One 192-sample block with raw PTS 1,000,000,000 at 1/1,000,000,000 seconds and 17 leading samples | Original operands remain unchanged; exact reduction and sample-offset addition produce 48,017/48,000 seconds without millisecond rounding |
 
 The generator defines each frame's timestamps and pixels before encoding.
 Expected stream ticks account only for the muxer's time-base choice; they are
@@ -46,7 +53,9 @@ remains unchanged.
 Required encoders are checked explicitly. If a library lacks FFV1, native
 MPEG4 or PNG encoding, fixture creation fails with a diagnostic; missing coverage is
 not counted as a pass. These fixtures do not establish support for all codecs,
-HDR, high bit depth, rotations, cropped display rasters, audio decoding or export.
+HDR, high bit depth, rotations, cropped display rasters, general audio
+decoding/playback or export. The limited PCM start-evidence policy is described
+below; it does not establish support for arbitrary audio priming or CodecDelay.
 
 The multistream generator uses Matroska's `default_mode=passthrough` so the muxer
 cannot invent default dispositions. It exercises a default second video, two
@@ -74,14 +83,34 @@ CPU decoder inspect the resulting packets, raw frame PTS/best-effort PTS and
 frame-specific pixel identifiers before the production indexed reader is tested.
 Fixture-writing success alone is not evidence that an anomaly survived muxing.
 
-Real duplicate and negative PTS are covered by the two fixtures above. In the
-FFmpeg 7.1.5 feasibility run, a missing second packet timestamp was automatically
-replaced with `1001` ms after an initial `1000` ms packet, and the muxer rejected
-a reversed `1040` to `1020` ms timestamp. These attempts do not count as real
-missing/reversed-PTS coverage. Missing, reversed, conflicting and
-producer-unreliable timestamps are covered by explicitly authored `FrameKey`
-values in the metadata-only index tests; real missing/reversed-PTS recordings
-remain an unverified case.
+Real duplicate and negative PTS remain covered by `timeline_fixture.cpp`. In its
+earlier FFmpeg 7.1.5 feasibility run, a missing second packet timestamp was
+automatically replaced with `1001` ms after an initial `1000` ms packet, and the
+muxer rejected a reversed `1040` to `1020` ms timestamp. Those failed authoring
+routes remain historical observations, not evidence that the anomalies survived.
+
+`adversarial_timeline_fixture.cpp` now supplies independently verified real
+missing/reversed Matroska recordings. The reversed case changes only the signed
+timestamp bytes of one non-key SimpleBlock in a CRC-free control. The missing
+case rebuilds finite Info/Tracks/Cluster elements, explicitly permits lacing,
+omits optional DefaultDuration and puts two contiguous pictures in one Xiph
+lace. All enclosing sizes are rebuilt and no stale SeekHead/Cues are retained.
+The subsequent lace timestamp is underdetermined under
+[RFC 9559 §10.3.5](https://www.rfc-editor.org/rfc/rfc9559.html#section-10.3.5).
+Both cases compare all coded packet bytes with the control, inspect actual
+original/best-effort timestamps without changing packet/frame fields or enabling
+GENPTS, verify every decoded BGR byte and preserve the source bytes. Production
+`locate_tests.cpp` then exercises indexing, unreliable time lookup and exact
+from-start fallback with those same recordings. Constructed conflicting and
+producer-unreliable `FrameKey` cases remain metadata-only tests.
+
+The standalone `tests/tools/adversarial_timeline_inspector.cpp` also preserves
+native MPEG2/MPEG4 elementary-stream observations. MPEG2 has absent original PTS
+on all six pictures but absent best-effort PTS only on the final picture; MPEG4
+reconstructs both timestamps on all six. These controls do not expand the
+product's MP4/Matroska whitelist, and are not substituted for the real missing
+Matroska production regression. The inspector is not a registered CTest program
+and calls direct FFmpeg APIs without linking the production media/index code.
 
 ## Timeline and replay contracts
 
@@ -130,6 +159,54 @@ fallback; cancellation and stale-source conflicts propagate directly. The
 reported work count covers successfully produced BGR frames, not FFmpeg's
 stream-info probing, failed conversion work or total I/O. It is not by itself
 an end-to-end speed measurement or a stateful preview cursor.
+
+## Limited start-evidence contracts
+
+`collectStartEvidence` opens a fresh native read-only session for every ordinary
+audio/video stream and verifies the same source identity, size, mtime and
+source/revision across scans and before returning. Video selection cannot omit
+other ordinary streams; covers, subtitles and attachments do not participate.
+The verified paths currently cover FFV1/MPEG4 video and Matroska PCM_S16LE
+audio. Other codecs and MOV/MP4 audio edit-list/priming semantics stay
+`Unsupported` instead of disappearing from the report.
+
+PCM uses `SKIP_MANUAL` and retains raw frame PTS plus the exact sample offset.
+Wholly discarded blocks are decoded without inventing a first sample; an empty
+presentation requires actual demux EOF and decoder drain EOF. The 17/48000-second
+case verifies that skips are applied once and are not first rounded into the
+millisecond stream clock. The nanosecond case reduces the concrete rational
+operands before combination, keeps the original raw fields and produces the
+exact 48,017/48,000-second result. If the current integer representation or
+evidence policy cannot establish an exact result, it retains the operands and
+reports `Unknown`.
+
+`DiscardPadding` applies to the whole Matroska Block under
+[RFC 9559 §5.1.3.5.7](https://www.rfc-editor.org/rfc/rfc9559.html#section-5.1.3.5.7).
+The real fixed-lace fixtures contain explicitly silent padding and independently
+identified remaining samples. They demonstrate that the pinned FFmpeg can copy
+the Block's skip data onto both lace packets and that automatic trimming can
+even discard every frame while valid samples remain. Production checks the next
+selected packet's physical Block position, or true drained EOF, before accepting
+padded evidence. Padded laces, unknown Block positions, cross-frame skip and
+unverified initial-padding/delay semantics remain `Unknown`; an unpadded first
+lace has a separate positive control. This scope does not claim general
+CodecDelay, AAC/Opus priming or tail-trimming support.
+
+Per-stream states distinguish `Observed`, `EmptyAtEof`, `Unknown`, `Unsupported`
+and `BudgetExhausted`. `commonCandidate` requires every ordinary stream to be
+Observed or EmptyAtEof and at least one actual observed start. It never changes
+the existing origin, timeline revision or index, and it does not establish a
+global minimum in the presence of later reversed timestamps. Existing origins
+remain `Unknown`/`Provisional`; final-frame end boundaries remain unknown.
+
+Work budgets aggregate the explicit packet/byte/frame loop across all scans,
+including packets from other streams. They exclude InputSession opening,
+container checks and FFmpeg stream-info probing. The independent
+`maxDecodedFrameBytes` observes one returned AVFrame's `buf`/`extended_buf` sizes
+after receive; it does not reuse the packed-BGR output budget or prevent FFmpeg
+allocation. Neither budget claims to bound all I/O, internal decoder memory or
+process RSS. Exhaustion keeps partial evidence without a common candidate;
+cancellation, changed sources and actual I/O/decode failure remain errors.
 
 ## Test programs
 
@@ -191,7 +268,17 @@ an end-to-end speed measurement or a stateful preview cursor.
   recordings with multiple GOPs. It checks authored timestamps and full pixels,
   nonzero-anchor local seeks, backwards/repeated requests, time-to-frame lookup,
   tentative decode budgets, exact fallback, independent cancellation, duplicate
-  PTS and stale-source conflicts. The original source bytes remain unchanged.
+  PTS and stale-source conflicts. Real missing/reversed FFV1 fixtures additionally
+  verify all six authored pictures, original/best-effort fields, unavailable or
+  unreliable index flags, unbridged boundaries, rejected time queries and exact
+  global-frame replay. The original source bytes remain unchanged.
+- `start_evidence_tests.cpp` checks raw PCM sample markers, fractional and whole
+  skips, all-discarded true EOF, leading/trailing laced padding uncertainty,
+  nanosecond-timebase reduction, complete ordinary-stream inventory independent
+  of video selection, cover exclusion, FFV1/MPEG4 first display, partial work
+  budgets, independent native-frame limits, unsupported codecs, initial-padding
+  uncertainty, cancellation and malformed/missing input. Independent direct
+  demux and manual/default CPU decode establish the fixture facts first.
 
 ### Targeted verification snapshot
 
@@ -202,19 +289,27 @@ The targeted Linux GCC Debug harness runs on 2026-12-08 produced these results:
 | `timeline_tests.cpp` | 8 | 147 |
 | `indexed_reader_tests.cpp` | 10 | 755 |
 | `frame_locator_tests.cpp` | 8 | 181 |
-| `locate_tests.cpp` | 7 | 391 |
+| `locate_tests.cpp` | 9 | 491 |
+| `start_evidence_tests.cpp` | 12 | 1,156 |
 
-The subsequent location integration run passed Debug CTest **13/13**, Release CTest
-**13/13**, and ASan/UBSan CTest **11/11** (two core and nine media programs, with
+The subsequent start-evidence integration run passed Debug CTest **14/14**, Release CTest
+**14/14**, and ASan/UBSan CTest **12/12** (two core and ten media programs, with
 bootstrap and dependency-smoke programs disabled for that sanitizer run).
-LeakSanitizer was disabled. The run configuration, source/build-input snapshot
-and coverage limits are recorded in the
-[location evidence](../../docs/evidence/2026-12-08-p1-media-locate.md).
+All nine configure/build/ctest commands exited zero; 59 source/build inputs were
+unchanged across final verification. The location, start-evidence and frame-locator
+counts above passed in all three configurations. LeakSanitizer was disabled;
+the host's third-party shared libraries were not rebuilt with instrumentation.
+The run configuration, input snapshot and coverage limits are recorded in the
+[start-evidence record](../../docs/evidence/2026-12-08-p1-media-start-evidence.md).
+The previous 13/13, 13/13 and 11/11 run remains in the
+[historical location evidence](../../docs/evidence/2026-12-08-p1-media-locate.md).
 
-All programs link the actual `acgv_media` implementation; the media integration
+All registered media CTest programs link the actual `acgv_media` implementation; the media integration
 programs also exercise the real FFmpeg libraries.
 They use runtime checks in Debug and Release. Local Linux results remain
 supplemental evidence; Windows Unicode paths and native sharing still require
 an actual Windows 11 run. A stateful preview cursor, verified common-origin
-selection including audio priming, real missing/reversed-PTS integration, trusted
+selection/revision, broader audio priming/CodecDelay/tail evidence, trusted
 final-frame boundaries and long-recording seek performance remain further work.
+P1-T05-S04 remains `IN_PROGRESS`; the project's engineering subtask count remains
+10 DONE, 5 BLOCKED and 1 IN_PROGRESS, without promoting complete AT/OP acceptance.

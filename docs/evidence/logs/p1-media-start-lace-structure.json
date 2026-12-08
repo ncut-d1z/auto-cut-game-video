@@ -1,0 +1,80 @@
+{
+  "scope": "Independent byte-level EBML and PCM sample inspection, no production parser/decoder helpers",
+  "cases": [
+    {
+      "media": "artifacts/media-tests/start-evidence-lace/run-01-debug/lace-leading-96-trailing-0.mkv",
+      "sha256": "d14e1b33e541926929aaf25399598ecd309d5a3f8fe69334b880e485533b2322",
+      "finite_segment_and_cluster": true,
+      "one_audio_track": true,
+      "flag_lacing": 1,
+      "fixed_lace_pictures": 2,
+      "coded_bytes_per_lace": 192,
+      "samples_per_lace": 96,
+      "block_duration_ms": 4,
+      "discard_padding_ns": -2000000,
+      "block_relative_pcm_samples_verified": 192,
+      "old_seekhead_or_cues": false,
+      "default_duration": null
+    },
+    {
+      "media": "artifacts/media-tests/start-evidence-lace/run-01-debug/lace-leading-17-trailing-0.mkv",
+      "sha256": "f1965bed9d8887000a08a910eab0a456ebe5babc3f992abead54ecc9417b85c4",
+      "finite_segment_and_cluster": true,
+      "one_audio_track": true,
+      "flag_lacing": 1,
+      "fixed_lace_pictures": 2,
+      "coded_bytes_per_lace": 192,
+      "samples_per_lace": 96,
+      "block_duration_ms": 4,
+      "discard_padding_ns": -354167,
+      "block_relative_pcm_samples_verified": 192,
+      "old_seekhead_or_cues": false,
+      "default_duration": null
+    },
+    {
+      "media": "artifacts/media-tests/start-evidence-lace/run-01-debug/lace-leading-0-trailing-96.mkv",
+      "sha256": "d867e5901e89fc8241742bced305c1b5e86293eedffe1249c6b766097e2c6a1d",
+      "finite_segment_and_cluster": true,
+      "one_audio_track": true,
+      "flag_lacing": 1,
+      "fixed_lace_pictures": 2,
+      "coded_bytes_per_lace": 192,
+      "samples_per_lace": 96,
+      "block_duration_ms": 4,
+      "discard_padding_ns": 2000000,
+      "block_relative_pcm_samples_verified": 192,
+      "old_seekhead_or_cues": false,
+      "default_duration": null
+    },
+    {
+      "media": "artifacts/media-tests/start-evidence-lace/run-01-debug/lace-leading-0-trailing-17.mkv",
+      "sha256": "1ada4610d55e26f711bbab710400ad83ca5e53b65af42e7800ab0f66769cad8e",
+      "finite_segment_and_cluster": true,
+      "one_audio_track": true,
+      "flag_lacing": 1,
+      "fixed_lace_pictures": 2,
+      "coded_bytes_per_lace": 192,
+      "samples_per_lace": 96,
+      "block_duration_ms": 4,
+      "discard_padding_ns": 354167,
+      "block_relative_pcm_samples_verified": 192,
+      "old_seekhead_or_cues": false,
+      "default_duration": null
+    },
+    {
+      "media": "artifacts/media-tests/start-evidence-lace/run-01-debug/lace-leading-0-trailing-0.mkv",
+      "sha256": "ab051a407d7234b75ccc8dbf4caaf926a2bb8a9be584cfbb5c0b71ae25889a7e",
+      "finite_segment_and_cluster": true,
+      "one_audio_track": true,
+      "flag_lacing": 1,
+      "fixed_lace_pictures": 2,
+      "coded_bytes_per_lace": 192,
+      "samples_per_lace": 96,
+      "block_duration_ms": 4,
+      "discard_padding_ns": 0,
+      "block_relative_pcm_samples_verified": 192,
+      "old_seekhead_or_cues": false,
+      "default_duration": null
+    }
+  ]
+}

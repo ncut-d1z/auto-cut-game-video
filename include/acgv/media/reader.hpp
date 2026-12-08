@@ -45,7 +45,8 @@ struct EndOfStream {
 using ReadOutcome = std::variant<BgrFrame, EndOfStream>;
 
 // One worker owns a reader. Callers may retain immutable frame buffers, but
-// should bound their own retention. Read sessions are independent; no seek yet.
+// should bound their own retention. The public API remains sequential; indexed
+// retrieval uses a separate session and a private unanchored seek entry point.
 class SequentialVideoReader {
 public:
     [[nodiscard]] static Result<std::unique_ptr<SequentialVideoReader>> open(

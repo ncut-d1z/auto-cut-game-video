@@ -1,0 +1,61 @@
+FFmpeg runtime=7.1.5-0+deb13u1
+fixture=reversed.mkv format=matroska,webm codec=ffv1 time_base=1/1000 genpts_requested=0
+coded_packet_bytes_unchanged=1 crc_elements_in_mutated_ancestors=0 changed_file_offsets=4439,
+packet 0 pts=1000 dts=1000 pos=545 bytes=1930 key=1
+packet 1 pts=1040 dts=1040 pos=2482 bytes=1948 key=0
+packet 2 pts=1020 dts=1020 pos=4437 bytes=1917 key=0
+packet 3 pts=1120 dts=1120 pos=6361 bytes=1930 key=0
+packet 4 pts=1160 dts=1160 pos=8298 bytes=1914 key=0
+packet 5 pts=1200 dts=1200 pos=10219 bytes=1920 key=0
+frame 0 original=1000 best_effort=1000 packet_dts=1000 pixel_format=bgr0 pixel_id=0 all_pixels_match=1 corrupt=0
+frame 1 original=1040 best_effort=1040 packet_dts=1040 pixel_format=bgr0 pixel_id=29 all_pixels_match=1 corrupt=0
+frame 2 original=1020 best_effort=1020 packet_dts=1020 pixel_format=bgr0 pixel_id=58 all_pixels_match=1 corrupt=0
+frame 3 original=1120 best_effort=1120 packet_dts=1120 pixel_format=bgr0 pixel_id=87 all_pixels_match=1 corrupt=0
+frame 4 original=1160 best_effort=1160 packet_dts=1160 pixel_format=bgr0 pixel_id=116 all_pixels_match=1 corrupt=0
+frame 5 original=1200 best_effort=1200 packet_dts=1200 pixel_format=bgr0 pixel_id=145 all_pixels_match=1 corrupt=0
+summary frames=6 missing_original=0 missing_best_effort=0 reversed_original=1 reversed_best_effort=1
+fixture=laced-missing.mkv format=matroska,webm codec=ffv1 time_base=1/1000 genpts_requested=0
+coded_packet_bytes_unchanged=1 crc_elements_in_mutated_ancestors=0 changed_file_offsets=
+packet 0 pts=1000 dts=1000 pos=261 bytes=1930 key=1
+packet 1 pts=1040 dts=1040 pos=2198 bytes=1948 key=0
+packet 2 pts=missing dts=missing pos=2198 bytes=1917 key=0
+packet 3 pts=1120 dts=1120 pos=6079 bytes=1930 key=0
+packet 4 pts=1160 dts=1160 pos=8016 bytes=1914 key=0
+packet 5 pts=1200 dts=1200 pos=9937 bytes=1920 key=0
+frame 0 original=1000 best_effort=1000 packet_dts=1000 pixel_format=bgr0 pixel_id=0 all_pixels_match=1 corrupt=0
+frame 1 original=1040 best_effort=1040 packet_dts=1040 pixel_format=bgr0 pixel_id=29 all_pixels_match=1 corrupt=0
+frame 2 original=missing best_effort=missing packet_dts=missing pixel_format=bgr0 pixel_id=58 all_pixels_match=1 corrupt=0
+frame 3 original=1120 best_effort=1120 packet_dts=1120 pixel_format=bgr0 pixel_id=87 all_pixels_match=1 corrupt=0
+frame 4 original=1160 best_effort=1160 packet_dts=1160 pixel_format=bgr0 pixel_id=116 all_pixels_match=1 corrupt=0
+frame 5 original=1200 best_effort=1200 packet_dts=1200 pixel_format=bgr0 pixel_id=145 all_pixels_match=1 corrupt=0
+summary frames=6 missing_original=1 missing_best_effort=1 reversed_original=0 reversed_best_effort=0
+fixture=native.m2v format=mpegvideo codec=mpeg2video time_base=1/1200000 genpts_requested=0
+coded_packet_bytes_comparison=not_applicable_native_encoding
+packet 0 pts=missing dts=0 pos=0 bytes=122 key=1
+packet 1 pts=missing dts=48000 pos=122 bytes=122 key=1
+packet 2 pts=missing dts=96000 pos=244 bytes=122 key=1
+packet 3 pts=missing dts=144000 pos=366 bytes=119 key=1
+packet 4 pts=missing dts=192000 pos=485 bytes=122 key=1
+packet 5 pts=missing dts=240000 pos=607 bytes=122 key=1
+frame 0 original=missing best_effort=48000 packet_dts=48000 pixel_format=yuv420p pixel_id=32 all_pixels_match=1 corrupt=0
+frame 1 original=missing best_effort=96000 packet_dts=96000 pixel_format=yuv420p pixel_id=64 all_pixels_match=1 corrupt=0
+frame 2 original=missing best_effort=144000 packet_dts=144000 pixel_format=yuv420p pixel_id=96 all_pixels_match=1 corrupt=0
+frame 3 original=missing best_effort=192000 packet_dts=192000 pixel_format=yuv420p pixel_id=128 all_pixels_match=1 corrupt=0
+frame 4 original=missing best_effort=240000 packet_dts=240000 pixel_format=yuv420p pixel_id=160 all_pixels_match=1 corrupt=0
+frame 5 original=missing best_effort=missing packet_dts=missing pixel_format=yuv420p pixel_id=192 all_pixels_match=1 corrupt=0
+summary frames=6 missing_original=6 missing_best_effort=1 reversed_original=0 reversed_best_effort=0
+fixture=native.m4v format=m4v codec=mpeg4 time_base=1/1200000 genpts_requested=0
+coded_packet_bytes_comparison=not_applicable_native_encoding
+packet 0 pts=0 dts=0 pos=0 bytes=95 key=1
+packet 1 pts=48000 dts=48000 pos=95 bytes=95 key=1
+packet 2 pts=96000 dts=96000 pos=190 bytes=95 key=1
+packet 3 pts=144000 dts=144000 pos=285 bytes=94 key=1
+packet 4 pts=192000 dts=192000 pos=379 bytes=95 key=1
+packet 5 pts=240000 dts=240000 pos=474 bytes=95 key=1
+frame 0 original=0 best_effort=0 packet_dts=0 pixel_format=yuv420p pixel_id=32 all_pixels_match=1 corrupt=0
+frame 1 original=48000 best_effort=48000 packet_dts=48000 pixel_format=yuv420p pixel_id=64 all_pixels_match=1 corrupt=0
+frame 2 original=96000 best_effort=96000 packet_dts=96000 pixel_format=yuv420p pixel_id=96 all_pixels_match=1 corrupt=0
+frame 3 original=144000 best_effort=144000 packet_dts=144000 pixel_format=yuv420p pixel_id=128 all_pixels_match=1 corrupt=0
+frame 4 original=192000 best_effort=192000 packet_dts=192000 pixel_format=yuv420p pixel_id=160 all_pixels_match=1 corrupt=0
+frame 5 original=240000 best_effort=240000 packet_dts=240000 pixel_format=yuv420p pixel_id=192 all_pixels_match=1 corrupt=0
+summary frames=6 missing_original=0 missing_best_effort=0 reversed_original=0 reversed_best_effort=0

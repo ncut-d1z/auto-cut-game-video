@@ -1,6 +1,6 @@
 # 构建与 P1 验证
 
-本文件记录 P1 工程的操作方法。目标产品是 Windows 11 原生 C++ 应用；当前可构建公共核心、诊断入口和显式启用的本地只读媒体探测、CPU顺序解码、有预算元数据索引、精确时间查找及带证明校验的独立定位模块。`acgv_bootstrap` 只提供版本与核心自检，尚不提供 Win32 GUI 或分析/导出工作流。
+本文件记录 P1 工程的操作方法。目标产品是 Windows 11 原生 C++ 应用；当前可构建公共核心、诊断入口和显式启用的本地只读媒体探测、CPU顺序解码、有预算元数据索引、精确时间查找、带证明校验的独立定位及有限音视频起点证据模块。`acgv_bootstrap` 只提供版本与核心自检，尚不提供 Win32 GUI 或分析/导出工作流。
 
 完整的 P1-T02 还需要 FFmpeg/OpenCV 依赖 smoke、实际 Windows 11 的 Debug/Release 构建及运行证据。构建脚本存在、主机单元测试通过或依赖版本已写入清单，都不能单独使该任务完成。任务和实际结果见 [ROADMAP.md](ROADMAP.md)、[PROGRESS.md](PROGRESS.md)。
 
@@ -68,7 +68,7 @@ cmake --build --preset win11-x64-media-release
 ctest --preset win11-x64-media-release
 ```
 
-媒体 preset 打开 `ACGV_BUILD_DEPENDENCY_SMOKE` 与 `ACGV_BUILD_MEDIA`，启用 vcpkg `media-smoke` feature 和 `x64-windows` triplet，增加依赖 smoke、`acgv_media`、C API 合成夹具及九项媒体 CTest：`media.probe`、`media.decode`、`media.metadata`、`media.robustness`、`media.container_bounds`、`media.timeline`、`media.indexed_reader`、`media.frame_locator`、`media.locate`。加上三项核心/启动检查和依赖 smoke，完整配置共13项。只想使用 FFmpeg 媒体模块时可单独设置 `ACGV_BUILD_MEDIA=ON`、`ACGV_BUILD_DEPENDENCY_SMOKE=OFF`，不查找 OpenCV。库 smoke 与媒体集成仍需分别运行；原生 presets 尚待实际 Win11 验证。
+媒体 preset 打开 `ACGV_BUILD_DEPENDENCY_SMOKE` 与 `ACGV_BUILD_MEDIA`，启用 vcpkg `media-smoke` feature 和 `x64-windows` triplet，增加依赖 smoke、`acgv_media`、C API 合成夹具及十项媒体 CTest：`media.probe`、`media.decode`、`media.metadata`、`media.robustness`、`media.container_bounds`、`media.timeline`、`media.indexed_reader`、`media.frame_locator`、`media.locate`、`media.start_evidence`。加上三项核心/启动检查和依赖 smoke，完整配置共14项。只想使用 FFmpeg 媒体模块时可单独设置 `ACGV_BUILD_MEDIA=ON`、`ACGV_BUILD_DEPENDENCY_SMOKE=OFF`，不查找 OpenCV。库 smoke 与媒体集成仍需分别运行；原生 presets 尚待实际 Win11 验证。
 
 ## 5. 非 Windows 主机的补充开发检查
 
@@ -97,7 +97,7 @@ cmake --build --preset portable-dev-media-debug --parallel 2
 ctest --preset portable-dev-media-debug --verbose
 ```
 
-Release 换用对应 preset。当前完整媒体配置为13项，包含新 `media.frame_locator` 和 `media.locate`；无媒体依赖的核心配置仍为3项。本定位检查点完整 Debug/Release 各13/13通过，ASan/UBSan为11/11（core两项、media九项，关闭bootstrap与依赖smoke），九条configure/build/ctest命令退出码均为0；51份源码/构建输入在最终验证前后保持一致。Sanitizer使用 `ASAN_OPTIONS=detect_leaks=0`，未做LeakSanitizer，宿主第三方共享库未重新插桩；完整命令与结果见 [定位证据](evidence/2026-12-08-p1-media-locate.md)。本检查点可解码媒体夹具均为临时 C API 合成文件，容器单元测试另用手工明确字节结构；原始录像不是测试输入。此前覆盖和限制保留在 [解码证据](evidence/2026-12-08-p1-media-decode.md)、[元数据证据](evidence/2026-12-08-p1-media-metadata.md)、[异常输入证据](evidence/2026-12-08-p1-media-robustness.md)、[索引/重放证据](evidence/2026-12-08-p1-media-indexed.md) 及 [测试说明](../tests/media/README.md)。
+Release 换用对应 preset。当前完整媒体配置为14项，新增 `media.start_evidence` 并把真实 missing/reversed PTS 回归接入 `media.locate`；无媒体依赖的核心配置仍为3项。本起点证据增量完整 Debug/Release 各14/14通过，ASan/UBSan为12/12（core两项、media十项，关闭bootstrap与依赖smoke），九条configure/build/ctest命令退出码均为0；59份源码/构建输入在最终验证前后保持一致。Sanitizer使用 `ASAN_OPTIONS=detect_leaks=0`，未做LeakSanitizer，宿主第三方共享库未重新插桩；完整命令与结果见 [起点证据](evidence/2026-12-08-p1-media-start-evidence.md)。此前定位检查点13/13、13/13及11/11保留为[历史证据](evidence/2026-12-08-p1-media-locate.md)。可解码媒体夹具由 C API 生成，部分再按规范重组容器而保持编码/PCM载荷；容器单元测试另用手工明确字节结构，原始录像不是测试输入。此前覆盖和限制保留在 [解码证据](evidence/2026-12-08-p1-media-decode.md)、[元数据证据](evidence/2026-12-08-p1-media-metadata.md)、[异常输入证据](evidence/2026-12-08-p1-media-robustness.md)、[索引/重放证据](evidence/2026-12-08-p1-media-indexed.md) 及 [测试说明](../tests/media/README.md)。
 
 当前每次媒体打开会执行有界的容器声明/块头扫描；它读取头部并跳过不透明编码载荷，扫描成本随所检查元素数量增长。固定上限为1,048,576次头检查、1,048,576字节lacing头、4,096条轨道编号和64MiB重复Tracks比较位置（每位置读取两个副本）。超过任一上限返回ResourceExhausted。此为P1明确限制，尚未验证长录像打开耗时或设备自适应预算，不能从小夹具推导性能结论。
 
@@ -115,7 +115,7 @@ ctest --preset portable-dev-media-debug -R '^media\.(timeline|indexed_reader)$' 
 
 `IndexedVideoReader` 在索引接受后才返回帧，预算/取消/读取失败保持已接受前缀并进入相应终态。`replayFrame` 另开只读会话，从头逐帧核对接受过的FrameKey、format epoch和像素/格式证明，重放前后检查源快照；不改变顺序会话和已接受记录。整个对象及const查询/重放均采用单worker约定。元数据查询使用常量空间页定位hint支持前向访问；从头重放继续作为正确性基准，独立局部定位见下一节，长录像性能仍待验证。
 
-本检查点集成的真实C API媒体覆盖重复PTS、负PTS和显式多视频选流。真实missing/reversed PTS、音视频首样本及priming/延迟/尾端夹具仍属于第二增量，不计入本次通过；此前对应异常契约的纯元数据证据保留。可信共同原点和可信最终时间仍未建立。
+本检查点的真实媒体覆盖重复/负 PTS、显式多视频选流，以及保持编码载荷的 missing/reversed PTS。后两种异常由独立 C API 解复用/CPU解码核对 original/best-effort PTS 与像素真值，再进入生产索引、精确查找及定位回退；并非把纯元数据测试当成实际媒体覆盖。有限首样本证据见 §5.3；可信共同原点和可信最终时间仍未建立。
 
 ### 5.2 精确时间查找与独立局部定位
 
@@ -129,7 +129,23 @@ ctest --preset portable-dev-media-debug -R '^media\.(frame_locator|locate)$' --v
 
 默认 `maxRandomAccessFrames=512` 只限制局部尝试。关闭尝试、零尝试预算、不完整/异常索引、缺少可用候选、seek或对齐失败以及预算耗尽会重新打开会话从头回放；从头路径同样检查全部证明。取消和源冲突直接返回错误。回退可解码整个已接受目标前缀，512并非总解码量限制。`LocatedFrame` 明示方法、回退原因、尝试入口及成功产出的BGR帧数；该计数不包含探测内部工作和失败转换，不代表端到端加速测量。这是独立取帧，原顺序会话不改变，尚非有状态预览游标。
 
-本次 `media.frame_locator` 八组181检查、`media.locate` 七组391检查在Debug/Release/ASan三配置一致通过。真实FFV1 CFR/VFR各6次在非零候选位置完成局部定位，MPEG4 B帧为5次局部定位、1次从头回放；输出像素与已接受身份一致。所有结果仅覆盖已声明的小夹具与宿主版本，详见[定位证据](evidence/2026-12-08-p1-media-locate.md)。
+`media.frame_locator` 八组181检查、`media.locate` 九组491检查在本增量Debug/Release/ASan三配置一致通过。新增真实缺失/逆序 PTS 的完整扫描仍保留六帧和已接受的全局 FrameKey；时间查找返回 `TimestampUnreliable`，定位走带像素证明的从头回放。此前真实FFV1 CFR/VFR各6次在非零候选位置完成局部定位，MPEG4 B帧为5次局部定位、1次从头回放；这些小夹具结果保留在[定位证据](evidence/2026-12-08-p1-media-locate.md)，不推导长录像性能。
+
+### 5.3 有限音视频起点证据
+
+```sh
+ctest --preset portable-dev-media-debug -R '^media\.(locate|start_evidence)$' --verbose
+```
+
+`collectStartEvidence(source, options)` 为全部普通音视频流分别打开原生只读会话，从头预读首个未丢弃的显示帧或音频样本；用户选择的视频不会缩小该集合，封面、字幕和附件不参加。各会话及最终报告核对同一原生文件身份、大小、mtime和源/revision。结果逐流标记 `Observed`、`EmptyAtEof`、`Unknown`、`Unsupported` 或 `BudgetExhausted`；只有全部普通流为前两种状态且至少一流有实际起点，才提供 `commonCandidate`。
+
+当前验证范围为 FFV1/MPEG4 视频及 Matroska PCM_S16LE。音频启用 `SKIP_MANUAL`，保留未裁切帧的原始时间与样本偏移，不把同一 skip 处理两次。完整跳过的单帧块继续扫描，只有真实 demux EOF 和 decoder drain EOF 都成立才报告呈现为空。17/48000秒偏移与原始有理数时间精确合成；纳秒时基的真实夹具还验证先约去具体操作数中的公因子，保留原始 `1000000000 × 1/1000000000`，结果为 `48017/48000` 秒。无法在当前整数时间表示/策略内建立精确结果时保留操作数并返回逐流 `Unknown`。
+
+Matroska `DiscardPadding` 作用于整个 Block；含 padding 的多个 laces 可能被 FFmpeg 重复附加 skip。预读核对相邻选中包的物理位置，不能证明独立 Block 或位置未知时保持 `Unknown`，不会据重复 skip 宣称空流或更晚起点。未验证的初始 padding、decoder delay、跨帧 skip 同样保持未知；其他编解码器和 MOV/MP4 音频 edit-list/priming 语义保持 `Unsupported`。此模块不承诺一般 CodecDelay、AAC/Opus priming 或音频播放/导出支持。
+
+`StartEvidenceBudget` 默认最多32条普通流、4,096个显式循环读到的包、64MiB被接纳的压缩字节、1,024个解码帧；计数跨全部独立流扫描累计，并包括读到的其他流包。初始打开、容器检查及 `find_stream_info` 在这些计数之外。独立的 `maxDecodedFrameBytes` 默认256MiB，在 receive 后核对单个 AVFrame 的 `buf` / `extended_buf` 大小，与只限制返回 BGR 的 `ReaderOptions::maxFrameBytes` 分开；它不能阻止 FFmpeg 已发生的分配或约束内部缓存、全部 I/O、进程 RSS。耗尽工作预算会保留部分逐流证据并清空共同候选；取消、源变化和实际 IO/解码失败保持结构化错误。
+
+这些结果不修改既有 O、timeline revision 或索引。观察到各流首个样本不证明后续没有倒退时间，不建立全局最早时间或可信最终边界；P1-T05-S04继续保持 `IN_PROGRESS`。十二组1,156检查在本增量三配置一致通过，覆盖真实PCM静音padding与样本标记、纳秒时基、lacing不确定性、全流选择、空流、独立native-buffer预算及失败路径。
 
 ## 6. 记录与故障定位
 

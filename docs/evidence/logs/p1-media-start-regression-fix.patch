@@ -1,0 +1,144 @@
+--- a/src/media/start_evidence.cpp
++++ b/src/media/start_evidence.cpp
+@@ -108,13 +108,17 @@
+         return;
+     }
+     const auto raw = *evidence.rawFrameTimestamp;
+-    const auto reducedDen = raw.timeBase.den / std::gcd(raw.timeBase.num, raw.timeBase.den);
+-    const auto factor = reducedDen / std::gcd(reducedDen, evidence.sampleRate);
+-    const auto denominator = static_cast<std::uint64_t>(factor) * static_cast<std::uint64_t>(evidence.sampleRate);
++    const auto baseDen = static_cast<std::uint64_t>(raw.timeBase.den / std::gcd(raw.timeBase.num, raw.timeBase.den));
++    const auto rawMagnitude = raw.ticks < 0 ? std::uint64_t{0} - static_cast<std::uint64_t>(raw.ticks)
++                                          : static_cast<std::uint64_t>(raw.ticks);
++    const auto rawDen = baseDen / std::gcd(baseDen, rawMagnitude);
++    const auto sampleRate = static_cast<std::uint64_t>(evidence.sampleRate);
++    const auto offsetDen = sampleRate / std::gcd(evidence.sampleOffset, sampleRate);
++    const auto denominator = (rawDen / std::gcd(rawDen, offsetDen)) * offsetDen;
+     if (denominator > static_cast<std::uint64_t>(std::numeric_limits<std::int32_t>::max())
+         || evidence.sampleOffset > static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) {
+         unresolved(evidence, StreamStartState::Unknown,
+-            "Raw PTS plus sample offset has no supported exact common time base; unrounded operands are retained.");
++            "The current evidence policy cannot obtain a supported exact common time base; unrounded operands are retained.");
+         return;
+     }
+     // Subtracting a negative offset combines the exact rational operands before
+@@ -124,7 +128,7 @@
+         {1, static_cast<std::int32_t>(denominator)}, Rounding::Exact);
+     if (errorIf(combined)) {
+         unresolved(evidence, StreamStartState::Unknown,
+-            "Raw PTS plus sample offset cannot be represented exactly; unrounded operands are retained.");
++            "The current evidence policy cannot complete this exact time conversion; unrounded operands are retained.");
+         return;
+     }
+     evidence.firstPresentation = std::get<Timestamp>(combined);
+@@ -301,6 +305,12 @@
+     bool demuxEnded = false;
+     bool flushSent = false;
+     std::uint64_t leadingSkipRemaining = 0;
++    bool haveSubmittedAudioPacket = false;
++    std::int64_t submittedAudioPosition = -1;
++    std::optional<std::int64_t> submittedAudioPts;
++    bool submittedAudioHadSkip = false;
++    std::uint64_t framesFromSubmittedAudioPacket = 0;
++    bool observedAwaitingBlockCheck = false;
+     for (;;) {
+         if (const auto status = finish(); errorIf(status)) {
+             return *errorIf(status);
+@@ -313,8 +323,18 @@
+         if (received == 0) {
+             ++report.decodedFrames;
+             ++evidence.decodedFrames;
++            if (audioSupported) {
++                ++framesFromSubmittedAudioPacket;
++                if (!haveSubmittedAudioPacket || framesFromSubmittedAudioPacket != 1
++                    || detail::optionalPts(frame->pts) != submittedAudioPts) {
++                    captureRawTime(evidence, *frame, *evidence.timeBase);
++                    unresolved(evidence, StreamStartState::Unknown,
++                        "PCM packet/frame timestamp correspondence is outside the verified one-frame-per-packet path.");
++                    return finish();
++                }
++            }
+             const auto inspected = inspectFrame(evidence, *frame, *codec, *parameters, *evidence.timeBase,
+-                leadingSkipRemaining, options.reader.maxFrameBytes);
++                leadingSkipRemaining, options.budget.maxDecodedFrameBytes);
+             av_frame_unref(frame.get());
+             if (const auto status = finish(); errorIf(status)) {
+                 return *errorIf(status);
+@@ -323,13 +343,29 @@
+                 return *errorIf(inspected);
+             }
+             if (std::get<bool>(inspected)) {
+-                return {};
++                if (evidence.state == StreamStartState::Observed && audioSupported && submittedAudioHadSkip) {
++                    if (submittedAudioPosition < 0) {
++                        unresolved(evidence, StreamStartState::Unknown,
++                            "Audio skip packet has no physical Block position; laced-padding correspondence is unknown.");
++                        return finish();
++                    }
++                    // Matroska may expose several laces as separate packets
++                    // with the same Block position while repeating padding on
++                    // each. Confirm a different next selected Block or true
++                    // drained EOF before accepting this provisional sample.
++                    observedAwaitingBlockCheck = true;
++                } else {
++                    return {};
++                }
+             }
+             continue;
+         }
+         if (received == AVERROR_EOF) {
+             if (!demuxEnded || !flushSent) {
+                 return makeError(ErrorCode::DecodeError, "Evidence decoder reached EOF without a true drained demux EOF.");
++            }
++            if (observedAwaitingBlockCheck) {
++                return finish();
+             }
+             if (leadingSkipRemaining != 0 || parameters->initial_padding > 0) {
+                 unresolved(evidence, StreamStartState::Unknown,
+@@ -354,6 +390,16 @@
+             if (sent < 0) {
+                 return detail::ffmpegError(ErrorCode::DecodeError, "Send start-evidence packet", sent);
+             }
++            if (audioSupported) {
++                haveSubmittedAudioPacket = true;
++                submittedAudioPosition = packet->pos;
++                submittedAudioPts = detail::optionalPts(packet->pts);
++                std::size_t sideSize = 0;
++                const auto* side = av_packet_get_side_data(packet.get(), AV_PKT_DATA_SKIP_SAMPLES, &sideSize);
++                submittedAudioHadSkip = side != nullptr && sideSize >= 10
++                    && (AV_RL32(side) != 0 || AV_RL32(side + 4) != 0);
++                framesFromSubmittedAudioPacket = 0;
++            }
+             av_packet_unref(packet.get());
+             packetPending = false;
+             continue;
+@@ -397,6 +443,29 @@
+         }
+         if ((packet->flags & AV_PKT_FLAG_CORRUPT) != 0 || packet->size == 0) {
+             return makeError(ErrorCode::DecodeError, "Selected start-evidence packet is corrupt or has no compressed payload.");
++        }
++        if (audioSupported) {
++            std::size_t sideSize = 0;
++            const auto* side = av_packet_get_side_data(packet.get(), AV_PKT_DATA_SKIP_SAMPLES, &sideSize);
++            if (side != nullptr && sideSize < 10) {
++                return makeError(ErrorCode::DecodeError, "Audio packet skip side data is shorter than its required ten bytes.");
++            }
++            const bool packetHasSkip = side != nullptr && (AV_RL32(side) != 0 || AV_RL32(side + 4) != 0);
++            if (packetHasSkip && packet->pos < 0) {
++                unresolved(evidence, StreamStartState::Unknown,
++                    "Audio skip packet has no physical Block position; laced-padding correspondence is unknown.");
++                return finish();
++            }
++            if (haveSubmittedAudioPacket && (submittedAudioHadSkip || packetHasSkip)
++                && (submittedAudioPosition < 0 || packet->pos < 0 || packet->pos == submittedAudioPosition)) {
++                unresolved(evidence, StreamStartState::Unknown,
++                    "Several PCM packets may share one Matroska Block; repeated skip side data cannot establish the first valid sample.");
++                evidence.validSamplesInFirstFrame = 0;
++                return finish();
++            }
++            if (observedAwaitingBlockCheck) {
++                return finish();
++            }
+         }
+         packetPending = true;
+     }

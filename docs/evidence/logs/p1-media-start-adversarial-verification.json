@@ -1,0 +1,146 @@
+{
+  "scope": "Independent FFmpeg C API fixture authoring and inspection; no production reader/index integration claimed here.",
+  "ffmpeg_runtime": "7.1.5-0+deb13u1",
+  "owned_files": [
+    "tests/media/adversarial_timeline_fixture.hpp",
+    "tests/media/adversarial_timeline_fixture.cpp",
+    "tests/tools/adversarial_timeline_inspector.cpp"
+  ],
+  "source_sha256": {
+    "tests/media/adversarial_timeline_fixture.hpp": "9363f89741230d118d92c05df41207e171e6d283060d34bc1fa4b01781d8b7f5",
+    "tests/media/adversarial_timeline_fixture.cpp": "c00389d5a8d940ed4d92a8ebe675cee0c592ac589dc7dd060ce92c4c9dffbe77",
+    "tests/tools/adversarial_timeline_inspector.cpp": "78b7f00a84fc8e013fb712be897c0a461fff406b075a2410fa9e010df47e9081",
+    "tests/media/fixture.hpp": "2e66b51402bb12357e50a9a3d85c5e6474958a652ab318898ecea35d80d27fca",
+    "tests/media/fixture.cpp": "bdccb365cb48d188a62d9fb1c0e694204d3ea9f2563392b87b9bfd584dd9bdfe"
+  },
+  "reversed_mkv": {
+    "time_base": [
+      1,
+      1000
+    ],
+    "packet_pts_and_dts": [
+      1000,
+      1040,
+      1020,
+      1120,
+      1160,
+      1200
+    ],
+    "original_and_best_effort_pts": [
+      1000,
+      1040,
+      1020,
+      1120,
+      1160,
+      1200
+    ],
+    "coded_packet_equality": true,
+    "exact_bgr_pixels": true,
+    "corrupt_frames": 0,
+    "changed_file_bytes": 1
+  },
+  "missing_laced_mkv": {
+    "time_base": [
+      1,
+      1000
+    ],
+    "packet_pts_and_dts": [
+      1000,
+      1040,
+      null,
+      1120,
+      1160,
+      1200
+    ],
+    "original_and_best_effort_pts": [
+      1000,
+      1040,
+      null,
+      1120,
+      1160,
+      1200
+    ],
+    "coded_packet_equality": true,
+    "exact_bgr_pixels": true,
+    "corrupt_frames": 0,
+    "structure": "finite Segment/Cluster; 5 SimpleBlocks, 6 coded pictures; block 1 uses Xiph lace of adjacent non-key pictures 1 and 2; FlagLacing=1; optional DefaultDuration absent; no BlockDuration; no stale SeekHead/Cues or enclosing CRC"
+  },
+  "raw_controls": {
+    "mpeg2": "All 6 original PTS absent; best-effort PTS reconstructed on first 5, absent on final frame. Raw ES remains outside the production whitelist.",
+    "mpeg4": "Parser reconstructs all 6 original and best-effort PTS despite GENPTS flag being unset. Does not count as missing decoded PTS coverage.",
+    "pixel_tolerance": 4
+  },
+  "sources": [
+    "https://www.rfc-editor.org/rfc/rfc9559.html#section-10.3.2",
+    "https://www.rfc-editor.org/rfc/rfc9559.html#section-10.3.5",
+    "https://ffmpeg.org/doxygen/7.1/matroskadec_8c_source.html"
+  ],
+  "runs": [
+    {
+      "mode": "debug",
+      "build_exit_code": 0,
+      "inspector_exit_code": 0,
+      "strict_flags": [
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Wconversion",
+        "-Wsign-conversion",
+        "-Werror"
+      ],
+      "optimization": "-O0 -g",
+      "inspected_media": 4,
+      "decoded_frames": 24,
+      "build_log": "artifacts/media-tests/adversarial-timeline/final-debug-build.log",
+      "build_stderr_bytes": 0,
+      "stderr_log": "artifacts/media-tests/adversarial-timeline/run-03-debug.stderr.log",
+      "stderr_bytes": 0,
+      "observation_log": "artifacts/media-tests/adversarial-timeline/run-03-debug/inspection.log",
+      "observation_log_sha256": "8d1517ba83e1d8a250dda18a60958398188e8b68bb90e5dbf6dd080ab57dbed9",
+      "media_sha256": {
+        "laced-missing.mkv": "109bbab68fd81c4e6cba773e38c9408e354a0747ec832d7288e9790967b89fdc",
+        "laced-missing.mkv.control.mkv": "db794a8d4527d65758d033c697ca8c3f2dfaa7267b274188ba6948e90bcb253f",
+        "laced-missing.mkv.seed.mkv": "7ee26a0617b6cf9b839d1b81ce86b179852700cce739d61507ad7aa4551a3e2c",
+        "native.m2v": "325021c893c1e75bfea3a53d00cc64147c1eb6545421e6f8704ea20f442ced6f",
+        "native.m4v": "618e2d1d724680a528010ee95d06fd813cec5df8df19419ca45862e4a82f6bda",
+        "reversed.mkv": "2a6d20f4e7c25d96a5053bcc7c61ba1a85aee0df6a97039fc4d5e7a336357b5c",
+        "reversed.mkv.control.mkv": "98f4d865013bf3f3193dc10176e78bcbe0ca06832b3e436ea5e2321299d3e6ab",
+        "reversed.mkv.seed.mkv": "32ec83455afd8ce12fb3047969d00ddd7586da2bc0528f2c5ae44920fee22e9f"
+      }
+    },
+    {
+      "mode": "release",
+      "build_exit_code": 0,
+      "inspector_exit_code": 0,
+      "strict_flags": [
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Wconversion",
+        "-Wsign-conversion",
+        "-Werror"
+      ],
+      "optimization": "-O3 -DNDEBUG",
+      "inspected_media": 4,
+      "decoded_frames": 24,
+      "build_log": "artifacts/media-tests/adversarial-timeline/final-release-build.log",
+      "build_stderr_bytes": 0,
+      "stderr_log": "artifacts/media-tests/adversarial-timeline/run-03-release.stderr.log",
+      "stderr_bytes": 0,
+      "observation_log": "artifacts/media-tests/adversarial-timeline/run-03-release/inspection.log",
+      "observation_log_sha256": "8d1517ba83e1d8a250dda18a60958398188e8b68bb90e5dbf6dd080ab57dbed9",
+      "media_sha256": {
+        "laced-missing.mkv": "bd0b872ef97ffcc09f6ac927c531a786ef6db88bd0e2adb477557996f1d04f12",
+        "laced-missing.mkv.control.mkv": "28f985c5b7139637b6bd6cdc5f9c71af38ea544a1cfe8189bcb2679f43711ea6",
+        "laced-missing.mkv.seed.mkv": "3a8381f5ffc22f4615bb33725cd3e0cd403b3f00f9db94c7091b62381ef95dc1",
+        "native.m2v": "325021c893c1e75bfea3a53d00cc64147c1eb6545421e6f8704ea20f442ced6f",
+        "native.m4v": "618e2d1d724680a528010ee95d06fd813cec5df8df19419ca45862e4a82f6bda",
+        "reversed.mkv": "96a19eb1cb502350d231a43ba0f2b112e11a47963da8a9e8ffb666a511f1e9ac",
+        "reversed.mkv.control.mkv": "728012f28446a582fb0ec5e9a04ab49598087bb0139729f4ccb0d71316b24cfa",
+        "reversed.mkv.seed.mkv": "3b05a9efd2f7118b564c6aebb930c6f72a89f20780a54392f74679459ffb4171"
+      }
+    }
+  ],
+  "windows_status": "NOT_RUN",
+  "ctest_integration_status": "Parent-owned subsequent checkpoint; not claimed by this independent run."
+}

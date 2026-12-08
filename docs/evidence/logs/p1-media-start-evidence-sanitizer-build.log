@@ -1,0 +1,24 @@
+$ cmake --build build/portable-dev-media-sanitized --parallel 2
+[1/23] Building CXX object CMakeFiles/acgv_media.dir/src/media/indexed_reader.cpp.o
+[2/23] Building CXX object CMakeFiles/acgv_media.dir/src/media/reader.cpp.o
+[3/23] Building CXX object CMakeFiles/acgv_media.dir/src/media/start_evidence.cpp.o
+[4/23] Linking CXX static library libacgv_media.a
+[5/23] Building CXX object CMakeFiles/acgv_media_decode_tests.dir/tests/media/decode_tests.cpp.o
+[6/23] Building CXX object CMakeFiles/acgv_media_metadata_tests.dir/tests/media/metadata_tests.cpp.o
+[7/23] Building CXX object CMakeFiles/acgv_media_robustness_tests.dir/tests/media/robustness_tests.cpp.o
+[8/23] Building CXX object CMakeFiles/acgv_media_indexed_reader_tests.dir/tests/media/indexed_reader_tests.cpp.o
+[9/23] Building CXX object CMakeFiles/acgv_media_locate_tests.dir/tests/media/locate_tests.cpp.o
+[10/23] Building CXX object CMakeFiles/acgv_media_locate_tests.dir/tests/media/adversarial_timeline_fixture.cpp.o
+[11/23] Building CXX object CMakeFiles/acgv_media_start_evidence_tests.dir/tests/media/start_evidence_tests.cpp.o
+[12/23] Building CXX object CMakeFiles/acgv_media_start_evidence_tests.dir/tests/media/start_evidence_fixture.cpp.o
+[13/23] Building CXX object CMakeFiles/acgv_media_start_evidence_tests.dir/tests/media/metadata_fixture.cpp.o
+[14/23] Linking CXX executable acgv_media_probe_tests
+[15/23] Linking CXX executable acgv_media_decode_tests
+[16/23] Linking CXX executable acgv_media_metadata_tests
+[17/23] Linking CXX executable acgv_media_container_bounds_tests
+[18/23] Linking CXX executable acgv_media_robustness_tests
+[19/23] Linking CXX executable acgv_media_timeline_tests
+[20/23] Linking CXX executable acgv_media_indexed_reader_tests
+[21/23] Linking CXX executable acgv_media_frame_locator_tests
+[22/23] Linking CXX executable acgv_media_start_evidence_tests
+[23/23] Linking CXX executable acgv_media_locate_tests

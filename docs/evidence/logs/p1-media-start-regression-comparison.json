@@ -1,0 +1,33 @@
+{
+  "scope": "Independent start-evidence regression comparison; prior implementation source recompiled against current public header and current tests, including the newly independent frame-buffer budget.",
+  "commands": [
+    {
+      "command": "g++ -std=c++20 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Werror -Iinclude -Isrc/media -Itests/media -isystem artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu tests/media/start_evidence_tests.cpp artifacts/validation/start-evidence/pre-lace/start_evidence.cpp tests/media/start_evidence_fixture.cpp build/portable-dev-media-debug/CMakeFiles/acgv_media_metadata_tests.dir/tests/media/metadata_fixture.cpp.o build/portable-dev-media-debug/libacgv_media_fixtures.a build/portable-dev-media-debug/libacgv_media.a build/portable-dev-media-debug/libacgv_core.a -Lartifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu -lavformat -lavcodec -lavutil -lswscale -o artifacts/validation/start-evidence/pre-lace/regression_tests > artifacts/validation/start-evidence/pre-lace/regression-build.log 2>&1 && artifacts/validation/start-evidence/pre-lace/regression_tests > artifacts/validation/start-evidence/pre-lace/regression-tests.log 2>&1",
+      "compile_exit_code": 0,
+      "test_exit_code": 1,
+      "test_log": "pre-lace/regression-tests.log"
+    },
+    {
+      "command": "g++ -std=c++20 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Werror -Iinclude -Isrc/media -Itests/media -isystem artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu tests/media/start_evidence_tests.cpp src/media/start_evidence.cpp tests/media/start_evidence_fixture.cpp build/portable-dev-media-debug/CMakeFiles/acgv_media_metadata_tests.dir/tests/media/metadata_fixture.cpp.o build/portable-dev-media-debug/libacgv_media_fixtures.a build/portable-dev-media-debug/libacgv_media.a build/portable-dev-media-debug/libacgv_core.a -Lartifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu -lavformat -lavcodec -lavutil -lswscale -o artifacts/validation/start-evidence/start_evidence_tests > artifacts/validation/start-evidence/reviewed-build.log 2>&1 && artifacts/validation/start-evidence/start_evidence_tests > artifacts/validation/start-evidence/reviewed-tests.log 2>&1",
+      "compile_exit_code": 0,
+      "test_exit_code": 0,
+      "test_log": "reviewed-tests.log"
+    }
+  ],
+  "before": {
+    "passed": 9,
+    "failed": 3,
+    "checks": 514,
+    "implementation_sha256": "37c7dd795be32d437f44495350ced65c0db6d3d4d28cf1889e5f89f118c3cb1c"
+  },
+  "after": {
+    "passed": 12,
+    "failed": 0,
+    "checks": 1156
+  },
+  "limits": [
+    "Host FFmpeg 7.1.5 only; no Windows11/MSVC or pinned FFmpeg9.1 verification.",
+    "AAC/MOV audio edit lists, multi-frame skip instructions, nonzero PCM initial padding, and padded Matroska laces are not established by this API.",
+    "Observed first decoded presentation/sample evidence does not establish a globally minimal timeline, a trusted clipping range, or a verified TimelineOrigin."
+  ]
+}
