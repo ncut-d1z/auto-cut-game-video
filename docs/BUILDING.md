@@ -1,6 +1,6 @@
 # 构建与 P1 验证
 
-本文件记录 P1 工程的操作方法。目标产品是 Windows 11 原生 C++ 应用；当前可构建公共核心、诊断入口和显式启用的本地只读媒体探测、CPU顺序解码、有预算元数据索引、精确时间查找、带证明校验的独立定位及有限音视频起点证据模块。`acgv_bootstrap` 只提供版本与核心自检，尚不提供 Win32 GUI 或分析/导出工作流。
+本文件记录 P1 工程的操作方法。目标产品是 Windows 11 原生 C++ 应用；当前可构建公共核心、诊断入口和显式启用的本地只读媒体探测、CPU顺序解码、有预算元数据索引、精确时间查找、带证明校验的独立定位、有限音视频起点证据及受限原点采用模块。`acgv_bootstrap` 只提供版本与核心自检，尚不提供 Win32 GUI 或分析/导出工作流。
 
 完整的 P1-T02 还需要 FFmpeg/OpenCV 依赖 smoke、实际 Windows 11 的 Debug/Release 构建及运行证据。构建脚本存在、主机单元测试通过或依赖版本已写入清单，都不能单独使该任务完成。任务和实际结果见 [ROADMAP.md](ROADMAP.md)、[PROGRESS.md](PROGRESS.md)。
 
@@ -68,7 +68,7 @@ cmake --build --preset win11-x64-media-release
 ctest --preset win11-x64-media-release
 ```
 
-媒体 preset 打开 `ACGV_BUILD_DEPENDENCY_SMOKE` 与 `ACGV_BUILD_MEDIA`，启用 vcpkg `media-smoke` feature 和 `x64-windows` triplet，增加依赖 smoke、`acgv_media`、C API 合成夹具及十项媒体 CTest：`media.probe`、`media.decode`、`media.metadata`、`media.robustness`、`media.container_bounds`、`media.timeline`、`media.indexed_reader`、`media.frame_locator`、`media.locate`、`media.start_evidence`。加上三项核心/启动检查和依赖 smoke，完整配置共14项。只想使用 FFmpeg 媒体模块时可单独设置 `ACGV_BUILD_MEDIA=ON`、`ACGV_BUILD_DEPENDENCY_SMOKE=OFF`，不查找 OpenCV。库 smoke 与媒体集成仍需分别运行；原生 presets 尚待实际 Win11 验证。
+媒体 preset 打开 `ACGV_BUILD_DEPENDENCY_SMOKE` 与 `ACGV_BUILD_MEDIA`，启用 vcpkg `media-smoke` feature 和 `x64-windows` triplet，增加依赖 smoke、`acgv_media`、C API 合成夹具及十二项媒体 CTest：`media.probe`、`media.decode`、`media.metadata`、`media.robustness`、`media.container_bounds`、`media.timeline`、`media.indexed_reader`、`media.frame_locator`、`media.locate`、`media.start_evidence`、`media.origin_adoption`、`media.timing_policy`。加上三项核心/启动检查和依赖 smoke，完整配置共16项。只想使用 FFmpeg 媒体模块时可单独设置 `ACGV_BUILD_MEDIA=ON`、`ACGV_BUILD_DEPENDENCY_SMOKE=OFF`，不查找 OpenCV。库 smoke 与媒体集成仍需分别运行；原生 presets 尚待实际 Win11 验证。
 
 ## 5. 非 Windows 主机的补充开发检查
 
@@ -97,7 +97,7 @@ cmake --build --preset portable-dev-media-debug --parallel 2
 ctest --preset portable-dev-media-debug --verbose
 ```
 
-Release 换用对应 preset。当前完整媒体配置为14项，新增 `media.start_evidence` 并把真实 missing/reversed PTS 回归接入 `media.locate`；无媒体依赖的核心配置仍为3项。本起点证据增量完整 Debug/Release 各14/14通过，ASan/UBSan为12/12（core两项、media十项，关闭bootstrap与依赖smoke），九条configure/build/ctest命令退出码均为0；59份源码/构建输入在最终验证前后保持一致。Sanitizer使用 `ASAN_OPTIONS=detect_leaks=0`，未做LeakSanitizer，宿主第三方共享库未重新插桩；完整命令与结果见 [起点证据](evidence/2026-12-08-p1-media-start-evidence.md)。此前定位检查点13/13、13/13及11/11保留为[历史证据](evidence/2026-12-08-p1-media-locate.md)。可解码媒体夹具由 C API 生成，部分再按规范重组容器而保持编码/PCM载荷；容器单元测试另用手工明确字节结构，原始录像不是测试输入。此前覆盖和限制保留在 [解码证据](evidence/2026-12-08-p1-media-decode.md)、[元数据证据](evidence/2026-12-08-p1-media-metadata.md)、[异常输入证据](evidence/2026-12-08-p1-media-robustness.md)、[索引/重放证据](evidence/2026-12-08-p1-media-indexed.md) 及 [测试说明](../tests/media/README.md)。
+Release 换用对应 preset。当前完整媒体配置为16项，新增 `media.origin_adoption` 与 `media.timing_policy`；无媒体依赖的核心配置仍为3项。本原点采用增量完整 Debug/Release 各16/16通过，ASan/UBSan为14/14（core两项、media十二项，关闭bootstrap与依赖smoke），九条configure/build/ctest命令退出码均为0；65份源码/构建输入在最终验证前后保持一致。Sanitizer使用 `ASAN_OPTIONS=detect_leaks=0`，未做LeakSanitizer，宿主第三方共享库未重新插桩；完整命令与结果见 [原点采用证据](evidence/2026-12-08-p1-origin-adoption.md)。此前起点证据14/14、14/14及12/12保留为[历史记录](evidence/2026-12-08-p1-media-start-evidence.md)，定位检查点13/13、13/13及11/11保留在[定位证据](evidence/2026-12-08-p1-media-locate.md)。大部分可解码媒体夹具由 C API 生成，部分再按规范重组容器而保持编码/PCM载荷；新增原生时间夹具直接编写有限EBML/PCM结构，再以独立原始字段检查和C API解复用/解码验证。容器单元测试另用手工明确字节结构，原始录像不是测试输入。此前覆盖和限制保留在 [解码证据](evidence/2026-12-08-p1-media-decode.md)、[元数据证据](evidence/2026-12-08-p1-media-metadata.md)、[异常输入证据](evidence/2026-12-08-p1-media-robustness.md)、[索引/重放证据](evidence/2026-12-08-p1-media-indexed.md) 及 [测试说明](../tests/media/README.md)。
 
 当前每次媒体打开会执行有界的容器声明/块头扫描；它读取头部并跳过不透明编码载荷，扫描成本随所检查元素数量增长。固定上限为1,048,576次头检查、1,048,576字节lacing头、4,096条轨道编号和64MiB重复Tracks比较位置（每位置读取两个副本）。超过任一上限返回ResourceExhausted。此为P1明确限制，尚未验证长录像打开耗时或设备自适应预算，不能从小夹具推导性能结论。
 
@@ -109,13 +109,13 @@ Release 换用对应 preset。当前完整媒体配置为14项，新增 `media.s
 ctest --preset portable-dev-media-debug -R '^media\.(timeline|indexed_reader)$' --verbose
 ```
 
-`TimelineOrigin` 从容器与全部普通音视频流的起点提示中选择最早精确候选，不依赖选定视频或导出音轨。它只返回 `Unknown` / `Provisional`，保存原始时间基与 O；相对时间调用精确差值运算后只舍入一次。改变原点必须使用同源、严格更高且与新元数据匹配的 timeline revision。
+`TimelineOrigin::fromMetadata` 从容器与全部普通音视频流的起点提示中选择最早精确候选，不依赖选定视频或导出音轨。该入口只返回 `Unknown` / `Provisional`，保存原始时间基与 O；相对时间调用精确差值运算后只舍入一次。元数据修订必须使用同源、严格更高且与新元数据匹配的 timeline revision。另一个受限入口可采用实际采集的首呈现参考，见 §5.4；它不把元数据提示升级为全局时间线证明。
 
-`FrameIndexStore` 每页256条固定元数据，默认页分配预算64MiB、记录上限1,000,000；实际容量取两个限制中先达到者。页预算包含页内记录容量、SHA-256证明、前序随机访问候选位置及链指针，实际单页大小由 `pageAllocationBytes()` 给出；不包含索引对象、单份源ID、分配器开销或调用方持有的像素，不是进程RSS上限。零预算允许建立空索引，首次需要记录时返回 `ResourceExhausted`；分配/校验失败不会提交新记录、证明/候选链或补写前一帧边界。原始PTS、生产者质量和format epoch保留；缺失、矛盾、重复或倒退时间另列异常。只有紧邻可靠帧的较晚起点能补齐前帧末边界，duration始终是hint，正常EOF不补造最终边界。
+`FrameIndexStore` 每页256条固定元数据，默认页分配预算64MiB、记录上限1,000,000；实际容量取两个限制中先达到者。页预算包含页内记录容量、SHA-256证明、前序随机访问候选位置及链指针，实际单页大小由 `pageAllocationBytes()` 给出；不包含索引对象、原点/原生快照绑定、分配器开销或调用方持有的像素，不是进程RSS上限。零预算允许建立空索引，首次需要记录时返回 `ResourceExhausted`；分配/校验失败不会提交新记录、证明/候选链或补写前一帧边界。原始PTS、生产者质量和format epoch保留；缺失、矛盾、重复或倒退时间另列异常。只有紧邻可靠帧的较晚起点能补齐前帧末边界，duration始终是hint，正常EOF不补造最终边界。
 
 `IndexedVideoReader` 在索引接受后才返回帧，预算/取消/读取失败保持已接受前缀并进入相应终态。`replayFrame` 另开只读会话，从头逐帧核对接受过的FrameKey、format epoch和像素/格式证明，重放前后检查源快照；不改变顺序会话和已接受记录。整个对象及const查询/重放均采用单worker约定。元数据查询使用常量空间页定位hint支持前向访问；从头重放继续作为正确性基准，独立局部定位见下一节，长录像性能仍待验证。
 
-本检查点的真实媒体覆盖重复/负 PTS、显式多视频选流，以及保持编码载荷的 missing/reversed PTS。后两种异常由独立 C API 解复用/CPU解码核对 original/best-effort PTS 与像素真值，再进入生产索引、精确查找及定位回退；并非把纯元数据测试当成实际媒体覆盖。有限首样本证据见 §5.3；可信共同原点和可信最终时间仍未建立。
+本检查点的真实媒体覆盖重复/负 PTS、显式多视频选流，以及保持编码载荷的 missing/reversed PTS。后两种异常由独立 C API 解复用/CPU解码核对 original/best-effort PTS 与像素真值，再进入生产索引、精确查找及定位回退；并非把纯元数据测试当成实际媒体覆盖。有限首样本诊断见 §5.3，带原生资格检查的首呈现参考采用见 §5.4；完整时间线审计和可信最终时间仍未建立。
 
 ### 5.2 精确时间查找与独立局部定位
 
@@ -145,7 +145,32 @@ Matroska `DiscardPadding` 作用于整个 Block；含 padding 的多个 laces �
 
 `StartEvidenceBudget` 默认最多32条普通流、4,096个显式循环读到的包、64MiB被接纳的压缩字节、1,024个解码帧；计数跨全部独立流扫描累计，并包括读到的其他流包。初始打开、容器检查及 `find_stream_info` 在这些计数之外。独立的 `maxDecodedFrameBytes` 默认256MiB，在 receive 后核对单个 AVFrame 的 `buf` / `extended_buf` 大小，与只限制返回 BGR 的 `ReaderOptions::maxFrameBytes` 分开；它不能阻止 FFmpeg 已发生的分配或约束内部缓存、全部 I/O、进程 RSS。耗尽工作预算会保留部分逐流证据并清空共同候选；取消、源变化和实际 IO/解码失败保持结构化错误。
 
-这些结果不修改既有 O、timeline revision 或索引。观察到各流首个样本不证明后续没有倒退时间，不建立全局最早时间或可信最终边界；P1-T05-S04继续保持 `IN_PROGRESS`。十二组1,156检查在本增量三配置一致通过，覆盖真实PCM静音padding与样本标记、纳秒时基、lacing不确定性、全流选择、空流、独立native-buffer预算及失败路径。
+这些可修改的报告是FFmpeg首次解码观察的诊断DTO，不修改既有 O、timeline revision 或索引，也不能直接用于采用原点。17样本运算只对FFmpeg已公开的操作数精确；原生 `DiscardPadding=354167ns` 在48kHz下并非整样本，却可被FFmpeg舍入成17。十二组1,156检查在本增量三配置一致回归，保留其观察范围；原生精度资格另由下一节检查。
+
+### 5.4 原生时间资格与首呈现参考采用
+
+```sh
+ctest --preset portable-dev-media-debug -R '^media\.(origin_adoption|timing_policy)$' --verbose
+```
+
+| 接口 | 证据范围及作用 |
+|---|---|
+| `collectStartEvidence` | 保留公开诊断DTO，描述FFmpeg实际输出的首帧、样本及skip操作数 |
+| `collectStartEvidenceSnapshot` | 运行真实采集，再检查原生Matroska时间声明；生成私有构造的只读 `CollectedStartEvidence` |
+| `TimelineOrigin::revisedFromDecodedStarts` | 复核同一源/revision、原生快照及全部普通A/V流，逐流重算候选，返回严格更新revision的 `ObservedFirstPresentation` |
+| `IndexedVideoReader::reopenWithDecodedOrigin` | 保留选定视频，准备独立reader和全新空索引；调用方成功后显式安装替代对象 |
+
+只读句柄不能从公开DTO构造，复制/移动共享不可变记录；修改展示副本不改变采集事实。原点采用不信DTO摘要bool或预填共同候选，检查全部普通流必须已观察或真EOF呈现为空，且至少一流有可表示的首呈现时间。缺少原生快照的synthetic原点、不同文件/流集合、旧采集revision、相同或降低的新revision、取消及未解析流都会拒绝采用。来源快照在采用与重新打开的边界复核。即使O数值相同，新revision仍须严格增加。
+
+原生资格检查要求本轮支持的有限Matroska声明范围、默认轨道时钟、零原始CodecDelay/TrackOffset/SeekPreRoll、精确整数PCM样本率及整样本DiscardPadding，并检查skip样本数可完整表示于FFmpeg的uint32字段。它以真正的TrackNumber对应样本率，排除被舍入或窄化隐藏的语义；非Matroska采用入口暂为 `Unsupported`，unknown-size范围、未知播放语义或不合格轨道保持未知。原有普通解码与诊断采集范围保留。
+
+真实夹具分别验证CodecDelay为1ns/10000ns时，FFmpeg的初始padding和公开PTS可同时表现为零偏移；±1ns padding可变零样本；±354167ns可变17样本。新句柄均拒绝用于采用。±375000ns在48kHz下精确对应18样本，毫秒与纳秒时基均保留精确结果；leading skip使首样本为48018/48000秒，trailing skip不平移首样本。另用±268435456000000ns重现整样本数截断成零的压力输入；其padding大于Block，明确属于结构压力测试，不是合法priming支持证明。
+
+额外原生扫描限制为1,048,576次头检查、64MiB实际读取字节（含重复头/声明比较）、4,096条轨道，跳过不透明编码载荷。预算耗尽清除采用资格，IO/取消/有限声明越界保持错误；成功、失败、取消及预算退出均恢复借用FILE位置，不改AVIO缓存。正式测试直接覆盖头预算耗尽和位置恢复，其他固定上限的存在不等于穷尽压力验证。此扫描与§5开头的普通容器检查、§5.3的预读工作计数分别计费，不代表总IO/RSS上限，也不验证载荷CRC或长录像性能。
+
+新reader从显示索引0重新开始，以同一原始画面生成新revision的FrameKey；旧key在新reader中返回 `Conflict`。旧reader及其索引在替换成功或失败时都保持原状，显式保留的历史对象仍能作为历史会话使用；不存在全进程自动撤销。真实后续900ms帧早于采用的1000ms首帧参考，仍保留−100ms相对时间、逆序告警并拒绝可靠时间查找；绝对负播放时间在当前原生采用策略中保持未知。`ObservedFirstPresentation` 不等于全局最小时间、完整时间线审计或导出许可，EOF最终排除末时间仍未知。
+
+原点采用八组86检查、原生时间资格八组276检查在Debug/Release/ASan三配置一致通过，既有起点证据与定位检查完整回归。P1-T05-S04仍为 `IN_PROGRESS`；[本检查点证据](evidence/2026-12-08-p1-origin-adoption.md)记录完整命令、输入快照与限制。
 
 ## 6. 记录与故障定位
 

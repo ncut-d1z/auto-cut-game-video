@@ -1,0 +1,36 @@
+$ cmake --build --preset portable-dev-media-release --parallel 2
+[1/35] Building CXX object CMakeFiles/acgv_media.dir/src/media/input.cpp.o
+[2/35] Building CXX object CMakeFiles/acgv_media.dir/src/media/metadata.cpp.o
+[3/35] Building CXX object CMakeFiles/acgv_media.dir/src/media/probe.cpp.o
+[4/35] Building CXX object CMakeFiles/acgv_media.dir/src/media/reader.cpp.o
+[5/35] Building CXX object CMakeFiles/acgv_media.dir/src/media/timeline.cpp.o
+[6/35] Building CXX object CMakeFiles/acgv_media.dir/src/media/frame_locator.cpp.o
+[7/35] Building CXX object CMakeFiles/acgv_media.dir/src/media/indexed_reader.cpp.o
+[8/35] Building CXX object CMakeFiles/acgv_media.dir/src/media/start_evidence.cpp.o
+[9/35] Building CXX object CMakeFiles/acgv_media.dir/src/media/matroska_timing.cpp.o
+[10/35] Linking CXX static library libacgv_media.a
+[11/35] Building CXX object CMakeFiles/acgv_media_timeline_tests.dir/tests/media/timeline_tests.cpp.o
+[12/35] Building CXX object CMakeFiles/acgv_media_indexed_reader_tests.dir/tests/media/indexed_reader_tests.cpp.o
+[13/35] Building CXX object CMakeFiles/acgv_media_frame_locator_tests.dir/tests/media/frame_locator_tests.cpp.o
+[14/35] Building CXX object CMakeFiles/acgv_media_locate_tests.dir/tests/media/adversarial_timeline_fixture.cpp.o
+[15/35] Building CXX object CMakeFiles/acgv_media_locate_tests.dir/tests/media/locate_tests.cpp.o
+[16/35] Building CXX object CMakeFiles/acgv_media_start_evidence_tests.dir/tests/media/start_evidence_tests.cpp.o
+[17/35] Building CXX object CMakeFiles/acgv_media_origin_adoption_tests.dir/tests/media/metadata_fixture.cpp.o
+[18/35] Building CXX object CMakeFiles/acgv_media_origin_adoption_tests.dir/tests/media/origin_adoption_tests.cpp.o
+[19/35] Building CXX object CMakeFiles/acgv_media_origin_adoption_tests.dir/tests/media/start_evidence_fixture.cpp.o
+[20/35] Building CXX object CMakeFiles/acgv_media_origin_adoption_tests.dir/tests/media/adversarial_timeline_fixture.cpp.o
+[21/35] Building CXX object CMakeFiles/acgv_media_origin_adoption_tests.dir/tests/media/timeline_fixture.cpp.o
+[22/35] Building CXX object CMakeFiles/acgv_media_timing_policy_tests.dir/tests/media/timing_policy_fixture.cpp.o
+[23/35] Linking CXX executable acgv_media_probe_tests
+[24/35] Linking CXX executable acgv_media_decode_tests
+[25/35] Building CXX object CMakeFiles/acgv_media_timing_policy_tests.dir/tests/media/timing_policy_tests.cpp.o
+[26/35] Linking CXX executable acgv_media_metadata_tests
+[27/35] Linking CXX executable acgv_media_container_bounds_tests
+[28/35] Linking CXX executable acgv_media_robustness_tests
+[29/35] Linking CXX executable acgv_media_timeline_tests
+[30/35] Linking CXX executable acgv_media_indexed_reader_tests
+[31/35] Linking CXX executable acgv_media_frame_locator_tests
+[32/35] Linking CXX executable acgv_media_locate_tests
+[33/35] Linking CXX executable acgv_media_start_evidence_tests
+[34/35] Linking CXX executable acgv_media_origin_adoption_tests
+[35/35] Linking CXX executable acgv_media_timing_policy_tests

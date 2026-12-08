@@ -1,0 +1,148 @@
+#include "timing_policy_fixture.hpp"
+#include "adversarial_timeline_fixture.hpp"
+
+extern "C" {
+#include <libavutil/avutil.h>
+#include <libavutil/log.h>
+}
+
+#include <algorithm>
+#include <array>
+#include <bit>
+#include <filesystem>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+
+namespace {
+std::size_t checks = 0;
+void require(bool condition, const char* message) {
+    ++checks;
+    if (!condition) throw std::runtime_error{message};
+}
+std::uint64_t magnitude(std::int64_t value) {
+    return value < 0 ? std::uint64_t{0} - static_cast<std::uint64_t>(value) : static_cast<std::uint64_t>(value);
+}
+void optionalNumber(const std::optional<std::int64_t>& value) {
+    if (value) std::cout << *value;
+    else std::cout << "null";
+}
+}
+
+int main(int argc, char** argv) {
+    using namespace acgv::testmedia;
+    try {
+        require(argc == 2, "Expected one new output directory.");
+        const std::filesystem::path directory{argv[1]};
+        require(std::filesystem::create_directory(directory), "Output directory already exists.");
+        av_log_set_level(AV_LOG_WARNING);
+        std::cout << "{\"runtime\":\"" << av_version_info() << "\"}\n";
+        const std::array<std::int32_t, 2> rates{48000, 50000};
+        const std::array<std::uint64_t, 2> scales{1000000, 1};
+        const std::array<std::uint64_t, 3> delays{0, 1, 10000};
+        const std::array<std::int64_t, 9> paddings{0, -1, 1, -354167, 354167, -375000, 375000, -1000000, 1000000};
+        std::size_t pcmCases = 0;
+        for (const auto rate : rates) for (const auto scale : scales) for (const auto delay : delays) for (const auto padding : paddings) {
+            TimingPolicySpec specification{rate, scale, delay, padding};
+            const auto name = "pcm-rate-" + std::to_string(rate) + "-scale-" + std::to_string(scale)
+                + "-delay-" + std::to_string(delay) + "-padding-" + std::to_string(padding) + ".mkv";
+            const auto fixture = writeTimingPolicyFixture(directory / name, specification);
+            const auto raw = inspectTimingPolicyContainer(fixture.path);
+            const auto manual = inspectTimingPolicyFfmpeg(fixture.path, true);
+            const auto automatic = inspectTimingPolicyFfmpeg(fixture.path, false);
+            require(raw.finiteSegment && raw.timestampScaleNs == scale && raw.codecDelayNs == delay,
+                "Original raw authoring values did not survive byte-level inspection.");
+            require(raw.trackNumber == 1 && raw.trackUid == 1 && raw.codecId == "A_PCM/INT/LIT"
+                && raw.sampleRate == rate && raw.channels == 1 && raw.bitDepth == 16 && !raw.flagLacing,
+                "Raw track fields differ from the independently authored layout.");
+            require(raw.blocks.size() == 4 && manual.packets.size() == 4 && manual.frames.size() == 4,
+                "Raw/manual observation lost an authored PCM block.");
+            require(manual.timeBaseNum == 1 && manual.timeBaseDen == static_cast<std::int32_t>(1000000000U / scale)
+                && manual.sampleRate == rate, "Pinned FFmpeg exposed an unexpected time base or sample rate.");
+            const auto expectedPadding = static_cast<std::uint32_t>((magnitude(padding) * static_cast<std::uint64_t>(rate) + 500000000U) / 1000000000U);
+            const auto expectedInitial = static_cast<std::int32_t>((delay * static_cast<std::uint64_t>(rate) + 500000000U) / 1000000000U);
+            const auto expectedDelayTicks = static_cast<std::int64_t>((delay + scale / 2U) / scale);
+            require(manual.initialPadding == expectedInitial, "Pinned FFmpeg initial_padding differs from the independent nearest-rounding calculation.");
+            for (std::size_t i = 0; i < 4; ++i) {
+                const auto& block = raw.blocks[i];
+                require(block.trackNumber == 1 && block.clusterTimestampTicks == fixture.authoredBlockTimestampTicks[i]
+                    && block.relativeTimestampTicks == 0 && block.flags == 0 && block.payload.size() == 192,
+                    "Original Block timestamp/header/payload differs from the authoring plan.");
+                require(i == 0 ? block.discardPaddingNs == padding : !block.discardPaddingNs,
+                    "Raw signed DiscardPadding does not equal the original input value.");
+                require(block.payload == manual.packets[i].payload && block.blockPosition == manual.packets[i].position,
+                    "FFmpeg packet is not the unchanged authored PCM Block.");
+                const auto expectedPts = static_cast<std::int64_t>(fixture.authoredBlockTimestampTicks[i]) - expectedDelayTicks;
+                require(manual.packets[i].pts == expectedPts && manual.frames[i].pts == expectedPts
+                    && manual.frames[i].bestEffortPts == expectedPts, "Pinned FFmpeg actual PTS differs from the independently calculated rounded delay.");
+                require(manual.frames[i].samples.size() == 96
+                    && std::equal(manual.frames[i].samples.begin(), manual.frames[i].samples.end(), fixture.authoredSamples[i].begin()),
+                    "Manual decoding changed or trimmed independently authored PCM samples.");
+                for (std::size_t j = 0; j < 96; ++j) {
+                    const auto bits = static_cast<std::uint16_t>(static_cast<std::uint32_t>(block.payload[j * 2U])
+                        | (static_cast<std::uint32_t>(block.payload[j * 2U + 1U]) << 8U));
+                    require(std::bit_cast<std::int16_t>(bits) == fixture.authoredSamples[i][j],
+                        "On-disk PCM sample bytes differ from authoring truth.");
+                }
+                const auto leading = i == 0 && padding < 0 ? expectedPadding : 0U;
+                const auto trailing = i == 0 && padding > 0 ? expectedPadding : 0U;
+                require(manual.packets[i].skip.leading == leading && manual.packets[i].skip.trailing == trailing
+                    && manual.frames[i].skip.leading == leading && manual.frames[i].skip.trailing == trailing,
+                    "Actual skip-samples fields differ from independent signed nearest-rounding calculation.");
+            }
+            require(manual.demuxEof && manual.drainedEof && automatic.demuxEof && automatic.drainedEof
+                && manual.sourceBytesUnchanged && automatic.sourceBytesUnchanged,
+                "Independent decoder did not reach real EOF or changed the source.");
+            require(automatic.frames.size() == 4, "Automatic PCM decoding lost a partially padded block.");
+            for (std::size_t i = 0; i < automatic.frames.size(); ++i) {
+                const auto leading = i == 0 && padding < 0 ? expectedPadding : 0U;
+                const auto trailing = i == 0 && padding > 0 ? expectedPadding : 0U;
+                require(automatic.frames[i].samples.size() == 96U - leading - trailing,
+                    "Automatic skip mode returned an unexpected sample count.");
+                for (std::size_t j = 0; j < automatic.frames[i].samples.size(); ++j) {
+                    require(automatic.frames[i].samples[j] == fixture.authoredSamples[i][j + leading],
+                        "Automatic decode samples are not the exact authored subrange.");
+                }
+            }
+            std::cout << "{\"file\":\"" << name << "\",\"rate\":" << rate << ",\"scale_ns\":" << scale
+                << ",\"raw_codec_delay_ns\":" << delay << ",\"raw_discard_padding_ns\":" << padding
+                << ",\"initial_padding\":" << manual.initialPadding << ",\"packet_skip\":["
+                << manual.packets[0].skip.leading << ',' << manual.packets[0].skip.trailing
+                << "],\"packet_skip_present\":" << (manual.packets[0].skip.present ? "true" : "false")
+                << ",\"frame_skip\":[" << manual.frames[0].skip.leading << ',' << manual.frames[0].skip.trailing
+                << "],\"manual_first_pts\":";
+            optionalNumber(manual.frames[0].pts);
+            std::cout << ",\"automatic_first_pts\":";
+            optionalNumber(automatic.frames[0].pts);
+            std::cout << ",\"automatic_first_samples\":" << automatic.frames[0].samples.size()
+                << ",\"authored_silence_samples\":" << fixture.authoredSilenceSamplesFirstBlock
+                << ",\"manual_samples\":384,\"payload_exact\":true,\"manual_samples_exact\":true,\"automatic_subrange_exact\":true,\"source_unchanged\":true}\n";
+            ++pcmCases;
+        }
+        for (const bool earlier : {false, true}) {
+            const auto fixture = earlier ? writeEarlierThanFirstPtsFixture(directory / "later-earlier-900.mkv")
+                : writeReversedPtsFixture(directory / "original-reversed-1020.mkv");
+            const auto inspection = inspectAdversarialTimeline(fixture);
+            require(fixture.codedPacketBytesUnchanged && fixture.crcElementsInMutatedAncestors == 0
+                && inspection.frames.size() == 6 && inspection.packets.size() == 6,
+                "Reversed fixture lost coded bytes, complete decode, or its CRC-free proof.");
+            require(fixture.expectedFramePtsMilliseconds[2] == (earlier ? 900 : 1020),
+                "Default or newly authored reversal has changed its expected timestamp.");
+            std::cout << "{\"file\":\"" << fixture.path.filename().string() << "\",\"original_pts\":[";
+            for (std::size_t i = 0; i < 6; ++i) {
+                require(inspection.frames[i].originalPts == fixture.expectedFramePtsMilliseconds[i]
+                    && inspection.frames[i].bestEffortPts == fixture.expectedFramePtsMilliseconds[i]
+                    && inspection.frames[i].allPixelsMatchAuthoringTruth && !inspection.frames[i].corrupt,
+                    "Actual reversed timestamps or pixels differ from authoring truth.");
+                if (i != 0) std::cout << ',';
+                optionalNumber(inspection.frames[i].originalPts);
+            }
+            std::cout << "],\"all_pixels_exact\":true,\"coded_payloads_unchanged\":true}\n";
+        }
+        std::cout << "{\"status\":\"PASS\",\"pcm_cases\":" << pcmCases << ",\"video_cases\":2,\"checks\":" << checks << "}\n";
+        return 0;
+    } catch (const std::exception& error) {
+        std::cerr << "FAIL after " << checks << " checks: " << error.what() << '\n';
+        return 1;
+    }
+}

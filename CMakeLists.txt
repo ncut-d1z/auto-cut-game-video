@@ -77,7 +77,7 @@ if(ACGV_BUILD_MEDIA)
     add_library(acgv_media STATIC
         src/media/container_bounds.cpp src/media/input.cpp src/media/metadata.cpp
         src/media/probe.cpp src/media/reader.cpp src/media/timeline.cpp src/media/indexed_reader.cpp
-        src/media/frame_locator.cpp src/media/start_evidence.cpp)
+        src/media/frame_locator.cpp src/media/start_evidence.cpp src/media/matroska_timing.cpp)
     add_library(acgv::media ALIAS acgv_media)
     target_link_libraries(acgv_media PUBLIC acgv::core PRIVATE acgv::ffmpeg)
     acgv_project_options(acgv_media)
@@ -154,6 +154,22 @@ if(ACGV_BUILD_MEDIA)
         acgv_project_options(acgv_media_start_evidence_tests)
         add_test(NAME media.start_evidence COMMAND acgv_media_start_evidence_tests)
         set_tests_properties(media.start_evidence PROPERTIES LABELS "integration;media" TIMEOUT 30)
+
+        add_executable(acgv_media_origin_adoption_tests tests/media/origin_adoption_tests.cpp
+            tests/media/metadata_fixture.cpp tests/media/start_evidence_fixture.cpp
+            tests/media/adversarial_timeline_fixture.cpp tests/media/timeline_fixture.cpp)
+        target_link_libraries(acgv_media_origin_adoption_tests PRIVATE acgv::media acgv_media_fixtures acgv::ffmpeg)
+        acgv_project_options(acgv_media_origin_adoption_tests)
+        add_test(NAME media.origin_adoption COMMAND acgv_media_origin_adoption_tests)
+        set_tests_properties(media.origin_adoption PROPERTIES LABELS "integration;media" TIMEOUT 30)
+
+        add_executable(acgv_media_timing_policy_tests tests/media/timing_policy_tests.cpp
+            tests/media/timing_policy_fixture.cpp)
+        target_include_directories(acgv_media_timing_policy_tests PRIVATE src/media)
+        target_link_libraries(acgv_media_timing_policy_tests PRIVATE acgv::media acgv::ffmpeg)
+        acgv_project_options(acgv_media_timing_policy_tests)
+        add_test(NAME media.timing_policy COMMAND acgv_media_timing_policy_tests)
+        set_tests_properties(media.timing_policy PROPERTIES LABELS "integration;media" TIMEOUT 30)
     endif()
     set(ACGV_MEDIA_SCOPE "local-read-only-probe-sequential-cpu-decode-and-indexed-replay")
 else()

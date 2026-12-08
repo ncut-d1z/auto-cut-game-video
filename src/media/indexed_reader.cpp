@@ -1,5 +1,6 @@
 #include "acgv/media/indexed_reader.hpp"
 #include "acgv/media/frame_locator.hpp"
+#include "acgv/media/start_evidence.hpp"
 #include "acgv/core/checked.hpp"
 
 #include "ffmpeg_internal.hpp"
@@ -9,6 +10,7 @@ extern "C" {
 #include <libavutil/sha.h>
 }
 
+#include <algorithm>
 #include <array>
 #include <exception>
 #include <new>
@@ -79,10 +81,34 @@ Result<std::array<std::uint8_t, 32>> frameDigest(const BgrFrame& frame, std::sto
     return result;
 }
 
-bool identicalSnapshot(const MediaInfo& lhs, const MediaInfo& rhs) noexcept {
-    return lhs.sourceId == rhs.sourceId && lhs.timelineRevision == rhs.timelineRevision
+bool identicalPhysicalSnapshot(const MediaInfo& lhs, const MediaInfo& rhs) noexcept {
+    return lhs.sourceId == rhs.sourceId
         && lhs.sourcePath == rhs.sourcePath && lhs.fileSize == rhs.fileSize
-        && lhs.fileIdentity == rhs.fileIdentity && lhs.lastModified == rhs.lastModified;
+        && lhs.fileIdentity == rhs.fileIdentity && lhs.lastModified == rhs.lastModified
+        && lhs.containerName == rhs.containerName;
+}
+
+bool identicalSnapshot(const MediaInfo& lhs, const MediaInfo& rhs) noexcept {
+    return lhs.timelineRevision == rhs.timelineRevision && identicalPhysicalSnapshot(lhs, rhs);
+}
+
+bool sameOrdinaryInventory(const MediaInfo& lhs, const MediaInfo& rhs) noexcept {
+    const auto ordinary = [](const StreamInfo& stream) {
+        return !stream.attachedPicture && (stream.type == MediaType::Video || stream.type == MediaType::Audio);
+    };
+    if (std::count_if(lhs.streams.begin(), lhs.streams.end(), ordinary)
+        != std::count_if(rhs.streams.begin(), rhs.streams.end(), ordinary)) return false;
+    for (const auto& expected : lhs.streams) {
+        if (!ordinary(expected)) continue;
+        const auto found = std::find_if(rhs.streams.begin(), rhs.streams.end(), [&](const auto& stream) {
+            return ordinary(stream) && stream.index == expected.index;
+        });
+        if (found == rhs.streams.end() || expected.type != found->type || expected.codecId != found->codecId
+            || expected.codecName != found->codecName || expected.timeBase != found->timeBase
+            || expected.width != found->width || expected.height != found->height
+            || expected.sampleRate != found->sampleRate || expected.channels != found->channels) return false;
+    }
+    return true;
 }
 
 Error replayConflict(const SourceId& source, const char* message) {
@@ -162,6 +188,41 @@ Result<std::unique_ptr<IndexedVideoReader>> IndexedVideoReader::open(
 
 const MediaInfo& IndexedVideoReader::info() const noexcept { return impl_->information; }
 const FrameIndexStore& IndexedVideoReader::index() const noexcept { return *impl_->index; }
+
+Result<std::unique_ptr<IndexedVideoReader>> IndexedVideoReader::reopenWithDecodedOrigin(
+    const CollectedStartEvidence& evidence, TimelineRevision nextRevision,
+    IndexBudget indexBudget, std::stop_token stop) const {
+    try {
+        if (stop.stop_requested()) return makeError(ErrorCode::Cancelled, "Preparing a revised indexed reader was cancelled.");
+        if (!identicalSnapshot(impl_->information, evidence.report().sourceSnapshot)) {
+            return replayConflict(impl_->source.sourceId, "Decoded-origin evidence belongs to a different source snapshot or revision.");
+        }
+        auto adopted = impl_->index->origin().revisedFromDecodedStarts(evidence, nextRevision, stop);
+        if (const auto* error = errorIf(adopted)) return *error;
+        SourceSpec revisedSource{impl_->source.path, impl_->source.sourceId, nextRevision};
+        auto opened = SequentialVideoReader::open(revisedSource, impl_->options, stop);
+        if (const auto* error = errorIf(opened)) return *error;
+        auto reader = std::get<std::unique_ptr<SequentialVideoReader>>(std::move(opened));
+        const auto& information = reader->info();
+        if (information.timelineRevision != nextRevision || !identicalPhysicalSnapshot(impl_->information, information)
+            || information.defaultVideoStream != impl_->information.defaultVideoStream
+            || !sameOrdinaryInventory(impl_->information, information)) {
+            return replayConflict(impl_->source.sourceId, "Source snapshot, selected video or ordinary stream inventory changed while reopening.");
+        }
+        auto allocated = FrameIndexStore::create(std::get<TimelineOrigin>(adopted), impl_->index->streamIndex(), indexBudget);
+        if (const auto* error = errorIf(allocated)) return *error;
+        auto store = std::get<std::unique_ptr<FrameIndexStore>>(std::move(allocated));
+        if (const auto status = detail::verifySourceSnapshot(information); errorIf(status)) return *errorIf(status);
+        if (stop.stop_requested()) return makeError(ErrorCode::Cancelled, "Preparing a revised indexed reader was cancelled.");
+        auto implementation = std::make_unique<Impl>(std::move(reader), std::move(store),
+            std::move(revisedSource), impl_->options);
+        return std::unique_ptr<IndexedVideoReader>{new IndexedVideoReader{std::move(implementation)}};
+    } catch (const std::bad_alloc&) {
+        return makeError(ErrorCode::ResourceExhausted, "Allocation failed while preparing a revised indexed reader.");
+    } catch (const std::exception&) {
+        return makeError(ErrorCode::InternalError, "Unexpected exception while preparing a revised indexed reader.");
+    }
+}
 
 Result<ReadOutcome> IndexedVideoReader::readNext(std::stop_token stop) {
     try {

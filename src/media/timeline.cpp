@@ -1,5 +1,8 @@
 #include "acgv/media/timeline.hpp"
+#include "acgv/media/start_evidence.hpp"
+#include "ffmpeg_internal.hpp"
 
+#include <algorithm>
 #include <array>
 #include <exception>
 #include <limits>
@@ -8,6 +11,98 @@
 #include <utility>
 
 namespace acgv::media {
+namespace {
+
+bool ordinaryAv(const StreamInfo& stream) noexcept {
+    return !stream.attachedPicture && (stream.type == MediaType::Video || stream.type == MediaType::Audio);
+}
+
+bool completeNativeBinding(const MediaInfo& info) noexcept {
+    return !info.sourcePath.empty() && info.sourcePath.is_absolute()
+        && info.fileIdentity.has_value() && info.lastModified.has_value();
+}
+
+bool samePhysicalBinding(const MediaInfo& lhs, const MediaInfo& rhs) noexcept {
+    return completeNativeBinding(lhs) && completeNativeBinding(rhs)
+        && lhs.sourceId == rhs.sourceId && lhs.sourcePath == rhs.sourcePath
+        && lhs.fileSize == rhs.fileSize && lhs.fileIdentity == rhs.fileIdentity
+        && lhs.lastModified == rhs.lastModified && lhs.containerName == rhs.containerName;
+}
+
+bool sameStreamBinding(const StreamInfo& lhs, const StreamInfo& rhs) noexcept {
+    return lhs.index == rhs.index && lhs.type == rhs.type && lhs.attachedPicture == rhs.attachedPicture
+        && lhs.codecId == rhs.codecId && lhs.codecName == rhs.codecName && lhs.timeBase == rhs.timeBase
+        && lhs.width == rhs.width && lhs.height == rhs.height
+        && lhs.sampleRate == rhs.sampleRate && lhs.channels == rhs.channels;
+}
+
+Status sameOrdinaryInventory(const MediaInfo& bound, const MediaInfo& captured) {
+    const auto ordinaryCount = std::count_if(bound.streams.begin(), bound.streams.end(), ordinaryAv);
+    if (ordinaryCount != std::count_if(captured.streams.begin(), captured.streams.end(), ordinaryAv)) {
+        return makeError(ErrorCode::Conflict, "Decoded-start evidence has a different ordinary audio/video stream inventory.");
+    }
+    for (std::size_t i = 0; i < bound.streams.size(); ++i) {
+        const auto& expected = bound.streams[i];
+        if (!ordinaryAv(expected)) continue;
+        for (std::size_t j = 0; j < i; ++j) {
+            if (ordinaryAv(bound.streams[j]) && bound.streams[j].index == expected.index) {
+                return makeError(ErrorCode::Conflict, "The origin binding has duplicate ordinary stream identities.");
+            }
+        }
+        const auto found = std::find_if(captured.streams.begin(), captured.streams.end(), [&](const auto& stream) {
+            return ordinaryAv(stream) && stream.index == expected.index;
+        });
+        if (found == captured.streams.end() || !sameStreamBinding(expected, *found)) {
+            return makeError(ErrorCode::Conflict, "Decoded-start evidence does not match the bound ordinary stream parameters.");
+        }
+    }
+    return success();
+}
+
+Status verifyBindingNow(const MediaInfo& info, std::stop_token stop) {
+    if (stop.stop_requested()) return makeError(ErrorCode::Cancelled, "Decoded-start origin adoption was cancelled.");
+    const auto status = detail::verifySourceSnapshot(info);
+    if (stop.stop_requested()) return makeError(ErrorCode::Cancelled, "Decoded-start origin adoption was cancelled.");
+    return status;
+}
+
+Result<Timestamp> observedPresentation(const StreamStartEvidence& evidence, const StreamInfo& stream) {
+    if (evidence.decodedFrames == 0 || !evidence.originalPts || !evidence.timeBase || !stream.timeBase
+        || !evidence.rawFrameTimestamp || !evidence.firstPresentation
+        || evidence.rawFrameTimestamp->ticks != *evidence.originalPts
+        || evidence.rawFrameTimestamp->timeBase != *evidence.timeBase || evidence.timeBase != stream.timeBase
+        || (evidence.bestEffortPts && evidence.bestEffortPts != evidence.originalPts)) {
+        return makeError(ErrorCode::TimestampUnreliable, "Observed start lacks consistent original frame time evidence.");
+    }
+    const auto raw = *evidence.rawFrameTimestamp;
+    if (stream.type == MediaType::Video) {
+        if (evidence.sampleOffset != 0 || evidence.sampleRate != 0 || evidence.validSamplesInFirstFrame != 0) {
+            return makeError(ErrorCode::TimestampUnreliable, "Observed video start has inconsistent audio sample operands.");
+        }
+    } else if (evidence.sampleRate <= 0 || evidence.sampleRate != stream.sampleRate
+        || evidence.validSamplesInFirstFrame == 0
+        || evidence.sampleOffset > static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) {
+        return makeError(ErrorCode::TimestampUnreliable, "Observed audio start has invalid sample offset/rate evidence.");
+    }
+    if (evidence.sampleOffset == 0) {
+        const auto compared = compareTimestamps(raw, *evidence.firstPresentation);
+        if (errorIf(compared) || std::get<std::strong_ordering>(compared) != 0) {
+            return makeError(ErrorCode::TimestampUnreliable, "Observed presentation disagrees with the original frame timestamp.");
+        }
+        return raw;
+    }
+    // Recompute the whole exact sum in the recorded result's validated time
+    // base. No intermediate operand is quantized into the stream's ticks.
+    const auto combined = subtractTimestamps(raw,
+        Timestamp{-static_cast<std::int64_t>(evidence.sampleOffset), {1, evidence.sampleRate}},
+        evidence.firstPresentation->timeBase, Rounding::Exact);
+    if (errorIf(combined) || std::get<Timestamp>(combined) != *evidence.firstPresentation) {
+        return makeError(ErrorCode::TimestampUnreliable, "Observed presentation disagrees with the exact frame-plus-sample time.");
+    }
+    return std::get<Timestamp>(combined);
+}
+
+} // namespace
 
 TimelineOrigin::TimelineOrigin(SourceId sourceId, TimelineRevision revision)
     : sourceId_(std::move(sourceId)), revision_(revision) {}
@@ -18,6 +113,7 @@ Result<TimelineOrigin> TimelineOrigin::fromMetadata(const MediaInfo& info) {
             return makeError(ErrorCode::InvalidArgument, "A timeline origin requires a source identity.");
         }
         TimelineOrigin result{info.sourceId, info.timelineRevision};
+        if (completeNativeBinding(info)) result.sourceBinding_ = std::make_shared<const MediaInfo>(info);
         const auto consider = [&](Timestamp candidate, OriginBasis basis,
                                   std::optional<std::int32_t> streamIndex) -> Status {
             const auto timeBase = makeTimeBase(candidate.timeBase.num, candidate.timeBase.den);
@@ -84,6 +180,95 @@ Result<TimelineOrigin> TimelineOrigin::revisedFromMetadata(const MediaInfo& upda
         return makeError(ErrorCode::Conflict, "An origin revision requires the same source and matching, strictly newer timeline revision.");
     }
     return fromMetadata(updatedInfo);
+}
+
+Result<TimelineOrigin> TimelineOrigin::revisedFromDecodedStarts(
+    const CollectedStartEvidence& evidence, TimelineRevision nextRevision, std::stop_token stop) const {
+    try {
+        if (stop.stop_requested()) return makeError(ErrorCode::Cancelled, "Decoded-start origin adoption was cancelled.");
+        const auto& report = evidence.report();
+        const auto& captured = report.sourceSnapshot;
+        if (captured.sourceId != sourceId_ || captured.timelineRevision != revision_ || nextRevision <= revision_) {
+            return makeError(ErrorCode::Conflict, "Decoded-start adoption requires this source/revision and a strictly newer revision.");
+        }
+        if (!sourceBinding_ || !samePhysicalBinding(*sourceBinding_, captured)) {
+            return makeError(ErrorCode::Conflict, "Decoded-start adoption requires the same complete native source binding.");
+        }
+        if (const auto status = sameOrdinaryInventory(*sourceBinding_, captured); errorIf(status)) return *errorIf(status);
+        if (const auto status = verifyBindingNow(captured, stop); errorIf(status)) return *errorIf(status);
+        const auto ordinaryCount = static_cast<std::uint64_t>(std::count_if(
+            captured.streams.begin(), captured.streams.end(), ordinaryAv));
+        if (ordinaryCount != report.streams.size()) {
+            return makeError(ErrorCode::TimestampUnreliable, "Decoded-start evidence does not cover every ordinary audio/video stream.");
+        }
+
+        std::optional<Timestamp> candidate;
+        std::optional<std::int32_t> candidateStream;
+        std::uint64_t observedCount = 0;
+        std::uint64_t emptyCount = 0;
+        for (std::size_t i = 0; i < report.streams.size(); ++i) {
+            if (stop.stop_requested()) return makeError(ErrorCode::Cancelled, "Decoded-start origin adoption was cancelled.");
+            const auto& observation = report.streams[i];
+            for (std::size_t j = 0; j < i; ++j) {
+                if (report.streams[j].streamIndex == observation.streamIndex) {
+                    return makeError(ErrorCode::Conflict, "Decoded-start evidence repeats an ordinary stream identity.");
+                }
+            }
+            const auto found = std::find_if(captured.streams.begin(), captured.streams.end(), [&](const auto& stream) {
+                return ordinaryAv(stream) && stream.index == observation.streamIndex && stream.type == observation.type;
+            });
+            if (found == captured.streams.end()) {
+                return makeError(ErrorCode::Conflict, "Decoded-start evidence contains an unknown ordinary stream identity.");
+            }
+            if (observation.state == StreamStartState::EmptyAtEof) {
+                if (observation.firstPresentation) {
+                    return makeError(ErrorCode::TimestampUnreliable, "Presentation-empty evidence contains a conflicting start.");
+                }
+                ++emptyCount;
+                continue;
+            }
+            if (observation.state != StreamStartState::Observed) {
+                auto error = makeError(ErrorCode::TimestampUnreliable,
+                    "An ordinary audio/video stream has unresolved first-presentation evidence.");
+                error.sourceId = sourceId_.value();
+                error.streamIndex = observation.streamIndex;
+                return error;
+            }
+            const auto recomputed = observedPresentation(observation, *found);
+            if (const auto* error = errorIf(recomputed)) return *error;
+            const auto start = std::get<Timestamp>(recomputed);
+            ++observedCount;
+            bool choose = !candidate;
+            if (candidate) {
+                const auto compared = compareTimestamps(start, *candidate);
+                if (const auto* error = errorIf(compared)) return *error;
+                const auto order = std::get<std::strong_ordering>(compared);
+                choose = order < 0 || (order == 0 && observation.streamIndex < *candidateStream);
+            }
+            if (choose) {
+                candidate = start;
+                candidateStream = observation.streamIndex;
+            }
+        }
+        if (!candidate) {
+            return makeError(ErrorCode::TimestampUnreliable, "No ordinary stream provides an observed first-presentation candidate.");
+        }
+        TimelineOrigin revised = *this;
+        revised.revision_ = nextRevision;
+        revised.state_ = OriginState::ObservedFirstPresentation;
+        revised.origin_ = candidate;
+        revised.basis_ = OriginBasis::DecodedFirstPresentations;
+        revised.originStreamIndex_ = candidateStream;
+        revised.candidateCount_ = observedCount;
+        revised.ordinaryAvStreamCount_ = ordinaryCount;
+        revised.streamsWithoutStart_ = emptyCount;
+        if (const auto status = verifyBindingNow(captured, stop); errorIf(status)) return *errorIf(status);
+        return revised;
+    } catch (const std::bad_alloc&) {
+        return makeError(ErrorCode::ResourceExhausted, "Allocation failed while adopting decoded-start evidence.");
+    } catch (const std::exception&) {
+        return makeError(ErrorCode::InternalError, "Unexpected exception while adopting decoded-start evidence.");
+    }
 }
 
 Result<Timestamp> TimelineOrigin::relativeTime(Timestamp raw, Rational destination, Rounding rounding) const {

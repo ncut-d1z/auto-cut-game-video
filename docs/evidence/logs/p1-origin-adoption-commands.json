@@ -1,0 +1,133 @@
+[
+  {
+    "configuration": "debug",
+    "step": "configure",
+    "args": [
+      "cmake",
+      "--preset",
+      "portable-dev-media-debug",
+      "-DOpenCV_DIR=/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu/cmake/opencv4"
+    ],
+    "exit_code": 0,
+    "log": "artifacts/validation/decoded-origin/final/debug-configure.log"
+  },
+  {
+    "configuration": "debug",
+    "step": "build",
+    "args": [
+      "cmake",
+      "--build",
+      "--preset",
+      "portable-dev-media-debug",
+      "--parallel",
+      "2"
+    ],
+    "exit_code": 0,
+    "log": "artifacts/validation/decoded-origin/final/debug-build.log"
+  },
+  {
+    "configuration": "debug",
+    "step": "ctest",
+    "args": [
+      "ctest",
+      "--preset",
+      "portable-dev-media-debug",
+      "--verbose"
+    ],
+    "exit_code": 0,
+    "log": "artifacts/validation/decoded-origin/final/debug-ctest.log"
+  },
+  {
+    "configuration": "release",
+    "step": "configure",
+    "args": [
+      "cmake",
+      "--preset",
+      "portable-dev-media-release",
+      "-DOpenCV_DIR=/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu/cmake/opencv4"
+    ],
+    "exit_code": 0,
+    "log": "artifacts/validation/decoded-origin/final/release-configure.log"
+  },
+  {
+    "configuration": "release",
+    "step": "build",
+    "args": [
+      "cmake",
+      "--build",
+      "--preset",
+      "portable-dev-media-release",
+      "--parallel",
+      "2"
+    ],
+    "exit_code": 0,
+    "log": "artifacts/validation/decoded-origin/final/release-build.log"
+  },
+  {
+    "configuration": "release",
+    "step": "ctest",
+    "args": [
+      "ctest",
+      "--preset",
+      "portable-dev-media-release",
+      "--verbose"
+    ],
+    "exit_code": 0,
+    "log": "artifacts/validation/decoded-origin/final/release-ctest.log"
+  },
+  {
+    "configuration": "sanitizer",
+    "step": "configure",
+    "args": [
+      "cmake",
+      "-S",
+      ".",
+      "-B",
+      "build/portable-dev-media-sanitized",
+      "-G",
+      "Ninja",
+      "-DACGV_PORTABLE_DEV=ON",
+      "-DACGV_BUILD_MEDIA=ON",
+      "-DACGV_BUILD_DEPENDENCY_SMOKE=OFF",
+      "-DACGV_BUILD_BOOTSTRAP=OFF",
+      "-DBUILD_TESTING=ON",
+      "-DACGV_WARNINGS_AS_ERRORS=ON",
+      "-DVCPKG_MANIFEST_MODE=OFF",
+      "-DCMAKE_BUILD_TYPE=Debug",
+      "-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer",
+      "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined"
+    ],
+    "exit_code": 0,
+    "log": "artifacts/validation/decoded-origin/final/sanitizer-configure.log"
+  },
+  {
+    "configuration": "sanitizer",
+    "step": "build",
+    "args": [
+      "cmake",
+      "--build",
+      "build/portable-dev-media-sanitized",
+      "--parallel",
+      "2"
+    ],
+    "exit_code": 0,
+    "log": "artifacts/validation/decoded-origin/final/sanitizer-build.log"
+  },
+  {
+    "configuration": "sanitizer",
+    "step": "ctest",
+    "args": [
+      "ctest",
+      "--test-dir",
+      "build/portable-dev-media-sanitized",
+      "--verbose",
+      "--output-on-failure"
+    ],
+    "exit_code": 0,
+    "log": "artifacts/validation/decoded-origin/final/sanitizer-ctest.log",
+    "environment": {
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
+    }
+  }
+]

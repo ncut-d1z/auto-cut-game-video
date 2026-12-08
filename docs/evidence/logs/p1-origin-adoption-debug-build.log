@@ -1,0 +1,19 @@
+$ cmake --build --preset portable-dev-media-debug --parallel 2
+[1/18] Building CXX object CMakeFiles/acgv_media_timeline_tests.dir/tests/media/timeline_tests.cpp.o
+[2/18] Building CXX object CMakeFiles/acgv_media_indexed_reader_tests.dir/tests/media/indexed_reader_tests.cpp.o
+[3/18] Building CXX object CMakeFiles/acgv_media_frame_locator_tests.dir/tests/media/frame_locator_tests.cpp.o
+[4/18] Building CXX object CMakeFiles/acgv_media_locate_tests.dir/tests/media/locate_tests.cpp.o
+[5/18] Building CXX object CMakeFiles/acgv_media_locate_tests.dir/tests/media/adversarial_timeline_fixture.cpp.o
+[6/18] Building CXX object CMakeFiles/acgv_media_start_evidence_tests.dir/tests/media/start_evidence_tests.cpp.o
+[7/18] Linking CXX executable acgv_media_probe_tests
+[8/18] Linking CXX executable acgv_media_decode_tests
+[9/18] Linking CXX executable acgv_media_metadata_tests
+[10/18] Building CXX object CMakeFiles/acgv_media_origin_adoption_tests.dir/tests/media/origin_adoption_tests.cpp.o
+[11/18] Linking CXX executable acgv_media_robustness_tests
+[12/18] Linking CXX executable acgv_media_container_bounds_tests
+[13/18] Linking CXX executable acgv_media_timeline_tests
+[14/18] Linking CXX executable acgv_media_indexed_reader_tests
+[15/18] Linking CXX executable acgv_media_frame_locator_tests
+[16/18] Linking CXX executable acgv_media_locate_tests
+[17/18] Linking CXX executable acgv_media_start_evidence_tests
+[18/18] Linking CXX executable acgv_media_origin_adoption_tests

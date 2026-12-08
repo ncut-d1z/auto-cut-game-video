@@ -556,4 +556,68 @@ Result<StartEvidenceReport> collectStartEvidence(const SourceSpec& source,
     }
 }
 
+Result<CollectedStartEvidence> collectStartEvidenceSnapshot(const SourceSpec& source,
+    StartEvidenceOptions options, std::stop_token stop) {
+    try {
+        auto collected = collectStartEvidence(source, options, stop);
+        if (const auto* error = errorIf(collected)) return *error;
+        if (stop.stop_requested()) {
+            return makeError(ErrorCode::Cancelled, "Collecting an immutable stream-start snapshot was cancelled.");
+        }
+        auto qualified = std::get<StartEvidenceReport>(std::move(collected));
+        auto opened = detail::InputSession::open(source, options.reader, stop);
+        if (const auto* error = errorIf(opened)) return *error;
+        auto input = std::get<std::unique_ptr<detail::InputSession>>(std::move(opened));
+        const auto metadata = input->metadata();
+        if (const auto* error = errorIf(metadata)) return *error;
+        const auto& current = std::get<MediaInfo>(metadata);
+        if (const auto status = sameSnapshot(qualified.sourceSnapshot, current); errorIf(status)) return *errorIf(status);
+        if (current.sourcePath != qualified.sourceSnapshot.sourcePath) {
+            return makeError(ErrorCode::Conflict, "SourceChanged: native timing qualification has a different source path.");
+        }
+        const bool matroska = input->format()->iformat == av_find_input_format("matroska")
+            || input->format()->iformat == av_find_input_format("webm");
+        bool audioQualified = false;
+        bool videoQualified = false;
+        std::string reason = "Native timing qualification for origin adoption currently requires Matroska; decoded observations remain available separately.";
+        if (matroska) {
+            auto inspected = input->timingPolicy();
+            if (const auto* error = errorIf(inspected)) return *error;
+            const auto& policy = std::get<detail::MatroskaTimingReport>(inspected);
+            const auto audioCount = static_cast<std::uint64_t>(std::count_if(current.streams.begin(), current.streams.end(),
+                [](const auto& stream) { return ordinaryAv(stream) && stream.type == MediaType::Audio; }));
+            const auto videoCount = static_cast<std::uint64_t>(std::count_if(current.streams.begin(), current.streams.end(),
+                [](const auto& stream) { return ordinaryAv(stream) && stream.type == MediaType::Video; }));
+            const bool inventoryMatches = audioCount == policy.ordinaryAudioTracks && videoCount == policy.ordinaryVideoTracks;
+            audioQualified = policy.complete && !policy.budgetExhausted && inventoryMatches && policy.audioClockExact;
+            videoQualified = policy.complete && !policy.budgetExhausted && inventoryMatches && policy.videoClockExact;
+            reason = !policy.complete || policy.budgetExhausted || inventoryMatches
+                ? policy.reason : "Native and FFmpeg ordinary audio/video inventories disagree.";
+            if (reason.empty()) reason = "The complete native timing qualification is unavailable for this stream class.";
+        }
+        for (auto& stream : qualified.streams) {
+            const bool supported = stream.type == MediaType::Audio ? audioQualified : videoQualified;
+            if (!supported && (stream.state == StreamStartState::Observed || stream.state == StreamStartState::EmptyAtEof)) {
+                stream.state = matroska ? StreamStartState::Unknown : StreamStartState::Unsupported;
+                stream.reason = reason;
+                stream.firstPresentation.reset();
+            }
+        }
+        qualified.allStreamsResolved = std::all_of(qualified.streams.begin(), qualified.streams.end(), [](const auto& stream) {
+            return stream.state == StreamStartState::Observed || stream.state == StreamStartState::EmptyAtEof;
+        });
+        if (!qualified.allStreamsResolved) qualified.commonCandidate.reset();
+        if (const auto status = input->checkState(); errorIf(status)) return *errorIf(status);
+        auto report = std::make_shared<const StartEvidenceReport>(std::move(qualified));
+        if (stop.stop_requested()) {
+            return makeError(ErrorCode::Cancelled, "Collecting an immutable stream-start snapshot was cancelled.");
+        }
+        return CollectedStartEvidence{std::move(report)};
+    } catch (const std::bad_alloc&) {
+        return makeError(ErrorCode::ResourceExhausted, "Allocation failed while retaining immutable stream-start evidence.");
+    } catch (const std::exception&) {
+        return makeError(ErrorCode::InternalError, "Unexpected exception while retaining immutable stream-start evidence.");
+    }
+}
+
 } // namespace acgv::media

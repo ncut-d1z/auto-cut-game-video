@@ -3,9 +3,11 @@
 #include "acgv/media/probe.hpp"
 
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <stop_token>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace acgv::media {
@@ -76,6 +78,31 @@ struct StartEvidenceReport {
     std::optional<Timestamp> commonCandidate{};
 };
 
+// An immutable, in-process record of an actual collection. Public report values
+// remain useful for display, but cannot be converted into this handle. Copies
+// and moves share the same const record; even a moved-from handle remains valid.
+// Collection also applies the limited native timing qualification below. This
+// is not proof of global timeline order or general container/priming support.
+class CollectedStartEvidence {
+public:
+    CollectedStartEvidence(const CollectedStartEvidence&) noexcept = default;
+    CollectedStartEvidence& operator=(const CollectedStartEvidence&) noexcept = default;
+    CollectedStartEvidence(CollectedStartEvidence&& other) noexcept : report_(other.report_) {}
+    CollectedStartEvidence& operator=(CollectedStartEvidence&& other) noexcept {
+        report_ = other.report_;
+        return *this;
+    }
+
+    [[nodiscard]] const StartEvidenceReport& report() const noexcept { return *report_; }
+
+private:
+    explicit CollectedStartEvidence(std::shared_ptr<const StartEvidenceReport> report) noexcept
+        : report_(std::move(report)) {}
+    std::shared_ptr<const StartEvidenceReport> report_;
+    friend Result<CollectedStartEvidence> collectStartEvidenceSnapshot(
+        const SourceSpec&, StartEvidenceOptions, std::stop_token);
+};
+
 // Current evidence policy: FFV1/MPEG4 video; Matroska/WebM PCM_S16LE audio with
 // explicit within-frame skip semantics. Other codecs and MOV audio/edit-list
 // semantics remain Unsupported. Missing/contradictory time, PCM initial padding,
@@ -87,6 +114,18 @@ struct StartEvidenceReport {
 // Invalid options, allocation/IO/decode failure, cancellation and source changes
 // return structured errors; they never become an EmptyAtEof or complete report.
 [[nodiscard]] Result<StartEvidenceReport> collectStartEvidence(const SourceSpec& source,
+    StartEvidenceOptions options = {}, std::stop_token stop = {});
+
+// Runs the actual collector, then qualifies raw finite-Matroska timing fields on
+// the same native source. Nonzero raw delay, unverified track clocks, nonintegral
+// sample padding and incomplete qualification keep the relevant stream class
+// Unknown; other containers are Unsupported for adoption. This deliberately
+// has stricter scope than the separate FFmpeg-observation DTO API above.
+// The scan has independent bounded header/byte/track work; opening/probing and
+// this scan are outside StartEvidenceBudget's explicit decode-loop counters.
+// A partial/unsupported report can still be inspected; it cannot establish a
+// common observed origin. No overload accepts a caller-supplied report.
+[[nodiscard]] Result<CollectedStartEvidence> collectStartEvidenceSnapshot(const SourceSpec& source,
     StartEvidenceOptions options = {}, std::stop_token stop = {});
 
 } // namespace acgv::media

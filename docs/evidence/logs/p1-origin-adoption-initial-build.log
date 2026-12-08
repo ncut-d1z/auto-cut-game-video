@@ -1,0 +1,26 @@
+$ cmake --build --preset portable-dev-media-debug --parallel 2 --target acgv_media_origin_adoption_tests acgv_media_timing_policy_tests
+[1/19] Building CXX object CMakeFiles/acgv_media.dir/src/media/metadata.cpp.o
+[2/19] Building CXX object CMakeFiles/acgv_media.dir/src/media/input.cpp.o
+[3/19] Building CXX object CMakeFiles/acgv_media.dir/src/media/probe.cpp.o
+[4/19] Building CXX object CMakeFiles/acgv_media.dir/src/media/reader.cpp.o
+[5/19] Building CXX object CMakeFiles/acgv_media.dir/src/media/timeline.cpp.o
+[6/19] Building CXX object CMakeFiles/acgv_media.dir/src/media/frame_locator.cpp.o
+[7/19] Building CXX object CMakeFiles/acgv_media.dir/src/media/indexed_reader.cpp.o
+[8/19] Building CXX object CMakeFiles/acgv_media.dir/src/media/matroska_timing.cpp.o
+[9/19] Building CXX object CMakeFiles/acgv_media.dir/src/media/start_evidence.cpp.o
+[10/19] Linking CXX static library libacgv_media.a
+[11/19] Building CXX object CMakeFiles/acgv_media_origin_adoption_tests.dir/tests/media/metadata_fixture.cpp.o
+[12/19] Building CXX object CMakeFiles/acgv_media_origin_adoption_tests.dir/tests/media/origin_adoption_tests.cpp.o
+[13/19] Building CXX object CMakeFiles/acgv_media_origin_adoption_tests.dir/tests/media/start_evidence_fixture.cpp.o
+[14/19] Building CXX object CMakeFiles/acgv_media_origin_adoption_tests.dir/tests/media/timeline_fixture.cpp.o
+[15/19] Building CXX object CMakeFiles/acgv_media_origin_adoption_tests.dir/tests/media/adversarial_timeline_fixture.cpp.o
+[16/19] Building CXX object CMakeFiles/acgv_media_timing_policy_tests.dir/tests/media/timing_policy_fixture.cpp.o
+[17/19] Building CXX object CMakeFiles/acgv_media_timing_policy_tests.dir/tests/media/timing_policy_tests.cpp.o
+FAILED: [code=1] CMakeFiles/acgv_media_timing_policy_tests.dir/tests/media/timing_policy_tests.cpp.o 
+/usr/bin/c++  -I/workspace/scratch/57bac93d7062/auto-cut-game-video/src/media -I/workspace/scratch/57bac93d7062/auto-cut-game-video/include -isystem /workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu -g -std=c++20 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror -MD -MT CMakeFiles/acgv_media_timing_policy_tests.dir/tests/media/timing_policy_tests.cpp.o -MF CMakeFiles/acgv_media_timing_policy_tests.dir/tests/media/timing_policy_tests.cpp.o.d -o CMakeFiles/acgv_media_timing_policy_tests.dir/tests/media/timing_policy_tests.cpp.o -c /workspace/scratch/57bac93d7062/auto-cut-game-video/tests/media/timing_policy_tests.cpp
+/workspace/scratch/57bac93d7062/auto-cut-game-video/tests/media/timing_policy_tests.cpp:178:63: error: ignoring attributes on template argument ‘int (*)(FILE*)’ [-Werror=ignored-attributes]
+  178 | using File = std::unique_ptr<std::FILE, decltype(&std::fclose)>;
+      |                                                               ^
+cc1plus: all warnings being treated as errors
+[18/19] Linking CXX executable acgv_media_origin_adoption_tests
+ninja: build stopped: subcommand failed.

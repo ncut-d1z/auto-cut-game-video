@@ -56,6 +56,16 @@ public:
     // budget failure is terminal; the accepted prefix remains queryable.
     [[nodiscard]] Result<ReadOutcome> readNext(std::stop_token stop = {});
 
+    // Prepare a new independent reader/index with an adopted decoded-start
+    // reference and a strictly newer revision. Collection must belong to this
+    // exact source/revision. The old reader/index is unchanged on success and
+    // failure; the owner explicitly installs the returned reader. Its fresh
+    // index rejects old FrameKeys. This does not revoke separately retained
+    // historical readers, prove a global minimum, or establish a trusted tail.
+    [[nodiscard]] Result<std::unique_ptr<IndexedVideoReader>> reopenWithDecodedOrigin(
+        const CollectedStartEvidence& evidence, TimelineRevision nextRevision,
+        IndexBudget indexBudget = {}, std::stop_token stop = {}) const;
+
     // Correctness baseline: reopen the same source and replay from the start.
     // Every replayed prefix key/format epoch must agree with the accepted index.
     // This leaves the sequential session and index unchanged and can replay

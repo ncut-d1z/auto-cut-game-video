@@ -1,0 +1,283 @@
+{
+  "schema_version": 1,
+  "status": "PASS",
+  "scope": "Independent authored fixture verification; no production parser/collector invoked",
+  "validation_date_local": "2026-12-08",
+  "timezone": "Asia/Singapore",
+  "base_commit": "f81839be556c1f513fba37f0702f2357ab600cfd",
+  "execution_environment": {
+    "os": "Linux",
+    "cwd": "/workspace/scratch/57bac93d7062/auto-cut-game-video",
+    "ffmpeg_runtime": "7.1.5-0+deb13u1",
+    "compiler_mode": "GCC C++20 with warnings treated as errors"
+  },
+  "matrix": {
+    "pcm": {
+      "sample_rates_hz": [
+        48000,
+        50000
+      ],
+      "timestamp_scales_ns": [
+        1000000,
+        1
+      ],
+      "codec_delay_ns": [
+        0,
+        1,
+        10000
+      ],
+      "first_block_discard_padding_ns": [
+        0,
+        -1,
+        1,
+        -354167,
+        354167,
+        -375000,
+        375000,
+        -1000000,
+        1000000
+      ],
+      "cartesian_cases_per_build": 108,
+      "ordinary_audio_streams": 1,
+      "sample_format": "mono PCM S16 little endian",
+      "blocks": 4,
+      "samples_per_block": 96,
+      "first_raw_block_time_ns": 1000000000,
+      "lacing": false,
+      "decode_modes_per_case": [
+        "SKIP_MANUAL",
+        "automatic"
+      ],
+      "authoring": "Raw nanosecond values encoded directly in finite EBML, without production parsing/collection or reverse engineering from FFmpeg sample fields."
+    },
+    "video": {
+      "codec": "FFV1",
+      "container": "Matroska",
+      "frames_per_case": 6,
+      "control_pts_ms": [
+        1000,
+        1040,
+        1020,
+        1120,
+        1160,
+        1200
+      ],
+      "later_earlier_pts_ms": [
+        1000,
+        1040,
+        900,
+        1120,
+        1160,
+        1200
+      ],
+      "verification": "Actual original/best-effort PTS, all decoded pixels, and unchanged coded payload bytes."
+    },
+    "oversized_padding_negative": {
+      "sample_rate_hz": 48000,
+      "timestamp_scale_ns": 1000000,
+      "codec_delay_ns": 0,
+      "raw_discard_padding_ns": [
+        -268435456000000,
+        268435456000000
+      ],
+      "absolute_samples_before_uint32_truncation": 12884901888,
+      "allowOversizedPadding": true,
+      "semantic_class": "Unsupported timing metadata, not legitimate Block padding or priming",
+      "decode_modes_per_case": [
+        "SKIP_MANUAL",
+        "automatic"
+      ],
+      "additional_checks": [
+        "Default authoring rejects oversized padding.",
+        "Checked sample arithmetic rejects INT64_MIN oversized input."
+      ]
+    }
+  },
+  "commands": [
+    {
+      "id": "final_debug_build",
+      "command": "g++ -std=c++20 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror -O0 -g -Itests/media -isystem artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu artifacts/media-tests/timing-policy/inspect.cpp tests/media/timing_policy_fixture.cpp tests/media/adversarial_timeline_fixture.cpp tests/media/fixture.cpp -Lartifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu -lavformat -lavcodec -lavutil -lswscale -lswresample -o artifacts/media-tests/timing-policy/inspect-debug > artifacts/media-tests/timing-policy/build-final-debug.log 2>&1",
+      "exit_code": 0
+    },
+    {
+      "id": "final_release_build",
+      "command": "g++ -std=c++20 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror -O2 -DNDEBUG -Itests/media -isystem artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu artifacts/media-tests/timing-policy/inspect.cpp tests/media/timing_policy_fixture.cpp tests/media/adversarial_timeline_fixture.cpp tests/media/fixture.cpp -Lartifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu -lavformat -lavcodec -lavutil -lswscale -lswresample -o artifacts/media-tests/timing-policy/inspect-release > artifacts/media-tests/timing-policy/build-final-release.log 2>&1",
+      "exit_code": 0
+    },
+    {
+      "id": "final_debug_run",
+      "command": "artifacts/media-tests/timing-policy/inspect-debug artifacts/media-tests/timing-policy/run-02-debug > artifacts/media-tests/timing-policy/run-02-debug.jsonl 2> artifacts/media-tests/timing-policy/run-02-debug.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "id": "final_release_run",
+      "command": "artifacts/media-tests/timing-policy/inspect-release artifacts/media-tests/timing-policy/run-02-release > artifacts/media-tests/timing-policy/run-02-release.jsonl 2> artifacts/media-tests/timing-policy/run-02-release.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "id": "oversized_stress_release_build",
+      "command": "g++ -std=c++20 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror -O2 -DNDEBUG -Itests/media -isystem artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu artifacts/media-tests/timing-policy/stress.cpp tests/media/timing_policy_fixture.cpp -Lartifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu -lavformat -lavcodec -lavutil -o artifacts/media-tests/timing-policy/stress-release > artifacts/media-tests/timing-policy/build-stress-release.log 2>&1",
+      "exit_code": 0
+    },
+    {
+      "id": "oversized_stress_release_run",
+      "command": "artifacts/media-tests/timing-policy/stress-release artifacts/media-tests/timing-policy/stress-01-release > artifacts/media-tests/timing-policy/stress-01-release.jsonl 2> artifacts/media-tests/timing-policy/stress-01-release.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "id": "independent_python_structure_check",
+      "command": "python3 artifacts/media-tests/timing-policy/verify.py",
+      "exit_code": 0
+    }
+  ],
+  "exit_code_provenance": "Exit codes were observed in the original command execution results; archival does not rerun or alter those commands.",
+  "summary": {
+    "debug": {
+      "status": "PASS",
+      "pcm_cases": 108,
+      "video_cases": 2,
+      "checks": 84702
+    },
+    "release": {
+      "status": "PASS",
+      "pcm_cases": 108,
+      "video_cases": 2,
+      "checks": 84702
+    },
+    "oversized_stress_release": {
+      "status": "PASS",
+      "stress_cases": 2,
+      "decode_modes": 2,
+      "checks": 39
+    },
+    "python": {
+      "status": "PASS",
+      "raw_files_checked": 218,
+      "structure_checks": 69003,
+      "scope": "216 regular PCM files (108 per build) plus two oversized negative files; C++ programs separately checked both six-frame video variants."
+    },
+    "source_bytes_unchanged": true,
+    "regular_pcm_debug_release_bytes_identical": true,
+    "expected_duration_hint_diagnostics": {
+      "debug": 216,
+      "release": 216,
+      "retained_verbatim": true
+    },
+    "archive_copies": {
+      "count": 9,
+      "all_bytes_equal": true,
+      "all_sha256_equal": true
+    }
+  },
+  "key_observations": [
+    "At 48kHz with 1ms ticks, raw CodecDelay 1ns and 10000ns both yield initial_padding=0 and no rounded PTS delay.",
+    "Raw nonzero DiscardPadding +/-1ns survives in the container while exposed sample skip counts are zero.",
+    "Raw +/-268435456000000ns corresponds to three complete uint32 ranges of samples and is observed as packet/frame skip counts [0,0].",
+    "The new third video frame at 900ms is earlier than the first frame at 1000ms without changing any coded payload or decoded pixels."
+  ],
+  "source_sha256": {
+    "tests/media/timing_policy_fixture.hpp": "06bd0b98a0eebfcbac64454e39a656b401e82dc70efc4a944d9d133961e2087f",
+    "tests/media/timing_policy_fixture.cpp": "0a17c47a461f773f01153c5d2b0674ae64065ad55897c58f9e637c105e1e658b",
+    "tests/media/adversarial_timeline_fixture.hpp": "067d70c3d7c0c1c53ced8d03c1ce869982841f9e45ad01caa1ccb4afe03a154a",
+    "tests/media/adversarial_timeline_fixture.cpp": "ee6372cb8e115eecf76903be692ce6500d932806bed12148af08f5bee6d98628"
+  },
+  "archives": [
+    {
+      "path": "docs/evidence/logs/p1-origin-timing-fixture-debug.jsonl",
+      "original_path": "artifacts/media-tests/timing-policy/run-02-debug.jsonl",
+      "purpose": "Final independent Debug observations",
+      "bytes": 51911,
+      "sha256": "b31c021e0282f15fe7edddb4d6b3a2edfc382c66a9f4db95719fdafb3b09291a",
+      "copy_bytes_equal": true,
+      "copy_sha256_equal": true
+    },
+    {
+      "path": "docs/evidence/logs/p1-origin-timing-fixture-debug.stderr.log",
+      "original_path": "artifacts/media-tests/timing-policy/run-02-debug.stderr.log",
+      "purpose": "Final Debug diagnostics, retained verbatim",
+      "bytes": 19440,
+      "sha256": "c5d3694cb97331469e28b6abab2c8f4dcfe5912607421515716ef5827c77f741",
+      "copy_bytes_equal": true,
+      "copy_sha256_equal": true
+    },
+    {
+      "path": "docs/evidence/logs/p1-origin-timing-fixture-release.jsonl",
+      "original_path": "artifacts/media-tests/timing-policy/run-02-release.jsonl",
+      "purpose": "Final independent Release observations",
+      "bytes": 51911,
+      "sha256": "b31c021e0282f15fe7edddb4d6b3a2edfc382c66a9f4db95719fdafb3b09291a",
+      "copy_bytes_equal": true,
+      "copy_sha256_equal": true
+    },
+    {
+      "path": "docs/evidence/logs/p1-origin-timing-fixture-release.stderr.log",
+      "original_path": "artifacts/media-tests/timing-policy/run-02-release.stderr.log",
+      "purpose": "Final Release diagnostics, retained verbatim",
+      "bytes": 19440,
+      "sha256": "a2c43c6d3fe53dcdb712090c3ee1548755f8e7b406e3273c91d3d62db88f4d41",
+      "copy_bytes_equal": true,
+      "copy_sha256_equal": true
+    },
+    {
+      "path": "docs/evidence/logs/p1-origin-timing-fixture-stress-release.jsonl",
+      "original_path": "artifacts/media-tests/timing-policy/stress-01-release.jsonl",
+      "purpose": "Oversized-padding negative observations",
+      "bytes": 860,
+      "sha256": "eee785ab14ae99eec8b0ec0aa1719118d6b14786c3fce209e42be6b277791531",
+      "copy_bytes_equal": true,
+      "copy_sha256_equal": true
+    },
+    {
+      "path": "docs/evidence/logs/p1-origin-timing-fixture-stress-release.stderr.log",
+      "original_path": "artifacts/media-tests/timing-policy/stress-01-release.stderr.log",
+      "purpose": "Oversized-padding diagnostics, retained verbatim",
+      "bytes": 360,
+      "sha256": "0eb23f19f5cc377512607bace2eca7fa26fd53470a1e3db3ee76761c5737903c",
+      "copy_bytes_equal": true,
+      "copy_sha256_equal": true
+    },
+    {
+      "path": "docs/evidence/logs/p1-origin-timing-independent-inspector.cpp.txt",
+      "original_path": "artifacts/media-tests/timing-policy/inspect.cpp",
+      "purpose": "Independent FFmpeg C API matrix inspector source",
+      "bytes": 10284,
+      "sha256": "bfd8208569d10e08121faf40694327c3e21d55cd2abde8596f3158e69a6dad66",
+      "copy_bytes_equal": true,
+      "copy_sha256_equal": true
+    },
+    {
+      "path": "docs/evidence/logs/p1-origin-timing-independent-stress.cpp.txt",
+      "original_path": "artifacts/media-tests/timing-policy/stress.cpp",
+      "purpose": "Independent oversized-padding inspector source",
+      "bytes": 4192,
+      "sha256": "0b89020d2ee8403f5274a51530ca6f0f980e22df3aa546d6ecba4f935a09d26f",
+      "copy_bytes_equal": true,
+      "copy_sha256_equal": true
+    },
+    {
+      "path": "docs/evidence/logs/p1-origin-timing-independent-verifier.py.txt",
+      "original_path": "artifacts/media-tests/timing-policy/verify.py",
+      "purpose": "Independent Python EBML/sample-byte verifier source",
+      "bytes": 8076,
+      "sha256": "496231c03d0f6142db22a818034a8c58104ac2130664d8a74e585a25cb808d7f",
+      "copy_bytes_equal": true,
+      "copy_sha256_equal": true
+    }
+  ],
+  "original_full_manifest": {
+    "path": "artifacts/media-tests/timing-policy/verification.json",
+    "sha256": "b46d98b1426a65940682082c15d60ae54853b863d0bafa962887f0604fa82eed",
+    "bytes": 125959,
+    "raw_inspections_omitted_from_archive_manifest": 218,
+    "reason": "Per-file redundancy omitted; exact input matrix, complete observation logs, verifier source, summaries and hashes are preserved."
+  },
+  "limitations": [
+    "Oversized padding is an explicitly unsupported-timing negative fixture, not legitimate priming.",
+    "50kHz with 1ms ticks authors rounded Block starts and does not prove a continuous sample clock.",
+    "FFmpeg estimated container duration is not authoring truth.",
+    "No Windows or product acceptance is claimed.",
+    "This archive records independent fixture correctness, not a production policy/collector test matrix or trusted-origin acceptance.",
+    "Fixture files and compiler executables are reproducible experimental artifacts and are not copied into docs/evidence/logs.",
+    "The .txt files preserve the original inspector/verifier bytes; reconstruct their original names and paths to rerun the documented commands."
+  ]
+}

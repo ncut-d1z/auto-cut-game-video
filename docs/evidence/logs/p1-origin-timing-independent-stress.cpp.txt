@@ -1,0 +1,71 @@
+#include "timing_policy_fixture.hpp"
+
+#include <algorithm>
+#include <filesystem>
+#include <iostream>
+#include <limits>
+#include <stdexcept>
+#include <string>
+
+namespace {
+std::size_t checks = 0;
+void require(bool condition, const char* message) {
+    ++checks;
+    if (!condition) throw std::runtime_error{message};
+}
+}
+
+int main(int argc, char** argv) {
+    using namespace acgv::testmedia;
+    try {
+        require(argc == 2, "Expected one new output directory.");
+        const std::filesystem::path directory{argv[1]};
+        require(std::filesystem::create_directory(directory), "Output directory already exists.");
+        for (const auto rawNs : {std::int64_t{-268435456000000}, std::int64_t{268435456000000}}) {
+            TimingPolicySpec specification;
+            specification.discardPaddingNs = rawNs;
+            specification.allowOversizedPadding = true;
+            const auto fixture = writeTimingPolicyFixture(directory / ("unsupported-padding-" + std::to_string(rawNs) + ".mkv"), specification);
+            const auto raw = inspectTimingPolicyContainer(fixture.path);
+            require(raw.blocks[0].discardPaddingNs == rawNs && fixture.authoredSilenceSamplesFirstBlock == 96,
+                "Oversized stress input was not preserved or silence was not bounded.");
+            for (const bool manual : {true, false}) {
+                const auto actual = inspectTimingPolicyFfmpeg(fixture.path, manual);
+                require(actual.initialPadding == 0 && actual.packets.size() == 4 && actual.frames.size() == 4,
+                    "Unexpected oversized-padding PCM decode structure.");
+                require(actual.packets[0].skip.present && actual.packets[0].skip.leading == 0
+                    && actual.packets[0].skip.trailing == 0,
+                    "Pinned FFmpeg did not expose the independently predicted uint32 zero truncation.");
+                require(actual.frames[0].skip.leading == 0 && actual.frames[0].skip.trailing == 0,
+                    "Decoded skip fields do not match truncated packet values.");
+                require(actual.demuxEof && actual.drainedEof && actual.sourceBytesUnchanged,
+                    "Oversized-padding inspection changed the source or did not reach actual EOF.");
+                for (std::size_t i = 0; i < 4; ++i) {
+                    require(actual.packets[i].payload == raw.blocks[i].payload && actual.frames[i].samples.size() == 96
+                        && std::equal(actual.frames[i].samples.begin(), actual.frames[i].samples.end(), fixture.authoredSamples[i].begin()),
+                        "Oversized-padding decode altered the authored PCM payload.");
+                }
+                std::cout << "{\"kind\":\"UNSUPPORTED_PADDING_STRESS\",\"raw_ns\":" << rawNs
+                    << ",\"untruncated_samples\":12884901888,\"uint32_skip\":[0,0],\"manual\":"
+                    << (manual ? "true" : "false") << ",\"decoded_samples\":384,\"payload_exact\":true,\"source_unchanged\":true}\n";
+            }
+            specification.allowOversizedPadding = false;
+            bool rejected = false;
+            try { static_cast<void>(writeTimingPolicyFixture(directory / ("must-not-exist-" + std::to_string(rawNs) + ".mkv"), specification)); }
+            catch (const std::runtime_error&) { rejected = true; }
+            require(rejected, "Default authoring scope silently accepted oversized padding.");
+        }
+        TimingPolicySpec overflowing;
+        overflowing.discardPaddingNs = std::numeric_limits<std::int64_t>::min();
+        overflowing.allowOversizedPadding = true;
+        bool rejected = false;
+        try { static_cast<void>(writeTimingPolicyFixture(directory / "must-not-exist-overflow.mkv", overflowing)); }
+        catch (const std::runtime_error&) { rejected = true; }
+        require(rejected, "Oversized-padding authoring failed to check sample multiplication overflow.");
+        std::cout << "{\"status\":\"PASS\",\"stress_cases\":2,\"decode_modes\":2,\"checks\":" << checks << "}\n";
+        return 0;
+    } catch (const std::exception& error) {
+        std::cerr << "FAIL after " << checks << " checks: " << error.what() << '\n';
+        return 1;
+    }
+}

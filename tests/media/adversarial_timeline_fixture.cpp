@@ -512,8 +512,10 @@ bool verifyPixels(const AVFrame& frame, std::size_t index, AdversarialTimelineKi
 
 } // namespace
 
-AdversarialTimelineFixture writeReversedPtsFixture(const std::filesystem::path& path) {
+AdversarialTimelineFixture writeReversedPtsFixture(const std::filesystem::path& path, std::int64_t thirdFramePtsMilliseconds) {
     require(!std::filesystem::exists(path), "Refusing to overwrite an existing reversed-PTS fixture.");
+    require(thirdFramePtsMilliseconds >= 0 && thirdFramePtsMilliseconds < 1040,
+        "The reversed third-frame timestamp must be nonnegative and earlier than the second frame.");
     auto seedPath = path;
     seedPath += ".seed.mkv";
     auto controlPath = path;
@@ -526,7 +528,7 @@ AdversarialTimelineFixture writeReversedPtsFixture(const std::filesystem::path& 
     auto changed = original;
     AdversarialTimelineFixture fixture{path, AdversarialTimelineKind::ReversedMatroska};
     fixture.unmodifiedControl = controlPath;
-    fixture.expectedPtsMilliseconds = {1000, 1040, 1020, 1120, 1160, 1200};
+    fixture.expectedPtsMilliseconds = {1000, 1040, thirdFramePtsMilliseconds, 1120, 1160, 1200};
     for (const auto pts : fixture.expectedPtsMilliseconds) fixture.expectedFramePtsMilliseconds.push_back(pts);
     const auto blocks = blockPositions(original, fixture.crcElementsInMutatedAncestors);
     require(blocks.size() == fixture.authoredFrameCount && fixture.crcElementsInMutatedAncestors == 0,
@@ -560,6 +562,10 @@ AdversarialTimelineFixture writeReversedPtsFixture(const std::filesystem::path& 
             "Timestamp mutation changed a coded FFV1 packet or packet count.");
     fixture.codedPacketBytesUnchanged = true;
     return fixture;
+}
+
+AdversarialTimelineFixture writeEarlierThanFirstPtsFixture(const std::filesystem::path& path) {
+    return writeReversedPtsFixture(path, 900);
 }
 
 AdversarialTimelineFixture writeMissingPtsFixture(const std::filesystem::path& path) {

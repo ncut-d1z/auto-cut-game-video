@@ -54,7 +54,13 @@ struct AdversarialTimelineInspection {
 // Makes a CRC-free Matroska copy using the C API, then changes only the signed
 // timestamp field of one non-key SimpleBlock. Every coded packet is compared
 // byte-for-byte with the unmodified copy; no coded payload is patched.
-[[nodiscard]] AdversarialTimelineFixture writeReversedPtsFixture(const std::filesystem::path& path);
+[[nodiscard]] AdversarialTimelineFixture writeReversedPtsFixture(
+    const std::filesystem::path& path, std::int64_t thirdFramePtsMilliseconds = 1020);
+
+// The third frame is at 900ms, earlier than the first 1000ms frame. Unlike the
+// original 1020ms reversal, this proves that the first observed frame need not
+// be the minimum presentation time. Coded pictures and their order survive.
+[[nodiscard]] AdversarialTimelineFixture writeEarlierThanFirstPtsFixture(const std::filesystem::path& path);
 
 // Repackages adjacent, unmodified FFV1 pictures in a valid Xiph lace. The track
 // permits lacing and omits optional DefaultDuration; no BlockDuration is

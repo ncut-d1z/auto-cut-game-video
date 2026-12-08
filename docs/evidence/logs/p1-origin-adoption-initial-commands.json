@@ -1,0 +1,29 @@
+[
+  {
+    "step": "configure",
+    "args": [
+      "cmake",
+      "--preset",
+      "portable-dev-media-debug",
+      "-DOpenCV_DIR=/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu/cmake/opencv4"
+    ],
+    "exit_code": 0,
+    "log": "artifacts/validation/decoded-origin/initial/configure.log"
+  },
+  {
+    "step": "build",
+    "args": [
+      "cmake",
+      "--build",
+      "--preset",
+      "portable-dev-media-debug",
+      "--parallel",
+      "2",
+      "--target",
+      "acgv_media_origin_adoption_tests",
+      "acgv_media_timing_policy_tests"
+    ],
+    "exit_code": 1,
+    "log": "artifacts/validation/decoded-origin/initial/build.log"
+  }
+]

@@ -522,4 +522,14 @@ Result<MediaInfo> InputSession::metadata() const {
         identity, modified, state_->options, *state_->containerBounds);
 }
 
+Result<MatroskaTimingReport> InputSession::timingPolicy() const {
+    if (const auto status = checkState(); errorIf(status)) return *errorIf(status);
+    if (!state_->containerBounds || state_->containerBounds->kind != ContainerKind::MatroskaWebM) {
+        return makeError(ErrorCode::Unsupported, "Raw timing qualification currently requires a Matroska source.");
+    }
+    auto inspected = inspectMatroskaTiming(state_->file.get(), state_->initial.size, state_->stop);
+    if (const auto status = checkState(); errorIf(status)) return *errorIf(status);
+    return inspected;
+}
+
 } // namespace acgv::media::detail

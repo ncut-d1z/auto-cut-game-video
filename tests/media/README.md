@@ -1,7 +1,9 @@
 # Synthetic media integration tests
 
-These tests generate small recordings directly with the FFmpeg C API. They do
-not invoke `ffmpeg.exe`, download media, or read the user's recordings. Each CTest
+Most playable fixtures are authored with the FFmpeg C API. The native-timing
+fixtures directly author finite EBML/PCM structures and validate them through
+independent raw inspection and FFmpeg C API demux/decode. These tests do not
+invoke `ffmpeg.exe`, download media, or read the user's recordings. Each CTest
 integration run creates an isolated temporary directory and removes only that
 directory on exit. The separate adversarial-timeline inspector deliberately
 preserves its new output directory and observation log for review.
@@ -33,6 +35,11 @@ presented as codec/decode evidence.
 | Matroska / PCM_S16LE / sample markers | Mono 48 kHz, 96 samples per block at a 1000 ms origin; unpadded, 17-sample leading skip, whole-block skip, and end-discard cases | Independent manual/default decoding distinguishes raw samples from one application of padding; production retains exact sample offsets and requires true drain EOF for an empty presentation |
 | Matroska / PCM_S16LE / padded fixed lace | Two 96-sample pictures in one BlockGroup with a 4 ms duration; 17 or 96 samples are silent padding at the whole Block's beginning or end | Packet positions prove shared Block identity; actual FFmpeg repeats skip data on both packets, so production keeps padded-lace evidence `Unknown`; an unpadded control remains usable |
 | Matroska / PCM_S16LE / nanosecond time base | One 192-sample block with raw PTS 1,000,000,000 at 1/1,000,000,000 seconds and 17 leading samples | Original operands remain unchanged; exact reduction and sample-offset addition produce 48,017/48,000 seconds without millisecond rounding |
+| Matroska / raw CodecDelay | 48 kHz PCM with 1 ms timestamp ticks and an authored 1 ns or 10,000 ns delay, independently inspected before demux | Within these fixtures, FFmpeg exposes zero initial padding and unchanged first PTS; the diagnostic observation remains available, while the strict snapshot cannot authorize adoption |
+| Matroska / raw sub-sample DiscardPadding | Signed ±1 ns and ±354,167 ns at 48 kHz | Independent raw inspection retains nanoseconds; FFmpeg reports zero or 17 skip samples; the strict snapshot rejects the hidden remainder |
+| Matroska / exact DiscardPadding | Signed ±375,000 ns, exactly 18 samples at 48 kHz, with millisecond and nanosecond TimestampScale | Leading padding yields 48,018/48,000 seconds; trailing padding does not shift the first sample; raw fields and PCM bytes survive |
+| Matroska / oversized integer skip stress | Signed ±268,435,456,000,000 ns, corresponding to 3×2^32 samples | FFmpeg's 32-bit skip fields truncate to zero; qualification refuses the input. Padding exceeds its Block, so this is an unsupported structural stress case, not playable priming evidence |
+| Matroska / first frame later than a subsequent frame | Unchanged FFV1 pictures begin at 1000 ms, with a later picture at 900 ms | Adoption retains an observed-first reference of 1000 ms; −100 ms relative time and the real index anomaly remain, without a global-minimum or final-boundary claim |
 
 The generator defines each frame's timestamps and pixels before encoding.
 Expected stream ticks account only for the muxer's time-base choice; they are
@@ -124,10 +131,10 @@ operands before applying the requested rounding once.
 
 The sequential index stores fixed metadata records in pages of 256 records and
 retains no pixels. Its byte budget covers requested page allocations, including
-record capacity and page linkage, with a separate record-count limit. It does
-not include the index object, allocator bookkeeping or caller-owned pixels and
-is not a process-RAM promise. Zero capacity can hold an empty index; a frame is
-returned only after its metadata has been accepted. Validation or allocation
+record capacity and page linkage, with a separate record-count limit. It excludes
+the index object, origin/native-snapshot binding, allocator bookkeeping and
+caller-owned pixels; it is not a process-RAM promise. Zero capacity can hold an
+empty index; a frame is returned only after its metadata has been accepted. Validation or allocation
 failure preserves the accepted prefix and its existing boundaries.
 
 Raw original/best-effort PTS and producer quality remain unchanged in the index;
@@ -196,8 +203,10 @@ Per-stream states distinguish `Observed`, `EmptyAtEof`, `Unknown`, `Unsupported`
 and `BudgetExhausted`. `commonCandidate` requires every ordinary stream to be
 Observed or EmptyAtEof and at least one actual observed start. It never changes
 the existing origin, timeline revision or index, and it does not establish a
-global minimum in the presence of later reversed timestamps. Existing origins
-remain `Unknown`/`Provisional`; final-frame end boundaries remain unknown.
+global minimum in the presence of later reversed timestamps. This diagnostic
+API leaves the existing origin/revision unchanged; final-frame end boundaries
+remain unknown. Adopting an observed-first reference uses the separate immutable
+and more restrictive collection described below.
 
 Work budgets aggregate the explicit packet/byte/frame loop across all scans,
 including packets from other streams. They exclude InputSession opening,
@@ -207,6 +216,78 @@ after receive; it does not reuse the packed-BGR output budget or prevent FFmpeg
 allocation. Neither budget claims to bound all I/O, internal decoder memory or
 process RSS. Exhaustion keeps partial evidence without a common candidate;
 cancellation, changed sources and actual I/O/decode failure remain errors.
+
+## Native timing qualification and adopted references
+
+`collectStartEvidenceSnapshot` first runs the real diagnostic collector, then
+qualifies native Matroska timing before constructing `CollectedStartEvidence`.
+The handle has no public default or DTO constructor and exposes only a const
+report. Copies and moves share immutable data, including a valid moved-from
+handle. Editing a copied display report cannot change the retained collection.
+The original `collectStartEvidence` continues to describe FFmpeg's actual
+decoded fields; its exact integer arithmetic cannot recover precision already
+lost when native timing was converted into those fields.
+
+The qualification pass requires the supported finite declaration scope,
+default TrackTimestampScale, zero raw CodecDelay/TrackOffset/SeekPreRoll and
+exact integer PCM sample clocks. Raw signed DiscardPadding is bound to the true
+TrackNumber's sample rate, must represent an integer number of samples, and
+must fit the uint32 skip field without narrowing. Unsupported track/Block
+semantics conservatively disqualify that media type. Unknown-size or incomplete
+traversal cannot qualify; a non-Matroska snapshot currently reports
+`Unsupported` for adoption while existing decoding/observation remains available.
+Finite out-of-bounds declarations, actual I/O failures and cancellation stay
+structured errors.
+
+`timing_policy_fixture.cpp` directly authors finite Matroska timing declarations
+and raw PCM markers. Separate raw-container inspection and direct FFmpeg demux
+and manual decode establish both the stored values and the exposed values.
+Every PCM packet payload and decoded sample is compared with authored truth.
+At 48 kHz with 1 ms timestamp ticks, the real 1/10,000 ns CodecDelay cases expose
+zero initial padding and no first PTS offset. These observations depend on the
+authored sample rate and time base; they do not generalize to finer clocks or
+other rates. Signed 1 ns padding becomes zero samples; signed 354,167 ns becomes
+17 samples despite its nonintegral remainder. Those diagnostic observations
+remain meaningful, but the strict snapshot cannot authorize adoption. Signed
+375,000 ns provides an exact 18-sample positive control under both millisecond
+and nanosecond clocks. The uint32 wrap stress separately uses padding larger
+than its Block and is explicitly not a valid-playback or priming-support claim.
+
+The native pass has independent fixed limits: 1,048,576 headers, 64 MiB actually
+read (including repeated headers and stored-element comparisons), and 4,096
+tracks. It skips opaque coded payloads and restores the borrowed FILE position
+on success, error, cancellation and budget exhaustion without modifying AVIO's
+cache. The registered tests exercise header-budget exhaustion and FILE-position
+restoration; the other limits are not claimed as exhaustively stress-tested.
+These counters exclude earlier probe/decoder work and are not total I/O or RSS
+limits. Completion covers the inspected finite declarations, not payload/CRC
+integrity, a trusted media tail or long-recording performance.
+
+`TimelineOrigin::revisedFromDecodedStarts` requires the same source and captured
+revision, complete native snapshot binding and the complete ordinary A/V
+inventory. It recomputes each observed raw-PTS-plus-sample-offset time and the
+common candidate instead of accepting report summary flags. Every stream must
+be observed or presentation-empty at true EOF, with at least one actual start.
+Unbound synthetic metadata, omitted streams, changed files, partial/unsupported
+evidence, all-empty presentation and nonincreasing revisions are rejected.
+Even an equal numeric reference requires a strictly newer revision.
+
+`reopenWithDecodedOrigin` prepares a separate reader and a fresh empty index for
+that revision, retaining the selected video. New frames carry the new revision;
+old FrameKeys return `Conflict` before replay I/O. Success and failure preserve
+the old reader's position/index, and the caller explicitly installs the new
+owner. Separately retained historical readers are not globally revoked.
+Reusing old-revision evidence for another revision is rejected; a new actual
+collection can establish the next explicit revision.
+
+The resulting `ObservedFirstPresentation` / `DecodedFirstPresentations` state
+records adoption of a first-presentation reference. It does not establish a
+globally verified minimum, complete timeline order, a trusted tail or export
+eligibility. A real later 900 ms frame remains earlier than the adopted 1000 ms
+reference: its −100 ms relative time, reversed index status and rejected reliable
+time lookup survive. Absolute negative playback timing stays unqualified under
+this native policy while the diagnostic API preserves its raw negative PTS.
+EOF still leaves the final frame's exclusion time unknown.
 
 ## Test programs
 
@@ -279,6 +360,17 @@ cancellation, changed sources and actual I/O/decode failure remain errors.
   budgets, independent native-frame limits, unsupported codecs, initial-padding
   uncertainty, cancellation and malformed/missing input. Independent direct
   demux and manual/default CPU decode establish the fixture facts first.
+- `origin_adoption_tests.cpp` checks opaque collection provenance, copy/move and
+  display-copy isolation; strict revisions; complete A/V inventory independent
+  of video selection; fresh indexes and old-key rejection; unchanged historical
+  readers; partial/cancelled/budget failures; source/binding/inventory conflicts;
+  all-empty and unsupported inputs; later-before-first timestamps; and absolute
+  negative playback scope. It retains source bytes and unknown final boundaries.
+- `timing_policy_tests.cpp` checks actual tiny CodecDelay, signed sub-sample and
+  quantized DiscardPadding, exact 18-sample millisecond/nanosecond controls,
+  uint32 narrowing stress, unknown-size observation-versus-adoption behavior,
+  finite boundary errors, cancellation, header-budget exhaustion and borrowed
+  FILE-position restoration against independent raw and FFmpeg observations.
 
 ### Targeted verification snapshot
 
@@ -291,25 +383,29 @@ The targeted Linux GCC Debug harness runs on 2026-12-08 produced these results:
 | `frame_locator_tests.cpp` | 8 | 181 |
 | `locate_tests.cpp` | 9 | 491 |
 | `start_evidence_tests.cpp` | 12 | 1,156 |
+| `origin_adoption_tests.cpp` | 8 | 86 |
+| `timing_policy_tests.cpp` | 8 | 276 |
 
-The subsequent start-evidence integration run passed Debug CTest **14/14**, Release CTest
-**14/14**, and ASan/UBSan CTest **12/12** (two core and ten media programs, with
+The origin-adoption integration run passed Debug CTest **16/16**, Release CTest
+**16/16**, and ASan/UBSan CTest **14/14** (two core and twelve media programs, with
 bootstrap and dependency-smoke programs disabled for that sanitizer run).
-All nine configure/build/ctest commands exited zero; 59 source/build inputs were
-unchanged across final verification. The location, start-evidence and frame-locator
-counts above passed in all three configurations. LeakSanitizer was disabled;
+All nine configure/build/ctest commands exited zero; 65 source/build inputs were
+unchanged across final verification. Both new programs and the existing location,
+start-evidence and other regressions passed in all three configurations. LeakSanitizer was disabled;
 the host's third-party shared libraries were not rebuilt with instrumentation.
 The run configuration, input snapshot and coverage limits are recorded in the
-[start-evidence record](../../docs/evidence/2026-12-08-p1-media-start-evidence.md).
-The previous 13/13, 13/13 and 11/11 run remains in the
+[origin-adoption record](../../docs/evidence/2026-12-08-p1-origin-adoption.md).
+The previous 14/14, 14/14 and 12/12 run remains in the
+[start-evidence record](../../docs/evidence/2026-12-08-p1-media-start-evidence.md),
+and the 13/13, 13/13 and 11/11 run remains in the
 [historical location evidence](../../docs/evidence/2026-12-08-p1-media-locate.md).
 
 All registered media CTest programs link the actual `acgv_media` implementation; the media integration
 programs also exercise the real FFmpeg libraries.
 They use runtime checks in Debug and Release. Local Linux results remain
 supplemental evidence; Windows Unicode paths and native sharing still require
-an actual Windows 11 run. A stateful preview cursor, verified common-origin
-selection/revision, broader audio priming/CodecDelay/tail evidence, trusted
+an actual Windows 11 run. A stateful preview cursor, complete timeline auditing,
+broader native-clock and audio priming/CodecDelay/tail evidence, trusted
 final-frame boundaries and long-recording seek performance remain further work.
 P1-T05-S04 remains `IN_PROGRESS`; the project's engineering subtask count remains
 10 DONE, 5 BLOCKED and 1 IN_PROGRESS, without promoting complete AT/OP acceptance.

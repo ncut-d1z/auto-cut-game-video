@@ -1,6 +1,7 @@
 #pragma once
 
 #include "acgv/media/probe.hpp"
+#include "matroska_timing.hpp"
 
 extern "C" {
 #include <libavcodec/avcodec.h>
@@ -58,6 +59,9 @@ public:
     void setStopToken(std::stop_token stop) noexcept;
     [[nodiscard]] Status checkState() const;
     [[nodiscard]] Result<MediaInfo> metadata() const;
+    // Independent raw timing qualification on the owned read-only file.
+    // The scanner restores stdio position and does not change AVIO state.
+    [[nodiscard]] Result<MatroskaTimingReport> timingPolicy() const;
 
 private:
     struct State;

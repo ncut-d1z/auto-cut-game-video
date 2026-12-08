@@ -1,0 +1,179 @@
+$ ctest --preset portable-dev-media-debug -R ^media\.(origin_adoption|timing_policy)$ --verbose
+UpdateCTestConfiguration  from :/workspace/scratch/57bac93d7062/auto-cut-game-video/DartConfiguration.tcl
+Test project /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-debug
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 15
+    Start 15: media.origin_adoption
+
+15: Test command: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-debug/acgv_media_origin_adoption_tests
+15: Working Directory: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-debug
+15: Test timeout computed to be: 30
+15: [matroska,webm @ 0x55a299ae2700] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+15: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+15: [matroska,webm @ 0x55a299ae2700] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+15: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+15: [matroska,webm @ 0x55a299ae2700] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+15: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+15: [matroska,webm @ 0x55a299ae2700] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+15: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+15: [matroska,webm @ 0x55a299ae2700] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+15: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+15: [matroska,webm @ 0x55a299ae2700] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+15: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+15: [matroska,webm @ 0x55a299ae2700] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+15: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+15: [matroska,webm @ 0x55a299ae1c80] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+15: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+15: [matroska,webm @ 0x55a299ae2700] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+15: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+15: [matroska,webm @ 0x55a299ae1c80] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+15: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+15: [PASS] immutable actual collection and strict revision even for equal reference
+15: [PASS] whole ordinary A/V inventory independent of selected video
+15: [PASS] fresh index rejects old keys and preserves the historical reader
+15: [PASS] partial/cancelled/budget failures leave the original usable
+15: [PASS] physical source, native binding and inventory conflicts
+15: [FAIL] empty presentation and unsupported native timing remain unadopted: The YUV420 fixture requires even dimensions.
+15: [PASS] a later frame before the first does not become a verified minimum
+15: [PASS] absolute negative playback is distinct from valid negative relative time
+15: Media test groups: 7 passed, 1 failed; 83 checks.
+1/2 Test #15: media.origin_adoption ............***Failed    0.07 sec
+[matroska,webm @ 0x55a299ae2700] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+[matroska,webm @ 0x55a299ae2700] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+[matroska,webm @ 0x55a299ae2700] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+[matroska,webm @ 0x55a299ae2700] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+[matroska,webm @ 0x55a299ae2700] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+[matroska,webm @ 0x55a299ae2700] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+[matroska,webm @ 0x55a299ae2700] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+[matroska,webm @ 0x55a299ae1c80] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+[matroska,webm @ 0x55a299ae2700] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+[matroska,webm @ 0x55a299ae1c80] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+[PASS] immutable actual collection and strict revision even for equal reference
+[PASS] whole ordinary A/V inventory independent of selected video
+[PASS] fresh index rejects old keys and preserves the historical reader
+[PASS] partial/cancelled/budget failures leave the original usable
+[PASS] physical source, native binding and inventory conflicts
+[FAIL] empty presentation and unsupported native timing remain unadopted: The YUV420 fixture requires even dimensions.
+[PASS] a later frame before the first does not become a verified minimum
+[PASS] absolute negative playback is distinct from valid negative relative time
+Media test groups: 7 passed, 1 failed; 83 checks.
+
+test 16
+    Start 16: media.timing_policy
+
+16: Test command: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-debug/acgv_media_timing_policy_tests
+16: Working Directory: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-debug
+16: Test timeout computed to be: 30
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [matroska,webm @ 0x561f4b96fbc0] Estimating duration from bitrate, this may be inaccurate
+16: [PASS] nonzero raw CodecDelay cannot disappear through two zero rounded fields
+16: [PASS] one nanosecond raw padding cannot disappear into zero skip samples
+16: [PASS] 17-sample FFmpeg observations do not prove exact raw nanoseconds
+16: [PASS] exact 18-sample padding preserves fractional and nanosecond time bases
+16: [PASS] oversized integer skip cannot truncate into a qualified zero
+16: [PASS] incomplete native declarations keep decoded observations but prevent adoption
+16: [PASS] borrowed-file position is preserved on success, error and cancellation
+16: [PASS] bounded native-header work returns incomplete qualification
+16: Media test groups: 8 passed, 0 failed; 276 checks.
+2/2 Test #16: media.timing_policy ..............   Passed    0.21 sec
+
+The following tests passed:
+	media.timing_policy
+
+50% tests passed, 1 tests failed out of 2
+
+Label Time Summary:
+integration    =   0.28 sec*proc (2 tests)
+media          =   0.28 sec*proc (2 tests)
+
+Total Test time (real) =   0.29 sec
+
+The following tests FAILED:
+	 15 - media.origin_adoption (Failed)                    integration media
+Errors while running CTest

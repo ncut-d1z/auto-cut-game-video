@@ -7,16 +7,20 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
+#include <stop_token>
 
 namespace acgv::media {
 
-enum class OriginState { Unknown, Provisional };
-enum class OriginBasis { ContainerStart, StreamStart };
+enum class OriginState { Unknown, Provisional, ObservedFirstPresentation };
+enum class OriginBasis { ContainerStart, StreamStart, DecodedFirstPresentations };
 
-// Metadata hints alone cannot establish a Verified media origin. All ordinary
-// audio/video streams participate, independent of default/selected/export tracks.
-// This immutable value retains the exact chosen Timestamp; no millisecond or
-// floating-point quantization is performed before subtraction.
+class CollectedStartEvidence;
+
+// All ordinary audio/video streams participate, independent of selected/export
+// tracks. ObservedFirstPresentation only adopts actual FFmpeg-decoded start
+// evidence: it does not verify native container timing/priming, a global minimum,
+// full timeline order, final duration, or export eligibility. This immutable
+// value retains the exact chosen Timestamp without floating-point quantization.
 class TimelineOrigin {
 public:
     [[nodiscard]] static Result<TimelineOrigin> fromMetadata(const MediaInfo& info);
@@ -25,6 +29,16 @@ public:
     // nextRevision must be strictly greater even if the resulting hint is equal.
     [[nodiscard]] Result<TimelineOrigin> revisedFromMetadata(
         const MediaInfo& updatedInfo, TimelineRevision nextRevision) const;
+
+    // Requires a real collection for this exact source/revision, matching native
+    // snapshot and complete ordinary A/V inventory. Recomputes the candidate
+    // from per-stream observations; public DTO summary flags are not authority.
+    // nextRevision must be strictly newer even if the numerical origin is equal.
+    // Synthetic/unbound metadata cannot adopt observations. Failure leaves this
+    // origin unchanged; successful adoption does not rewrite an existing index.
+    [[nodiscard]] Result<TimelineOrigin> revisedFromDecodedStarts(
+        const CollectedStartEvidence& evidence, TimelineRevision nextRevision,
+        std::stop_token stop = {}) const;
 
     [[nodiscard]] const SourceId& sourceId() const noexcept { return sourceId_; }
     [[nodiscard]] TimelineRevision revision() const noexcept { return revision_; }
@@ -36,8 +50,8 @@ public:
     [[nodiscard]] std::uint64_t ordinaryAvStreamCount() const noexcept { return ordinaryAvStreamCount_; }
     [[nodiscard]] std::uint64_t streamsWithoutStart() const noexcept { return streamsWithoutStart_; }
 
-    // A computed relative time retains this object's Provisional status. It is
-    // not proof of a trusted edit/export boundary. Unknown origin is an error.
+    // Computing a relative time does not upgrade the origin's evidence scope or
+    // establish a trusted edit/export boundary. Unknown origin is an error.
     [[nodiscard]] Result<Timestamp> relativeTime(Timestamp raw, Rational destination, Rounding rounding) const;
 
 private:
@@ -51,6 +65,10 @@ private:
     std::uint64_t candidateCount_{0};
     std::uint64_t ordinaryAvStreamCount_{0};
     std::uint64_t streamsWithoutStart_{0};
+    // Full immutable metadata captured with the native identity. Its stored
+    // revision records capture provenance; revision_ governs the current value.
+    // A decoded-start revision can share the same unchanged physical binding.
+    std::shared_ptr<const MediaInfo> sourceBinding_{};
 };
 
 enum class FrameTimeIssue : std::uint32_t {
@@ -101,8 +119,8 @@ struct FrameIndexRecord {
 
 struct IndexBudget {
     // Bounds explicitly requested Page allocations, including record capacity
-    // and page linkage. Excludes the index object, its single source ID, general
-    // allocator bookkeeping, and any caller-owned values; not an RSS promise.
+    // and page linkage. Excludes the index object, its origin/native-snapshot
+    // binding, general allocator bookkeeping and caller values; not an RSS promise.
     std::uint64_t maxBytes{64ULL * 1024ULL * 1024ULL};
     std::uint64_t maxRecords{1'000'000};
 };

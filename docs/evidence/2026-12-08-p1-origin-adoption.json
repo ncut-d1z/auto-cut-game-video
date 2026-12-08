@@ -1,0 +1,740 @@
+{
+  "date": "2026-12-08",
+  "timezone": "Asia/Singapore",
+  "scope": "P1-T05-S04 native timing qualification and observed-first-presentation origin adoption; Linux supplemental engineering validation only",
+  "baseCommit": "f81839be556c1f513fba37f0702f2357ab600cfd",
+  "implementationCommit": "The commit containing this evidence and the recorded source files; no self-referential commit hash is embedded.",
+  "environmentReference": "docs/evidence/2026-12-08-p1-dependencies.json",
+  "environment": {
+    "os": "Debian 13 x86_64",
+    "compiler": "GCC 14.2",
+    "cmake": "4.5.1",
+    "ninja": "1.13.2",
+    "ffmpeg": "7.1.5-0+deb13u1",
+    "opencv": "4.10.0",
+    "sanitizer": "AddressSanitizer and UndefinedBehaviorSanitizer",
+    "warningsAsErrors": true
+  },
+  "results": {
+    "debug": {
+      "ctestPassed": 16,
+      "ctestTotal": 16,
+      "failed": 0,
+      "skipped": 0,
+      "configureExit": 0,
+      "buildExit": 0,
+      "ctestExit": 0
+    },
+    "release": {
+      "ctestPassed": 16,
+      "ctestTotal": 16,
+      "failed": 0,
+      "skipped": 0,
+      "configureExit": 0,
+      "buildExit": 0,
+      "ctestExit": 0
+    },
+    "sanitizer": {
+      "ctestPassed": 14,
+      "ctestTotal": 14,
+      "failed": 0,
+      "skipped": 0,
+      "configureExit": 0,
+      "buildExit": 0,
+      "ctestExit": 0
+    }
+  },
+  "newTests": {
+    "media.origin_adoption": {
+      "groups": 8,
+      "checks": 86,
+      "configurations": [
+        "debug",
+        "release",
+        "sanitizer"
+      ]
+    },
+    "media.timing_policy": {
+      "groups": 8,
+      "checks": 276,
+      "configurations": [
+        "debug",
+        "release",
+        "sanitizer"
+      ]
+    }
+  },
+  "retainedTests": {
+    "media.start_evidence": {
+      "groups": 12,
+      "checks": 1156
+    },
+    "media.locate": {
+      "groups": 9,
+      "checks": 491
+    },
+    "media.frame_locator": {
+      "groups": 8,
+      "checks": 181
+    },
+    "others": "All existing core, time difference, probe, decode, metadata, robustness, container bounds, timeline and indexed reader tests; Debug/Release also bootstrap and dependency smoke."
+  },
+  "contracts": {
+    "legacyCollector": "collectStartEvidence remains a diagnostic FFmpeg observation DTO; it is not raw container timing proof and cannot directly construct the adoption handle.",
+    "collectedHandle": "Private construction after real collection and native timing qualification; shared immutable report; copied/moved handles retain valid records; display DTO copies do not modify capture.",
+    "binding": "SourceId/current revision, complete normalized native path, identity, size, mtime, container and full ordinary A/V inventory. Recheck source before and after adoption and independent reopen.",
+    "candidate": "Recompute every eligible stream from raw Timestamp plus integer sample offset exactly; at least one Observed, others Observed or proven EmptyAtEof. No unresolved streams; same-time tie by stream index.",
+    "adoption": "Strictly larger revision even if O value unchanged; ObservedFirstPresentation with DecodedFirstPresentations basis; no global minimum, whole timeline, trusted tail or export proof.",
+    "reader": "New independent native reader, metadata and empty index; selected video retained; new revision FrameKeys; old keys rejected by new reader. Old reader/index/position unchanged; caller explicitly installs new owner, retained historical objects not globally revoked.",
+    "nativePolicy": "Finite single Matroska Segment; actual TrackNumber mapping; conservative class-wide qualification; integer PCM S16 sample timing only; unknown/unsupported scopes retained. Counts must agree with FFmpeg ordinary A/V inventory.",
+    "nativeWorkBudget": {
+      "elementHeaders": 1048576,
+      "readBytes": 67108864,
+      "trackEntries": 4096,
+      "separateFromDecodeBudget": true,
+      "boundsFfmpegOpenOrProcessRss": false,
+      "restoresBorrowedFilePosition": true
+    },
+    "sourceStability": "No production writes to input source; fixture sources remain byte-identical across inspections.",
+    "tail": "Complete/drained EOF does not invent the last frame exclusive end; duration/FPS heuristics are not promoted to trusted evidence."
+  },
+  "genuineTimingCases": [
+    {
+      "case": "CodecDelay 1ns/10000ns at 48kHz and 1ms ticks",
+      "exposed": "initial_padding=0 and no rounded PTS delay",
+      "qualified": "Unknown"
+    },
+    {
+      "case": "DiscardPadding +/-1ns",
+      "exposed": "zero skip",
+      "qualified": "Unknown"
+    },
+    {
+      "case": "DiscardPadding +/-354167ns at 48kHz",
+      "exposed": "17 samples",
+      "qualified": "Unknown; raw nanoseconds not an exact sample count"
+    },
+    {
+      "case": "DiscardPadding +/-375000ns or zero at 48kHz, 1ns and 1ms ticks",
+      "exposed": "18 samples or zero",
+      "qualified": "Observed if other constraints pass; trailing skip not added to origin"
+    },
+    {
+      "case": "DiscardPadding +/-268435456000000ns",
+      "exposed": "three uint32 sample ranges truncate to zero",
+      "qualified": "Unknown; explicitly unsupported semantic stress input"
+    },
+    {
+      "case": "Later FFV1 frame precedes first",
+      "originalPtsMs": [
+        1000,
+        1040,
+        900,
+        1120,
+        1160,
+        1200
+      ],
+      "adoptedFirstReferenceMs": 1000,
+      "thirdRelativeMs": -100,
+      "index": "Reversed; time mapping rejected; no trusted tail"
+    },
+    {
+      "case": "Negative absolute Matroska timestamp",
+      "originalPtsMs": [
+        -40,
+        0,
+        40,
+        80
+      ],
+      "legacy": "Observed -40ms",
+      "qualified": "Unknown"
+    },
+    {
+      "case": "Playable unknown-size Segment",
+      "legacy": "Observed",
+      "qualified": "Unknown"
+    },
+    {
+      "case": "Native parser budget, pre-cancel and finite extent errors",
+      "result": "No false qualification; original borrowed FILE logical position preserved"
+    }
+  ],
+  "independentFixtureVerification": {
+    "manifest": "docs/evidence/logs/p1-origin-timing-fixture-verification.json",
+    "summary": {
+      "debug": {
+        "status": "PASS",
+        "pcm_cases": 108,
+        "video_cases": 2,
+        "checks": 84702
+      },
+      "release": {
+        "status": "PASS",
+        "pcm_cases": 108,
+        "video_cases": 2,
+        "checks": 84702
+      },
+      "oversized_stress_release": {
+        "status": "PASS",
+        "stress_cases": 2,
+        "decode_modes": 2,
+        "checks": 39
+      },
+      "python": {
+        "status": "PASS",
+        "raw_files_checked": 218,
+        "structure_checks": 69003,
+        "scope": "216 regular PCM files (108 per build) plus two oversized negative files; C++ programs separately checked both six-frame video variants."
+      },
+      "source_bytes_unchanged": true,
+      "regular_pcm_debug_release_bytes_identical": true,
+      "expected_duration_hint_diagnostics": {
+        "debug": 216,
+        "release": 216,
+        "retained_verbatim": true
+      },
+      "archive_copies": {
+        "count": 9,
+        "all_bytes_equal": true,
+        "all_sha256_equal": true
+      }
+    },
+    "matrix": {
+      "pcm": {
+        "sample_rates_hz": [
+          48000,
+          50000
+        ],
+        "timestamp_scales_ns": [
+          1000000,
+          1
+        ],
+        "codec_delay_ns": [
+          0,
+          1,
+          10000
+        ],
+        "first_block_discard_padding_ns": [
+          0,
+          -1,
+          1,
+          -354167,
+          354167,
+          -375000,
+          375000,
+          -1000000,
+          1000000
+        ],
+        "cartesian_cases_per_build": 108,
+        "ordinary_audio_streams": 1,
+        "sample_format": "mono PCM S16 little endian",
+        "blocks": 4,
+        "samples_per_block": 96,
+        "first_raw_block_time_ns": 1000000000,
+        "lacing": false,
+        "decode_modes_per_case": [
+          "SKIP_MANUAL",
+          "automatic"
+        ],
+        "authoring": "Raw nanosecond values encoded directly in finite EBML, without production parsing/collection or reverse engineering from FFmpeg sample fields."
+      },
+      "video": {
+        "codec": "FFV1",
+        "container": "Matroska",
+        "frames_per_case": 6,
+        "control_pts_ms": [
+          1000,
+          1040,
+          1020,
+          1120,
+          1160,
+          1200
+        ],
+        "later_earlier_pts_ms": [
+          1000,
+          1040,
+          900,
+          1120,
+          1160,
+          1200
+        ],
+        "verification": "Actual original/best-effort PTS, all decoded pixels, and unchanged coded payload bytes."
+      },
+      "oversized_padding_negative": {
+        "sample_rate_hz": 48000,
+        "timestamp_scale_ns": 1000000,
+        "codec_delay_ns": 0,
+        "raw_discard_padding_ns": [
+          -268435456000000,
+          268435456000000
+        ],
+        "absolute_samples_before_uint32_truncation": 12884901888,
+        "allowOversizedPadding": true,
+        "semantic_class": "Unsupported timing metadata, not legitimate Block padding or priming",
+        "decode_modes_per_case": [
+          "SKIP_MANUAL",
+          "automatic"
+        ],
+        "additional_checks": [
+          "Default authoring rejects oversized padding.",
+          "Checked sample arithmetic rejects INT64_MIN oversized input."
+        ]
+      }
+    },
+    "scope": "Independent authored fixture verification; no production parser/collector invoked",
+    "notProductionTestMatrix": true
+  },
+  "attemptsBeforeFinal": [
+    {
+      "attempt": "initial",
+      "commands": [
+        {
+          "step": "configure",
+          "args": [
+            "cmake",
+            "--preset",
+            "portable-dev-media-debug",
+            "-DOpenCV_DIR=/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu/cmake/opencv4"
+          ],
+          "exit_code": 0,
+          "log": "artifacts/validation/decoded-origin/initial/configure.log"
+        },
+        {
+          "step": "build",
+          "args": [
+            "cmake",
+            "--build",
+            "--preset",
+            "portable-dev-media-debug",
+            "--parallel",
+            "2",
+            "--target",
+            "acgv_media_origin_adoption_tests",
+            "acgv_media_timing_policy_tests"
+          ],
+          "exit_code": 1,
+          "log": "artifacts/validation/decoded-origin/initial/build.log"
+        }
+      ]
+    },
+    {
+      "attempt": "retry",
+      "commands": [
+        {
+          "step": "build",
+          "args": [
+            "cmake",
+            "--build",
+            "--preset",
+            "portable-dev-media-debug",
+            "--parallel",
+            "2",
+            "--target",
+            "acgv_media_origin_adoption_tests",
+            "acgv_media_timing_policy_tests"
+          ],
+          "exit_code": 0,
+          "log": "artifacts/validation/decoded-origin/retry/build.log"
+        },
+        {
+          "step": "ctest",
+          "args": [
+            "ctest",
+            "--preset",
+            "portable-dev-media-debug",
+            "-R",
+            "^media\\.(origin_adoption|timing_policy)$",
+            "--verbose"
+          ],
+          "exit_code": 8,
+          "log": "artifacts/validation/decoded-origin/retry/ctest.log"
+        }
+      ]
+    }
+  ],
+  "attemptInterpretation": "Initial Werror FILE deleter warning fixed with a functor; retry MP4/YUV420 test fixture changed from odd dimensions to 64x48. These were test setup fixes, not a before/after comparison against an old production implementation.",
+  "commands": [
+    {
+      "configuration": "debug",
+      "step": "configure",
+      "args": [
+        "cmake",
+        "--preset",
+        "portable-dev-media-debug",
+        "-DOpenCV_DIR=/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu/cmake/opencv4"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/decoded-origin/final/debug-configure.log",
+      "archivedLog": "docs/evidence/logs/p1-origin-adoption-debug-configure.log"
+    },
+    {
+      "configuration": "debug",
+      "step": "build",
+      "args": [
+        "cmake",
+        "--build",
+        "--preset",
+        "portable-dev-media-debug",
+        "--parallel",
+        "2"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/decoded-origin/final/debug-build.log",
+      "archivedLog": "docs/evidence/logs/p1-origin-adoption-debug-build.log"
+    },
+    {
+      "configuration": "debug",
+      "step": "ctest",
+      "args": [
+        "ctest",
+        "--preset",
+        "portable-dev-media-debug",
+        "--verbose"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/decoded-origin/final/debug-ctest.log",
+      "archivedLog": "docs/evidence/logs/p1-origin-adoption-debug-ctest.log"
+    },
+    {
+      "configuration": "release",
+      "step": "configure",
+      "args": [
+        "cmake",
+        "--preset",
+        "portable-dev-media-release",
+        "-DOpenCV_DIR=/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu/cmake/opencv4"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/decoded-origin/final/release-configure.log",
+      "archivedLog": "docs/evidence/logs/p1-origin-adoption-release-configure.log"
+    },
+    {
+      "configuration": "release",
+      "step": "build",
+      "args": [
+        "cmake",
+        "--build",
+        "--preset",
+        "portable-dev-media-release",
+        "--parallel",
+        "2"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/decoded-origin/final/release-build.log",
+      "archivedLog": "docs/evidence/logs/p1-origin-adoption-release-build.log"
+    },
+    {
+      "configuration": "release",
+      "step": "ctest",
+      "args": [
+        "ctest",
+        "--preset",
+        "portable-dev-media-release",
+        "--verbose"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/decoded-origin/final/release-ctest.log",
+      "archivedLog": "docs/evidence/logs/p1-origin-adoption-release-ctest.log"
+    },
+    {
+      "configuration": "sanitizer",
+      "step": "configure",
+      "args": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build/portable-dev-media-sanitized",
+        "-G",
+        "Ninja",
+        "-DACGV_PORTABLE_DEV=ON",
+        "-DACGV_BUILD_MEDIA=ON",
+        "-DACGV_BUILD_DEPENDENCY_SMOKE=OFF",
+        "-DACGV_BUILD_BOOTSTRAP=OFF",
+        "-DBUILD_TESTING=ON",
+        "-DACGV_WARNINGS_AS_ERRORS=ON",
+        "-DVCPKG_MANIFEST_MODE=OFF",
+        "-DCMAKE_BUILD_TYPE=Debug",
+        "-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer",
+        "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/decoded-origin/final/sanitizer-configure.log",
+      "archivedLog": "docs/evidence/logs/p1-origin-adoption-sanitizer-configure.log"
+    },
+    {
+      "configuration": "sanitizer",
+      "step": "build",
+      "args": [
+        "cmake",
+        "--build",
+        "build/portable-dev-media-sanitized",
+        "--parallel",
+        "2"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/decoded-origin/final/sanitizer-build.log",
+      "archivedLog": "docs/evidence/logs/p1-origin-adoption-sanitizer-build.log"
+    },
+    {
+      "configuration": "sanitizer",
+      "step": "ctest",
+      "args": [
+        "ctest",
+        "--test-dir",
+        "build/portable-dev-media-sanitized",
+        "--verbose",
+        "--output-on-failure"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/decoded-origin/final/sanitizer-ctest.log",
+      "environment": {
+        "ASAN_OPTIONS": "detect_leaks=0",
+        "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
+      },
+      "archivedLog": "docs/evidence/logs/p1-origin-adoption-sanitizer-ctest.log"
+    }
+  ],
+  "dependencyEnvironment": {
+    "PKG_CONFIG_PATH": "/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu/pkgconfig"
+  },
+  "sourceAndBuildInputCount": 65,
+  "sourceSha256": {
+    "CMakeLists.txt": "879e7d2da3833b4d09cbc75eeaf492a778e14221c50977716b9feb7e4741592b",
+    "CMakePresets.json": "b0c77b5a65832a02b39074abbbeb3cf696507216342f5313a73deb7d25fde2d4",
+    "cmake/Dependencies.cmake": "13eacfe8c4a87296f5dd8b2a57bd0333c56f27adfbe2b18b2ed2ca4feb0e5036",
+    "cmake/ProjectOptions.cmake": "755a08a339fcd19366cafb28b38fc2d8083c7c026dbae4236a8c6bc17f7ddf60",
+    "include/acgv/core/cancellation.hpp": "9df7781ffb9ab7aa9f9a1d34acffbca153687f8da3b0b21f842661edfe420a2a",
+    "include/acgv/core/checked.hpp": "06ae7c65dd697ae1aeaf27e2ab07c557b944e78175869d984adec5e20885092d",
+    "include/acgv/core/error.hpp": "c0d684b3d6366aa27cc03b20f48b2b93a1f9ef1115e9fb4d08134c04ed40b45a",
+    "include/acgv/core/ids.hpp": "418f30de7d9eb25e6cf544ce15f83eb07e716a1e0c1857dfd9a501895103eb05",
+    "include/acgv/core/model.hpp": "53e4a0b4f0557ce2cc28447ebfcdb075af62f84752fd8ca785e5c5a92d5faed9",
+    "include/acgv/core/resource.hpp": "48bb6f2bd38eb06d4254c2c7547838059918d442d7157e9edc83f3fa18ccf63d",
+    "include/acgv/core/result.hpp": "1539c2f7c3361798f52ee0e123f0ceb27cb8fae3f782282709bef1443a0496a6",
+    "include/acgv/core/time.hpp": "274bdd5e1442b0fd492174f80c84754730335df6f06bf6d54ff7e8dba92a6ac0",
+    "include/acgv/media/frame_locator.hpp": "8e61da4613e07d493543037bb4cbcbd773a959bafc68ab08429310442ffdebb0",
+    "include/acgv/media/indexed_reader.hpp": "a232fcc770f0c1007886c605a6e0d0c4c702ba52df2de12ad99626f8484ea443",
+    "include/acgv/media/probe.hpp": "cb949c9eeb850629c1196bcdc503efb43dabe3f4083d11c255d6048d418a409e",
+    "include/acgv/media/reader.hpp": "b9c96de62734cb2fa205e78239ba4f21850b3a3714000adc02a7f004d4b25009",
+    "include/acgv/media/start_evidence.hpp": "f94a1d941dc9fdf3a1c18e25d56cf0ff4104f242c31794744059b77dd4eb9ca1",
+    "include/acgv/media/timeline.hpp": "08909d44420ec4ae0ebd6ec587f08f0da46f76063a0d4bc162d63d600a328333",
+    "src/app/main.cpp": "a7736070bcb72252108b1879f84821ccf6da14ac0a93c91febfa1124d40ae174",
+    "src/core/model.cpp": "85c9b8c5605a881b3e3b8d33d6a7a4092001f7489c3e0839f99698fc29097b2e",
+    "src/core/time.cpp": "7cf1f808a1cd9164047be02bc0b82f01e707110d51bc3a18717f70e7a5180e2d",
+    "src/media/container_bounds.cpp": "9d0fa93e3187c37262ea34fcdaa30eb3a72154ace5a0c6007cd9807a28b844f6",
+    "src/media/container_bounds.hpp": "6e9fae6936372e8c6a46d4345301a6622909f95a029dafd4c9b2db119ae8adc8",
+    "src/media/ffmpeg_internal.hpp": "6226c0a4d3bb7b741f7ff51fb88c36e074f7873351702b33b63cef669770c1fc",
+    "src/media/frame_locator.cpp": "125d7276ab3273cda49d5055f70e2175752925cf802332621368ece8c7975b85",
+    "src/media/indexed_reader.cpp": "7798c50cf43ccf24aff3facf34e849840491992afd58595b400cd7e04ed68e90",
+    "src/media/input.cpp": "9828d9ee581e570e2250aab58edfc16c4a5055cd215c009ab1ce1df3404d21c2",
+    "src/media/matroska_timing.cpp": "25167bad03e9df3ea47540f79751df074866bec2023f2ca0e0e3b044ce352c4a",
+    "src/media/matroska_timing.hpp": "98aa609b0157020878fd8de3094af8b1c997121f0461ebda79665c15525c1725",
+    "src/media/metadata.cpp": "a11dd245c3accab3b3233424eaf8636ad7eed6b5f7f6dd083042d3fb9a26d290",
+    "src/media/probe.cpp": "96ada223982693dc7bed1ad03ee779755cbb10c46d48c9cbf3f13b2a7e670dac",
+    "src/media/reader.cpp": "601f2bbac6b917000d9affb48e3404023b7d4101e3147128628d359a2d483f82",
+    "src/media/start_evidence.cpp": "e1d7cbdb176ee0096b14e0bbb33328a63dfaeda04dc4388557768287d144811a",
+    "src/media/timeline.cpp": "6dace3220f492bd222a11ce1a1b87c52f78344a1fecaf8903718d23fded91b30",
+    "tests/core/core_tests.cpp": "3dedde1e798afdf9f51ac45228752a652f825af5cc1676ba773cf8c7727f179a",
+    "tests/core/time_difference_tests.cpp": "7bee9b542b765638e31ff58f0adf63190254eb2b7cf3ca20cab46ac47ad523e0",
+    "tests/integration/dependency_smoke.cpp": "fd7399941e17aa1759060a37d672205ec0c5c417a86a8f1d0bed037f967b31c4",
+    "tests/media/adversarial_timeline_fixture.cpp": "ee6372cb8e115eecf76903be692ce6500d932806bed12148af08f5bee6d98628",
+    "tests/media/adversarial_timeline_fixture.hpp": "067d70c3d7c0c1c53ced8d03c1ce869982841f9e45ad01caa1ccb4afe03a154a",
+    "tests/media/container_bounds_tests.cpp": "b5c786350f957c75ae62096773a4dc5c6cd2b9abad2b9ab75b3bf858c1f6d31a",
+    "tests/media/decode_tests.cpp": "3d5b54bfa15bcd2227b0384624a2d0891cc1d48f09d12089d8371226110c9471",
+    "tests/media/fixture.cpp": "bdccb365cb48d188a62d9fb1c0e694204d3ea9f2563392b87b9bfd584dd9bdfe",
+    "tests/media/fixture.hpp": "2e66b51402bb12357e50a9a3d85c5e6474958a652ab318898ecea35d80d27fca",
+    "tests/media/frame_locator_tests.cpp": "7e484415cb0e2c08c17cbaad77483d3e950850a612601272aa7b77af2e491df7",
+    "tests/media/indexed_reader_tests.cpp": "293ffac0938581caf5b442d6390bcce3d83f9d2c226594267ca396684815b19f",
+    "tests/media/locate_tests.cpp": "97f1060e3eadff673e754fd7fa959e9970d254e08a978bdd1bf83f63f0ea9eab",
+    "tests/media/metadata_fixture.cpp": "6beec313540964302757374fd3f7ab41f3d5acec22f34a1184e03c20f60d4baa",
+    "tests/media/metadata_fixture.hpp": "99396bb00bd740b573ccc49fb7bd2ac3dee10b69acb92c9c9f1f7fea229dea5a",
+    "tests/media/metadata_tests.cpp": "8823f5a66089771e9a6c8137960f648785b83673dc73d73c726ddd4ad5432b16",
+    "tests/media/origin_adoption_tests.cpp": "45ea2c660dd7c652368a109318ebca3f2e4523a019e058ee26ef752cb5fd7cbd",
+    "tests/media/probe_tests.cpp": "bfe781518f5c0d232cf8714df87c972930a2d74bef1edbf3dcb5d89af291acf0",
+    "tests/media/robustness_tests.cpp": "7cb8c67eb697565c88954fad39aaa304b1f0b6818cec85d0466f3de16ddddc69",
+    "tests/media/start_evidence_fixture.cpp": "484a946af489266f86a6a3b21cb1b15315d3f10b18889a6b1a635aee98d743ce",
+    "tests/media/start_evidence_fixture.hpp": "c9f5ca10de6fdd4b2b8ac8886eb2803eb5d724899ae2416195eeb8219506b4d9",
+    "tests/media/start_evidence_tests.cpp": "256e36a56bfd5080c4c696ecd0ac8d12350ef68061caaeb8b79151ad982b6bde",
+    "tests/media/test_support.hpp": "fe9ce583a1c44d326349adda0a4f63e515e4292df351eda5a2de5910cc863c49",
+    "tests/media/timeline_fixture.cpp": "9d31867f39474ec406a3b03875c31a091bafcae3172fe669698393c9172e0502",
+    "tests/media/timeline_fixture.hpp": "8dc96009a67532582c24ccd00365c67b1d65d77ebd36572c1f7ca083e5eb637d",
+    "tests/media/timeline_tests.cpp": "5de03634124d3410e762cfd63a25f774c1211412ff2927075490d35b137bb1de",
+    "tests/media/timing_policy_fixture.cpp": "0a17c47a461f773f01153c5d2b0674ae64065ad55897c58f9e637c105e1e658b",
+    "tests/media/timing_policy_fixture.hpp": "06bd0b98a0eebfcbac64454e39a656b401e82dc70efc4a944d9d133961e2087f",
+    "tests/media/timing_policy_tests.cpp": "07726fc4d5ec906d9461ca9a39805937484486924feff024506766163ae961ee",
+    "tests/tools/adversarial_timeline_inspector.cpp": "78b7f00a84fc8e013fb712be897c0a461fff406b075a2410fa9e010df47e9081",
+    "tests/tools/time_difference_oracle_driver.cpp": "9cd8fcd248177fa50d2c0938a0470a53d88d74d33aa53c46ebe6c8f31823cd26",
+    "tests/tools/time_oracle_driver.cpp": "0ebf8468dd61b477f5036af3299355a740bb9b614a5264822bc9d786c3db8c55"
+  },
+  "sourceStableDuringAllValidation": true,
+  "sourceSnapshotArchive": "docs/evidence/logs/p1-origin-adoption-source-snapshot.json",
+  "frozenBaselineCommit": "6996d352a5bc173a7bf704bdbc8865242772f7da",
+  "frozenBaselineSha256": {
+    "docs/REQUIREMENTS.md": "6b179b30005cb98d6b1cc6b963ce33fa23a8825db9f10c99db3f6558382dffa0",
+    "docs/DESIGN.md": "8d5555bd334402e3bfb03f9382b4237344b281f8e8922130180cf21354cdbf6a",
+    "docs/DETAILED_DESIGN.md": "50db7f7f5f7734e9265254ae129b1ae87ca50b1d49722201df65a6eda590693a",
+    "docs/PERFORMANCE_TEST_PLAN.md": "aa4476e0b216315e238e50d8dbf66eff6f442c9c31ee6071a5028a2e084869fc"
+  },
+  "archiveCopies": [
+    {
+      "source": "artifacts/validation/decoded-origin/final/debug-configure.log",
+      "archive": "docs/evidence/logs/p1-origin-adoption-debug-configure.log",
+      "sha256": "3177bc893afe5cb8d6bd76d65d18e25aaa55ab1bdcb464b5282e77d2cade4ec4",
+      "bytes": 565
+    },
+    {
+      "source": "artifacts/validation/decoded-origin/final/debug-build.log",
+      "archive": "docs/evidence/logs/p1-origin-adoption-debug-build.log",
+      "sha256": "3cdbb55efc2942d17f41d457281c1b835b137ef066fc1715bcab4389967c4648",
+      "bytes": 1478
+    },
+    {
+      "source": "artifacts/validation/decoded-origin/final/debug-ctest.log",
+      "archive": "docs/evidence/logs/p1-origin-adoption-debug-ctest.log",
+      "sha256": "6d34cb9a31830c2e7e479578288e1dbe8724217bdd1955397c20de8e5e2e65b0",
+      "bytes": 38492
+    },
+    {
+      "source": "artifacts/validation/decoded-origin/final/release-configure.log",
+      "archive": "docs/evidence/logs/p1-origin-adoption-release-configure.log",
+      "sha256": "4edab9d9c5fcc31d927f5dbd1c103b7fce97ed25d32db7295e829a943d9ab43e",
+      "bytes": 569
+    },
+    {
+      "source": "artifacts/validation/decoded-origin/final/release-build.log",
+      "archive": "docs/evidence/logs/p1-origin-adoption-release-build.log",
+      "sha256": "df563c2aa6324bddebcde1d455d682b5ce8ae2274833a305286d956c4e18c267",
+      "bytes": 3008
+    },
+    {
+      "source": "artifacts/validation/decoded-origin/final/release-ctest.log",
+      "archive": "docs/evidence/logs/p1-origin-adoption-release-ctest.log",
+      "sha256": "91794b136dd9d3e5c1db430dc53845b12817ff2cd411a2834a56ae06ea12020f",
+      "bytes": 38560
+    },
+    {
+      "source": "artifacts/validation/decoded-origin/final/sanitizer-configure.log",
+      "archive": "docs/evidence/logs/p1-origin-adoption-sanitizer-configure.log",
+      "sha256": "ba437242bc68afb2d67b46f8113e4bcc93bcfbd1c5efe48b205016034eff5159",
+      "bytes": 780
+    },
+    {
+      "source": "artifacts/validation/decoded-origin/final/sanitizer-build.log",
+      "archive": "docs/evidence/logs/p1-origin-adoption-sanitizer-build.log",
+      "sha256": "457bc2234d60d215f879af4368fe2245d6010300bd14dc7ad6bb1d0b0d1373de",
+      "bytes": 3007
+    },
+    {
+      "source": "artifacts/validation/decoded-origin/final/sanitizer-ctest.log",
+      "archive": "docs/evidence/logs/p1-origin-adoption-sanitizer-ctest.log",
+      "sha256": "47dd5aec4dde041dc8d3e1b5984fd141e2053235b5514c63834141fa72d51a06",
+      "bytes": 37341
+    },
+    {
+      "source": "artifacts/validation/decoded-origin/final/commands.json",
+      "archive": "docs/evidence/logs/p1-origin-adoption-commands.json",
+      "sha256": "b82e66af10c20f3c25ac8c61bbaca6e2756b2d1daa5c114a2ead1f68e44ecfdd",
+      "bytes": 3343
+    },
+    {
+      "source": "artifacts/validation/decoded-origin/final/source-snapshot.json",
+      "archive": "docs/evidence/logs/p1-origin-adoption-source-snapshot.json",
+      "sha256": "827b65884b7f001d6b0ad5ffaf57be1d1ce2e0c2ff78ac8d6bbd1ddd95ac956d",
+      "bytes": 13824
+    },
+    {
+      "source": "artifacts/validation/decoded-origin/initial/build.log",
+      "archive": "docs/evidence/logs/p1-origin-adoption-initial-build.log",
+      "sha256": "f96d131a212afa15bfab582dcc96c097d16ce64aa92d7a5ad75fc01485db9a91",
+      "bytes": 3004
+    },
+    {
+      "source": "artifacts/validation/decoded-origin/initial/commands.json",
+      "archive": "docs/evidence/logs/p1-origin-adoption-initial-commands.json",
+      "sha256": "518aeac6230228dbbac8c41ba71ff2bad637a085a41073297205a7e64946e5b4",
+      "bytes": 715
+    },
+    {
+      "source": "artifacts/validation/decoded-origin/initial/configure.log",
+      "archive": "docs/evidence/logs/p1-origin-adoption-initial-configure.log",
+      "sha256": "3177bc893afe5cb8d6bd76d65d18e25aaa55ab1bdcb464b5282e77d2cade4ec4",
+      "bytes": 565
+    },
+    {
+      "source": "artifacts/validation/decoded-origin/retry/build.log",
+      "archive": "docs/evidence/logs/p1-origin-adoption-retry-build.log",
+      "sha256": "10fe0406c50e81078270a97752c01cc81506665c76f206817bf571d6bbd1862f",
+      "bytes": 306
+    },
+    {
+      "source": "artifacts/validation/decoded-origin/retry/commands.json",
+      "archive": "docs/evidence/logs/p1-origin-adoption-retry-commands.json",
+      "sha256": "ff1040aa7006574a5ac86b0b7765c71a35d4f1b949734a5db2140bbb6c9543f3",
+      "bytes": 637
+    },
+    {
+      "source": "artifacts/validation/decoded-origin/retry/ctest.log",
+      "archive": "docs/evidence/logs/p1-origin-adoption-retry-ctest.log",
+      "sha256": "97b53075443a5c6e52ec5f8e2f98859ebb95f04874b350fd32def1e5739443d4",
+      "bytes": 14898
+    }
+  ],
+  "evidenceSha256": {
+    "docs/evidence/logs/p1-origin-adoption-debug-configure.log": "3177bc893afe5cb8d6bd76d65d18e25aaa55ab1bdcb464b5282e77d2cade4ec4",
+    "docs/evidence/logs/p1-origin-adoption-debug-build.log": "3cdbb55efc2942d17f41d457281c1b835b137ef066fc1715bcab4389967c4648",
+    "docs/evidence/logs/p1-origin-adoption-debug-ctest.log": "6d34cb9a31830c2e7e479578288e1dbe8724217bdd1955397c20de8e5e2e65b0",
+    "docs/evidence/logs/p1-origin-adoption-release-configure.log": "4edab9d9c5fcc31d927f5dbd1c103b7fce97ed25d32db7295e829a943d9ab43e",
+    "docs/evidence/logs/p1-origin-adoption-release-build.log": "df563c2aa6324bddebcde1d455d682b5ce8ae2274833a305286d956c4e18c267",
+    "docs/evidence/logs/p1-origin-adoption-release-ctest.log": "91794b136dd9d3e5c1db430dc53845b12817ff2cd411a2834a56ae06ea12020f",
+    "docs/evidence/logs/p1-origin-adoption-sanitizer-configure.log": "ba437242bc68afb2d67b46f8113e4bcc93bcfbd1c5efe48b205016034eff5159",
+    "docs/evidence/logs/p1-origin-adoption-sanitizer-build.log": "457bc2234d60d215f879af4368fe2245d6010300bd14dc7ad6bb1d0b0d1373de",
+    "docs/evidence/logs/p1-origin-adoption-sanitizer-ctest.log": "47dd5aec4dde041dc8d3e1b5984fd141e2053235b5514c63834141fa72d51a06",
+    "docs/evidence/logs/p1-origin-adoption-commands.json": "b82e66af10c20f3c25ac8c61bbaca6e2756b2d1daa5c114a2ead1f68e44ecfdd",
+    "docs/evidence/logs/p1-origin-adoption-source-snapshot.json": "827b65884b7f001d6b0ad5ffaf57be1d1ce2e0c2ff78ac8d6bbd1ddd95ac956d",
+    "docs/evidence/logs/p1-origin-adoption-initial-build.log": "f96d131a212afa15bfab582dcc96c097d16ce64aa92d7a5ad75fc01485db9a91",
+    "docs/evidence/logs/p1-origin-adoption-initial-commands.json": "518aeac6230228dbbac8c41ba71ff2bad637a085a41073297205a7e64946e5b4",
+    "docs/evidence/logs/p1-origin-adoption-initial-configure.log": "3177bc893afe5cb8d6bd76d65d18e25aaa55ab1bdcb464b5282e77d2cade4ec4",
+    "docs/evidence/logs/p1-origin-adoption-retry-build.log": "10fe0406c50e81078270a97752c01cc81506665c76f206817bf571d6bbd1862f",
+    "docs/evidence/logs/p1-origin-adoption-retry-commands.json": "ff1040aa7006574a5ac86b0b7765c71a35d4f1b949734a5db2140bbb6c9543f3",
+    "docs/evidence/logs/p1-origin-adoption-retry-ctest.log": "97b53075443a5c6e52ec5f8e2f98859ebb95f04874b350fd32def1e5739443d4",
+    "docs/evidence/logs/p1-origin-timing-fixture-debug.jsonl": "b31c021e0282f15fe7edddb4d6b3a2edfc382c66a9f4db95719fdafb3b09291a",
+    "docs/evidence/logs/p1-origin-timing-fixture-debug.stderr.log": "c5d3694cb97331469e28b6abab2c8f4dcfe5912607421515716ef5827c77f741",
+    "docs/evidence/logs/p1-origin-timing-fixture-release.jsonl": "b31c021e0282f15fe7edddb4d6b3a2edfc382c66a9f4db95719fdafb3b09291a",
+    "docs/evidence/logs/p1-origin-timing-fixture-release.stderr.log": "a2c43c6d3fe53dcdb712090c3ee1548755f8e7b406e3273c91d3d62db88f4d41",
+    "docs/evidence/logs/p1-origin-timing-fixture-stress-release.jsonl": "eee785ab14ae99eec8b0ec0aa1719118d6b14786c3fce209e42be6b277791531",
+    "docs/evidence/logs/p1-origin-timing-fixture-stress-release.stderr.log": "0eb23f19f5cc377512607bace2eca7fa26fd53470a1e3db3ee76761c5737903c",
+    "docs/evidence/logs/p1-origin-timing-fixture-verification.json": "61e2db1168d1e16d1d49346fd890586bd5b916e516b1265a03b64f72d9aa7d3c",
+    "docs/evidence/logs/p1-origin-timing-independent-inspector.cpp.txt": "bfd8208569d10e08121faf40694327c3e21d55cd2abde8596f3158e69a6dad66",
+    "docs/evidence/logs/p1-origin-timing-independent-stress.cpp.txt": "0b89020d2ee8403f5274a51530ca6f0f980e22df3aa546d6ecba4f935a09d26f",
+    "docs/evidence/logs/p1-origin-timing-independent-verifier.py.txt": "496231c03d0f6142db22a818034a8c58104ac2130664d8a74e585a25cb808d7f",
+    "docs/evidence/2026-12-08-p1-origin-adoption.md": "650f9d8580e2b2719a3c40776568ad503322f3ad144a1f0f4a10693fdc7a7d93"
+  },
+  "taskCounts": {
+    "parentTasks": 43,
+    "engineeringSubtasks": 16,
+    "done": 10,
+    "blocked": 5,
+    "inProgress": 1,
+    "P1-T05-S04": "IN_PROGRESS"
+  },
+  "notRun": [
+    "Windows 11 native MSVC/SDK and pinned Windows vcpkg validation",
+    "LeakSanitizer (detect_leaks=0)",
+    "Reinstrumentation of third-party shared libraries",
+    "General codec/container priming, edit-list and CodecDelay support",
+    "Trusted final frame exclusive end and complete timeline audit",
+    "Stateful preview seek/read cursor and long-video performance/memory validation",
+    "Complete AT/PT product acceptance"
+  ],
+  "references": [
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9559.html",
+      "use": "Raw Matroska time, delay, padding and Block semantics"
+    },
+    {
+      "url": "https://ffmpeg.org/doxygen/7.1/matroskadec_8c_source.html",
+      "use": "Native ns/sample conversion, uint32 skip side data and ClusterTimestamp conversion"
+    }
+  ],
+  "archivedLogWhitespace": "Verbatim initial Ninja build log line 19 retains a trailing space. It is the only git diff --check exception; source, docs and all other files pass. The original log and archived copy remain byte-identical."
+}

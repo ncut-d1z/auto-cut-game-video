@@ -1,0 +1,5 @@
+{"kind":"UNSUPPORTED_PADDING_STRESS","raw_ns":-268435456000000,"untruncated_samples":12884901888,"uint32_skip":[0,0],"manual":true,"decoded_samples":384,"payload_exact":true,"source_unchanged":true}
+{"kind":"UNSUPPORTED_PADDING_STRESS","raw_ns":-268435456000000,"untruncated_samples":12884901888,"uint32_skip":[0,0],"manual":false,"decoded_samples":384,"payload_exact":true,"source_unchanged":true}
+{"kind":"UNSUPPORTED_PADDING_STRESS","raw_ns":268435456000000,"untruncated_samples":12884901888,"uint32_skip":[0,0],"manual":true,"decoded_samples":384,"payload_exact":true,"source_unchanged":true}
+{"kind":"UNSUPPORTED_PADDING_STRESS","raw_ns":268435456000000,"untruncated_samples":12884901888,"uint32_skip":[0,0],"manual":false,"decoded_samples":384,"payload_exact":true,"source_unchanged":true}
+{"status":"PASS","stress_cases":2,"decode_modes":2,"checks":39}

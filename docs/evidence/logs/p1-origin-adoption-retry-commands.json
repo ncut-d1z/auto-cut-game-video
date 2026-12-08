@@ -1,0 +1,31 @@
+[
+  {
+    "step": "build",
+    "args": [
+      "cmake",
+      "--build",
+      "--preset",
+      "portable-dev-media-debug",
+      "--parallel",
+      "2",
+      "--target",
+      "acgv_media_origin_adoption_tests",
+      "acgv_media_timing_policy_tests"
+    ],
+    "exit_code": 0,
+    "log": "artifacts/validation/decoded-origin/retry/build.log"
+  },
+  {
+    "step": "ctest",
+    "args": [
+      "ctest",
+      "--preset",
+      "portable-dev-media-debug",
+      "-R",
+      "^media\\.(origin_adoption|timing_policy)$",
+      "--verbose"
+    ],
+    "exit_code": 8,
+    "log": "artifacts/validation/decoded-origin/retry/ctest.log"
+  }
+]

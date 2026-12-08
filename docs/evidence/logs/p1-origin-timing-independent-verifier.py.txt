@@ -1,0 +1,149 @@
+import hashlib
+import json
+import struct
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[3]
+directory = Path(__file__).resolve().parent
+checks = 0
+
+
+def require(condition, message):
+    global checks
+    checks += 1
+    if not condition:
+        raise AssertionError(message)
+
+
+def vint(data, offset, identifier=False):
+    head = data[offset]
+    require(head != 0, 'VINT has no marker')
+    width = 8 - head.bit_length() + 1
+    require(width <= (4 if identifier else 8), 'VINT width')
+    raw = int.from_bytes(data[offset:offset + width], 'big')
+    value = raw if identifier else raw & ((1 << (7 * width)) - 1)
+    require(identifier or value != (1 << (7 * width)) - 1, 'Expected finite element/track')
+    return value, offset + width
+
+
+def elements(data, start=0, end=None):
+    if end is None:
+        end = len(data)
+    result = []
+    while start < end:
+        identifier, after_id = vint(data, start, True)
+        size, payload = vint(data, after_id)
+        require(payload + size <= end, 'Element exceeded parent')
+        result.append((identifier, payload, payload + size))
+        start = payload + size
+    require(start == end, 'Incomplete parent extent')
+    return result
+
+
+def only(items, identifier):
+    selected = [item for item in items if item[0] == identifier]
+    require(len(selected) == 1, f'Expected one {identifier:x}')
+    return selected[0]
+
+
+def value(data, item, signed=False):
+    return int.from_bytes(data[item[1]:item[2]], 'big', signed=signed)
+
+
+def inspect_bytes(path, case):
+    data = path.read_bytes()
+    top = elements(data)
+    require([entry[0] for entry in top] == [0x1a45dfa3, 0x18538067], 'Expected Header + finite Segment')
+    _, first, end = top[1]
+    segment = elements(data, first, end)
+    info = only(segment, 0x1549a966)
+    tracks = only(segment, 0x1654ae6b)
+    scale = value(data, only(elements(data, info[1], info[2]), 0x2ad7b1))
+    track = only(elements(data, tracks[1], tracks[2]), 0xae)
+    fields = elements(data, track[1], track[2])
+    delay = value(data, only(fields, 0x56aa))
+    require(scale == case['scale_ns'] and delay == case['raw_codec_delay_ns'], 'Raw scale/delay mismatch')
+    require(value(data, only(fields, 0x9c)) == 0, 'Lacing unexpectedly enabled')
+    codec_id = only(fields, 0x86)
+    require(data[codec_id[1]:codec_id[2]] == b'A_PCM/INT/LIT', 'Unexpected PCM codec')
+    audio = only(fields, 0xe1)
+    audio_fields = elements(data, audio[1], audio[2])
+    frequency = only(audio_fields, 0xb5)
+    rate = struct.unpack('>d', data[frequency[1]:frequency[2]])[0]
+    require(rate == case['rate'], 'Raw sample-rate mismatch')
+    clusters = [entry for entry in segment if entry[0] == 0x1f43b675]
+    require(len(clusters) == 4, 'Expected four independent Clusters')
+    positions = []
+    timestamps = []
+    silence = min(96, (abs(case['raw_discard_padding_ns']) * int(rate) + 10**9 - 1) // 10**9)
+    for index, cluster in enumerate(clusters):
+        cluster_fields = elements(data, cluster[1], cluster[2])
+        timestamp = value(data, only(cluster_fields, 0xe7))
+        denominator = int(rate) * scale
+        expected_timestamp = 10**9 // scale + (index * 96 * 10**9 + denominator // 2) // denominator
+        require(timestamp == expected_timestamp, 'Raw Cluster timestamp mismatch')
+        timestamps.append(timestamp)
+        group = only(cluster_fields, 0xa0)
+        group_fields = elements(data, group[1], group[2])
+        padding = [entry for entry in group_fields if entry[0] == 0x75a2]
+        require(len(padding) == (1 if index == 0 else 0), 'Unexpected padding location')
+        if index == 0:
+            require(value(data, padding[0], True) == case['raw_discard_padding_ns'], 'Raw signed padding mismatch')
+        block = only(group_fields, 0xa1)
+        track_number, offset = vint(data, block[1])
+        require(track_number == 1 and data[offset:offset + 3] == b'\0\0\0', 'Unexpected Block header')
+        samples = struct.unpack('<96h', data[offset + 3:block[2]])
+        expected = []
+        for sample in range(96):
+            padded = index == 0 and ((case['raw_discard_padding_ns'] < 0 and sample < silence)
+                or (case['raw_discard_padding_ns'] > 0 and sample >= 96 - silence))
+            expected.append(0 if padded else 100 + index * 96 + sample)
+        require(samples == tuple(expected), 'Raw sample bytes differ from authoring inputs')
+        positions.append(block[1])
+    return {'file': str(path.relative_to(directory)), 'sha256': hashlib.sha256(data).hexdigest(),
+        'bytes': len(data), 'raw_delay_ns': delay, 'raw_padding_ns': case['raw_discard_padding_ns'],
+        'timestamp_scale_ns': scale, 'cluster_timestamps': timestamps, 'block_positions': positions}
+
+
+runs = {}
+inspections = []
+for mode in ('debug', 'release'):
+    rows = [json.loads(line) for line in (directory / f'run-02-{mode}.jsonl').read_text().splitlines()]
+    require(rows[-1] == {'status': 'PASS', 'pcm_cases': 108, 'video_cases': 2, 'checks': 84702}, 'Incomplete C API run')
+    pcm = [row for row in rows if 'raw_codec_delay_ns' in row]
+    require(len(pcm) == 108, 'Incomplete PCM matrix')
+    for row in pcm:
+        inspections.append(inspect_bytes(directory / f'run-02-{mode}' / row['file'], row))
+        require(row['payload_exact'] and row['manual_samples_exact'] and row['automatic_subrange_exact']
+            and row['source_unchanged'], 'Independent C API correspondence incomplete')
+    runs[mode] = {'runtime': rows[0]['runtime'], 'summary': rows[-1], 'key_observations': [row for row in pcm
+        if row['rate'] == 48000 and row['scale_ns'] == 1000000 and (
+            row['raw_discard_padding_ns'] == 0 or row['raw_codec_delay_ns'] == 0)]}
+    stderr = (directory / f'run-02-{mode}.stderr.log').read_text().splitlines()
+    require(all('Estimating duration from bitrate, this may be inaccurate' in line for line in stderr),
+        'Unexpected FFmpeg diagnostic in independent fixture verification')
+    runs[mode]['duration_hint_warnings_retained'] = len(stderr)
+for debug, release in zip(inspections[:108], inspections[108:]):
+    require(debug['sha256'] == release['sha256'], 'Raw PCM fixture authoring differs between Debug and Release')
+
+stress_rows = [json.loads(line) for line in (directory / 'stress-01-release.jsonl').read_text().splitlines()]
+require(stress_rows[-1] == {'status': 'PASS', 'stress_cases': 2, 'decode_modes': 2, 'checks': 39}, 'Incomplete stress run')
+for raw_ns in (-268435456000000, 268435456000000):
+    inspections.append(inspect_bytes(directory / 'stress-01-release' / f'unsupported-padding-{raw_ns}.mkv',
+        {'rate': 48000, 'scale_ns': 1000000, 'raw_codec_delay_ns': 0, 'raw_discard_padding_ns': raw_ns}))
+    require(abs(raw_ns) * 48000 // 10**9 == 3 * 2**32, 'Oversized-padding author truth is not three uint32 ranges')
+
+sources = ['tests/media/timing_policy_fixture.hpp', 'tests/media/timing_policy_fixture.cpp',
+    'tests/media/adversarial_timeline_fixture.hpp', 'tests/media/adversarial_timeline_fixture.cpp']
+report = {'status': 'PASS', 'scope': 'Independent authored fixture verification; no production parser/collector invoked',
+    'runs': runs, 'stress': stress_rows, 'python_structure_checks': checks,
+    'source_sha256': {source: hashlib.sha256((root / source).read_bytes()).hexdigest() for source in sources},
+    'raw_inspections': inspections,
+    'limitations': ['Oversized padding is an explicitly unsupported-timing negative fixture, not legitimate priming.',
+        '50kHz with 1ms ticks authors rounded Block starts and does not prove a continuous sample clock.',
+        'FFmpeg estimated container duration is not authoring truth.',
+        'No Windows or product acceptance is claimed.']}
+(directory / 'verification.json').write_text(json.dumps(report, indent=2) + '\n')
+print(json.dumps({'status': 'PASS', 'python_structure_checks': checks, 'raw_files_checked': len(inspections),
+    'debug_checks': runs['debug']['summary']['checks'], 'release_checks': runs['release']['summary']['checks'],
+    'stress_checks': stress_rows[-1]['checks']}))
