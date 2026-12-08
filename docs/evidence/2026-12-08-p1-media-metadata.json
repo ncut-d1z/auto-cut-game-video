@@ -1,0 +1,154 @@
+{
+  "date": "2026-12-08",
+  "timezone": "Asia/Singapore",
+  "scope": "P1-T04-S03 raw metadata, multistream selection and copy budgets; supplemental Linux validation",
+  "baseCommit": "0c7a3e6517707ffc7fbbafbb2c1fc074830a47e2",
+  "implementationCommit": "Same commit as this evidence; compiled inputs identified by source hashes.",
+  "environmentReference": "2026-12-08-p1-dependencies.json",
+  "results": {
+    "Debug": {
+      "ctestPassed": 6,
+      "ctestFailed": 0,
+      "skipped": 0,
+      "metadataGroups": 5,
+      "metadataChecks": 396,
+      "probeGroups": 3,
+      "probeChecks": 45,
+      "decodeGroups": 9,
+      "decodeChecks": 640,
+      "coreGroups": 6,
+      "coreChecks": 196788
+    },
+    "Release": {
+      "ctestPassed": 6,
+      "ctestFailed": 0,
+      "skipped": 0,
+      "metadataGroups": 5,
+      "metadataChecks": 396,
+      "probeGroups": 3,
+      "probeChecks": 45,
+      "decodeGroups": 9,
+      "decodeChecks": 640,
+      "coreGroups": 6,
+      "coreChecks": 196788
+    }
+  },
+  "knownFollowupFailures": [
+    "Exact 9555-byte BGR output budget incorrectly constrains decoder aligned pixels for 65x49 FFV1.",
+    "Some finite MKV and faststart MP4 truncations return early EOF.",
+    "Same-size corruption of MKV SimpleBlock header can return early EOF."
+  ],
+  "notRun": [
+    "Sanitizers for newly added metadata code",
+    "LeakSanitizer",
+    "Windows 11/MSVC",
+    "Fixed Windows vcpkg pin",
+    "Full AT/PT acceptance"
+  ],
+  "commands": [
+    {
+      "configuration": "debug",
+      "step": "configure",
+      "args": [
+        "cmake",
+        "--preset",
+        "portable-dev-media-debug",
+        "-DOpenCV_DIR=/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu/cmake/opencv4"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/media-metadata/debug-configure.log"
+    },
+    {
+      "configuration": "debug",
+      "step": "build",
+      "args": [
+        "cmake",
+        "--build",
+        "--preset",
+        "portable-dev-media-debug",
+        "--parallel",
+        "2"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/media-metadata/debug-build.log"
+    },
+    {
+      "configuration": "debug",
+      "step": "ctest",
+      "args": [
+        "ctest",
+        "--preset",
+        "portable-dev-media-debug",
+        "--verbose"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/media-metadata/debug-ctest.log"
+    },
+    {
+      "configuration": "release",
+      "step": "configure",
+      "args": [
+        "cmake",
+        "--preset",
+        "portable-dev-media-release",
+        "-DOpenCV_DIR=/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu/cmake/opencv4"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/media-metadata/release-configure.log"
+    },
+    {
+      "configuration": "release",
+      "step": "build",
+      "args": [
+        "cmake",
+        "--build",
+        "--preset",
+        "portable-dev-media-release",
+        "--parallel",
+        "2"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/media-metadata/release-build.log"
+    },
+    {
+      "configuration": "release",
+      "step": "ctest",
+      "args": [
+        "ctest",
+        "--preset",
+        "portable-dev-media-release",
+        "--verbose"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/media-metadata/release-ctest.log"
+    }
+  ],
+  "sourceSha256LfNormalized": {
+    "CMakeLists.txt": "7921f4d1dea7c4504f63239856d5693239948ef87e8f3ec3fd9cfb0dcc829037",
+    "include/acgv/media/probe.hpp": "cb949c9eeb850629c1196bcdc503efb43dabe3f4083d11c255d6048d418a409e",
+    "src/media/ffmpeg_internal.hpp": "3adae37f5e648dce0ff335230e60bd483ce57629b32c3c872f2cc857d3f2b701",
+    "src/media/input.cpp": "856e9bf4508045f64f1132b7775360e0432390a91b76c6b8522196c049d9bc5e",
+    "src/media/metadata.cpp": "899481c35b9795fb81b29d45fc100f8f250941ba8c7987cc516866894460e7ed",
+    "src/media/probe.cpp": "96ada223982693dc7bed1ad03ee779755cbb10c46d48c9cbf3f13b2a7e670dac",
+    "src/media/reader.cpp": "643f59f4d91e72ed3047ccd1536aa886e4e97548273387b37c0cc62bba041ddf",
+    "tests/media/metadata_fixture.hpp": "99396bb00bd740b573ccc49fb7bd2ac3dee10b69acb92c9c9f1f7fea229dea5a",
+    "tests/media/metadata_fixture.cpp": "6beec313540964302757374fd3f7ab41f3d5acec22f34a1184e03c20f60d4baa",
+    "tests/media/metadata_tests.cpp": "8823f5a66089771e9a6c8137960f648785b83673dc73d73c726ddd4ad5432b16"
+  },
+  "sourceStableDuringAllValidation": true,
+  "frozenBaselineSha256": {
+    "docs/REQUIREMENTS.md": "6b179b30005cb98d6b1cc6b963ce33fa23a8825db9f10c99db3f6558382dffa0",
+    "docs/DESIGN.md": "8d5555bd334402e3bfb03f9382b4237344b281f8e8922130180cf21354cdbf6a",
+    "docs/DETAILED_DESIGN.md": "50db7f7f5f7734e9265254ae129b1ae87ca50b1d49722201df65a6eda590693a",
+    "docs/PERFORMANCE_TEST_PLAN.md": "aa4476e0b216315e238e50d8dbf66eff6f442c9c31ee6071a5028a2e084869fc"
+  },
+  "evidenceSha256": {
+    "docs/evidence/logs/p1-media-metadata-debug-configure.log": "7e6371a7767580653b8b3854ae9f0476dd0849ac8270dd84867ca949574f9094",
+    "docs/evidence/logs/p1-media-metadata-debug-build.log": "93aa34fb703cca2d564bdfde0ab4ab6ce1d56a661fa091f38924839c89b13b86",
+    "docs/evidence/logs/p1-media-metadata-debug-ctest.log": "938a33ea0e134a47cf2c06eea5befadcc26da8d37ee6b8b8ed05c7405def42e3",
+    "docs/evidence/logs/p1-media-metadata-release-configure.log": "02a263cac385d735c123878052d3014486e3d4e3f6e356e2ad07c319cd8a6768",
+    "docs/evidence/logs/p1-media-metadata-release-build.log": "93aa34fb703cca2d564bdfde0ab4ab6ce1d56a661fa091f38924839c89b13b86",
+    "docs/evidence/logs/p1-media-metadata-release-ctest.log": "357811e09167e217d4dfc1a9397c343a9d840df579b59009715419e1d2e4c690"
+  },
+  "logNormalization": "None; raw command output copied."
+}

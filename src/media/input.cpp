@@ -9,6 +9,7 @@ extern "C" {
 }
 
 #include <array>
+#include <bit>
 #include <cerrno>
 #include <climits>
 #include <cstddef>
@@ -186,16 +187,6 @@ int seekFile(std::FILE* file, std::int64_t offset, int origin) noexcept {
 std::int64_t tellFile(std::FILE* file) noexcept { return static_cast<std::int64_t>(ftello(file)); }
 #endif
 
-MediaType mediaType(AVMediaType type) noexcept {
-    switch (type) {
-    case AVMEDIA_TYPE_VIDEO: return MediaType::Video;
-    case AVMEDIA_TYPE_AUDIO: return MediaType::Audio;
-    case AVMEDIA_TYPE_SUBTITLE: return MediaType::Subtitle;
-    case AVMEDIA_TYPE_ATTACHMENT: return MediaType::Attachment;
-    case AVMEDIA_TYPE_DATA: return MediaType::Data;
-    default: return MediaType::Unknown;
-    }
-}
 
 } // namespace
 
@@ -324,9 +315,10 @@ Result<std::unique_ptr<InputSession>> InputSession::open(
             return makeError(ErrorCode::InvalidArgument, "A nonempty local file path and stable source ID are required.");
         }
         if (options.decoderThreads <= 0 || options.maxFrameBytes == 0
+            || options.maxMetadataBytes == 0 || options.maxMetadataEntries == 0
             || options.maxFrameBytes > static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())
             || (options.videoStreamIndex && *options.videoStreamIndex < 0)) {
-            return makeError(ErrorCode::InvalidArgument, "Invalid reader thread, frame allocation, or stream settings.");
+            return makeError(ErrorCode::InvalidArgument, "Invalid reader thread, allocation/metadata budget, or stream settings.");
         }
         std::error_code filesystemError;
         const auto path = std::filesystem::absolute(source.path, filesystemError);
@@ -441,36 +433,24 @@ Status InputSession::checkState() const {
     return success();
 }
 
-MediaInfo InputSession::metadata() const {
-    const auto* context = format();
-    MediaInfo result{state_->source.sourceId, state_->source.timelineRevision, state_->initial.size,
-        context->iformat != nullptr ? context->iformat->name : "", {}, {}, {}, {}};
-    if (const auto start = optionalPts(context->start_time)) {
-        result.containerStart = Timestamp{*start, {1, AV_TIME_BASE}};
+Result<MediaInfo> InputSession::metadata() const {
+#ifdef _WIN32
+    const FileIdentity identity{FileIdentityKind::WindowsVolumeFileIndex,
+        state_->initial.device, state_->initial.identity};
+    const FileModificationTime modified = WindowsFileModificationTime{
+        (state_->initial.modifiedHigh << 32U) | state_->initial.modifiedLow};
+#else
+    if (state_->initial.modifiedLow > 999999999ULL) {
+        return makeError(ErrorCode::IoError, "Native file modification time has invalid nanoseconds.");
     }
-    if (const auto duration = optionalPts(context->duration); duration && *duration >= 0) {
-        result.containerDuration = Timestamp{*duration, {1, AV_TIME_BASE}};
-    }
-    result.streams.reserve(context->nb_streams);
-    for (unsigned int i = 0; i < context->nb_streams; ++i) {
-        auto* stream = context->streams[i];
-        const auto* codec = stream->codecpar;
-        const bool attached = (stream->disposition & AV_DISPOSITION_ATTACHED_PIC) != 0;
-        result.streams.push_back(StreamInfo{stream->index, mediaType(codec->codec_type),
-            avcodec_get_name(codec->codec_id), optionalRational(stream->time_base), optionalPts(stream->start_time),
-            optionalPts(stream->duration), optionalRational(stream->avg_frame_rate),
-            optionalRational(av_guess_sample_aspect_ratio(state_->format.get(), stream, nullptr)),
-            codec->width, codec->height, codec->sample_rate, codec->ch_layout.nb_channels, attached, stream->disposition});
-        if (codec->codec_type == AVMEDIA_TYPE_VIDEO && !attached) {
-            if (!result.defaultVideoStream || (stream->disposition & AV_DISPOSITION_DEFAULT) != 0) {
-                result.defaultVideoStream = stream->index;
-            }
-        }
-    }
-    if (state_->options.videoStreamIndex) {
-        result.defaultVideoStream = state_->options.videoStreamIndex;
-    }
-    return result;
+    const FileIdentity identity{FileIdentityKind::PosixDeviceInode,
+        state_->initial.device, state_->initial.identity};
+    const FileModificationTime modified = UnixFileModificationTime{
+        std::bit_cast<std::int64_t>(state_->initial.modifiedHigh),
+        static_cast<std::uint32_t>(state_->initial.modifiedLow)};
+#endif
+    return extractMetadata(state_->format.get(), state_->source, state_->initial.size,
+        identity, modified, state_->options);
 }
 
 } // namespace acgv::media::detail

@@ -41,9 +41,10 @@ DEC-13/14 登记广泛分辨率兼容和默认 BALANCED，DEC-15 登记 Windows 
 
 - `acgv_core`：带类型的稳定 ID、错误与 Result、受检整数运算、精确有理数时间比较/换算、半开帧区间、可选 PTS/帧身份、取消与 RAII。
 - `acgv_bootstrap --version / --self-check`：只验证工程启动与真实 core API；尚未实现最终 Win32 GUI 或视频工作流。
-- `acgv_core_tests`：六组独立运行期检查，Release 中仍有效；最新补充宿主 Debug/Release 的 CTest 均通过 5/5（包含依赖 smoke 与媒体探测/解码）。
+- `acgv_core_tests`：六组独立运行期检查，Release 中仍有效；最新补充宿主 Debug/Release 的 CTest 均通过 6/6（包含依赖 smoke 与媒体探测/解码/元数据）。
 - `acgv_dependency_smoke`：实际通过 FFmpeg 五库链接、头文件/运行库版本核对、CPU OpenCV 模板定位与 PNG 无损往返；提供固定宿主开发包准备脚本和构建信息记录。
 - `acgv_media` / `probeMedia`：通过只读 custom AVIO 探测本地 MP4/MKV 的基础流信息、保留原始时间基/可选时间戳、验证显式选流，拒绝外部资源；C API 合成媒体的三组探测测试已通过。
 - `SequentialVideoReader`：CPU 顺序解码、原始/best-effort PTS、真实显示索引、独立BGR8帧、真实EOF与取消/错误区分；CFR/VFR/B帧、奇数尺寸、SAR、色彩负向、色度位置与输入变更共九组解码测试通过，媒体ASan/UBSan两项集成通过。
+- 媒体元数据：保留容器/流原始标签、codec/pixel/color 信息、声道布局及未知状态、原始显示矩阵、文件身份/时间；稳定选择普通视频流并排除封面。六流 MKV、PNG 封面 MP4、旋转及元数据预算共五组396检查通过。
 
-实际测试环境为 Linux/GCC，提供公共核心、依赖、探测和首批顺序解码的补充工程证据；完整媒体兼容、索引/seek、Windows 11/MSVC、固定Windows vcpkg pin、匹配/导出及完整验收仍待实施。命令、版本和限制见 [首批实现证据](docs/evidence/2026-12-08-p1-bootstrap.md)、[依赖验证证据](docs/evidence/2026-12-08-p1-dependencies.md)、[媒体探测证据](docs/evidence/2026-12-08-p1-media-probe.md) 和 [顺序解码证据](docs/evidence/2026-12-08-p1-media-decode.md)。
+实际测试环境为 Linux/GCC，提供公共核心、依赖、探测、首批顺序解码和元数据的补充工程证据。扩展异常实验已发现截断 MKV/MP4 可被误当作正常 EOF，以及精确一帧 BGR 预算被解码器内部对齐误拒的问题，正在修复；历史通过记录不代表这些新边界已通过。完整媒体兼容、索引/seek、Windows 11/MSVC、固定Windows vcpkg pin、匹配/导出及完整验收仍待实施。命令、版本和限制见 [首批实现证据](docs/evidence/2026-12-08-p1-bootstrap.md)、[依赖验证证据](docs/evidence/2026-12-08-p1-dependencies.md)、[媒体探测证据](docs/evidence/2026-12-08-p1-media-probe.md)、[顺序解码证据](docs/evidence/2026-12-08-p1-media-decode.md) 和 [元数据证据](docs/evidence/2026-12-08-p1-media-metadata.md)。

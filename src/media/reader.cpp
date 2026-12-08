@@ -31,17 +31,6 @@ bool identityMatrix(const std::uint8_t* bytes, std::size_t size) noexcept {
     return actual == identity;
 }
 
-bool unsupportedStreamTransform(const AVStream& stream) noexcept {
-    const auto& parameters = *stream.codecpar;
-    for (int i = 0; i < parameters.nb_coded_side_data; ++i) {
-        const auto& sideData = parameters.coded_side_data[i];
-        if (sideData.type == AV_PKT_DATA_DISPLAYMATRIX && !identityMatrix(sideData.data, sideData.size)) {
-            return true;
-        }
-    }
-    const auto* rotation = av_dict_get(stream.metadata, "rotate", nullptr, 0);
-    return rotation != nullptr && std::strcmp(rotation->value, "0") != 0;
-}
 
 AVPixelFormat softwareFormat(AVCodecContext*, const AVPixelFormat* formats) noexcept {
     for (const auto* candidate = formats; *candidate != AV_PIX_FMT_NONE; ++candidate) {
@@ -435,7 +424,11 @@ Result<std::unique_ptr<SequentialVideoReader>> SequentialVideoReader::open(
             return *error;
         }
         auto input = std::get<std::unique_ptr<detail::InputSession>>(std::move(opened));
-        auto information = input->metadata();
+        auto collected = input->metadata();
+        if (const auto* error = errorIf(collected)) {
+            return *error;
+        }
+        auto information = std::get<MediaInfo>(std::move(collected));
         if (!information.defaultVideoStream) {
             return makeError(ErrorCode::Unsupported, "Input has no ordinary video stream to decode.");
         }
@@ -446,7 +439,8 @@ Result<std::unique_ptr<SequentialVideoReader>> SequentialVideoReader::open(
         if (!base) {
             return makeError(ErrorCode::TimestampUnreliable, "Selected video stream has no valid time base.");
         }
-        if (unsupportedStreamTransform(*stream)) {
+        if (information.streams[static_cast<std::size_t>(streamIndex)].displayTransform.status
+            == DisplayTransformStatus::RequiresNormalization) {
             return makeError(ErrorCode::Unsupported, "Selected stream requires unsupported display rotation/reflection.");
         }
         if (parameters->width <= 0 || parameters->height <= 0

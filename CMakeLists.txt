@@ -69,7 +69,8 @@ if(ACGV_BUILD_DEPENDENCY_SMOKE OR ACGV_BUILD_MEDIA)
 endif()
 
 if(ACGV_BUILD_MEDIA)
-    add_library(acgv_media STATIC src/media/input.cpp src/media/probe.cpp src/media/reader.cpp)
+    add_library(acgv_media STATIC
+        src/media/input.cpp src/media/metadata.cpp src/media/probe.cpp src/media/reader.cpp)
     add_library(acgv::media ALIAS acgv_media)
     target_link_libraries(acgv_media PUBLIC acgv::core PRIVATE acgv::ffmpeg)
     acgv_project_options(acgv_media)
@@ -89,6 +90,14 @@ if(ACGV_BUILD_MEDIA)
         acgv_project_options(acgv_media_decode_tests)
         add_test(NAME media.decode COMMAND acgv_media_decode_tests)
         set_tests_properties(media.decode PROPERTIES LABELS "integration;media" TIMEOUT 30)
+
+        add_executable(acgv_media_metadata_tests
+            tests/media/metadata_fixture.cpp tests/media/metadata_tests.cpp)
+        target_link_libraries(acgv_media_metadata_tests PRIVATE
+            acgv::media acgv_media_fixtures acgv::ffmpeg)
+        acgv_project_options(acgv_media_metadata_tests)
+        add_test(NAME media.metadata COMMAND acgv_media_metadata_tests)
+        set_tests_properties(media.metadata PROPERTIES LABELS "integration;media" TIMEOUT 30)
     endif()
     set(ACGV_MEDIA_SCOPE "local-read-only-probe-and-sequential-cpu-decode")
 else()

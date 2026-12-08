@@ -97,7 +97,7 @@ cmake --build --preset portable-dev-media-debug --parallel 2
 ctest --preset portable-dev-media-debug --verbose
 ```
 
-Release 换用对应 preset。此时 CTest 为 core、bootstrap、dependencies smoke、media probe、media decode 五项；所有媒体夹具均为临时 C API 合成文件，原始录像不是测试输入。夹具覆盖、转换限制及媒体ASan/UBSan命令见 [解码证据](evidence/2026-12-08-p1-media-decode.md) 和 [测试说明](../tests/media/README.md)。
+Release 换用对应 preset。此时 CTest 为 core、bootstrap、dependencies smoke、media probe、media decode、media metadata 六项；所有媒体夹具均为临时 C API 合成文件，原始录像不是测试输入。夹具覆盖、转换限制及此前媒体ASan/UBSan命令见 [解码证据](evidence/2026-12-08-p1-media-decode.md)、[元数据证据](evidence/2026-12-08-p1-media-metadata.md) 和 [测试说明](../tests/media/README.md)。元数据增量的最终记录为 Debug/Release；此前 sanitizer 结果不自动覆盖后来新增的代码。
 
 ## 6. 记录与故障定位
 
