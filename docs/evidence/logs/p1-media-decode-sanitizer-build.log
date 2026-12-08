@@ -1,0 +1,13 @@
+[1/13] Building CXX object CMakeFiles/acgv_core.dir/src/core/model.cpp.o
+[2/13] Building CXX object CMakeFiles/acgv_core.dir/src/core/time.cpp.o
+[3/13] Linking CXX static library libacgv_core.a
+[4/13] Building CXX object CMakeFiles/acgv_media.dir/src/media/probe.cpp.o
+[5/13] Building CXX object CMakeFiles/acgv_media.dir/src/media/input.cpp.o
+[6/13] Building CXX object CMakeFiles/acgv_media_fixtures.dir/tests/media/fixture.cpp.o
+[7/13] Linking CXX static library libacgv_media_fixtures.a
+[8/13] Building CXX object CMakeFiles/acgv_media.dir/src/media/reader.cpp.o
+[9/13] Linking CXX static library libacgv_media.a
+[10/13] Building CXX object CMakeFiles/acgv_media_probe_tests.dir/tests/media/probe_tests.cpp.o
+[11/13] Linking CXX executable acgv_media_probe_tests
+[12/13] Building CXX object CMakeFiles/acgv_media_decode_tests.dir/tests/media/decode_tests.cpp.o
+[13/13] Linking CXX executable acgv_media_decode_tests

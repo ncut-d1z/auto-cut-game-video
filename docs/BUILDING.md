@@ -1,6 +1,6 @@
 # 构建与 P1 验证
 
-本文件记录 P1 工程的操作方法。目标产品是 Windows 11 原生 C++ 应用；当前可构建公共核心、诊断入口和显式启用的本地只读媒体探测模块。`acgv_bootstrap` 只提供版本与核心自检，尚不提供 Win32 GUI 或分析/导出工作流。
+本文件记录 P1 工程的操作方法。目标产品是 Windows 11 原生 C++ 应用；当前可构建公共核心、诊断入口和显式启用的本地只读媒体探测/CPU顺序解码模块。`acgv_bootstrap` 只提供版本与核心自检，尚不提供 Win32 GUI 或分析/导出工作流。
 
 完整的 P1-T02 还需要 FFmpeg/OpenCV 依赖 smoke、实际 Windows 11 的 Debug/Release 构建及运行证据。构建脚本存在、主机单元测试通过或依赖版本已写入清单，都不能单独使该任务完成。任务和实际结果见 [ROADMAP.md](ROADMAP.md)、[PROGRESS.md](PROGRESS.md)。
 
@@ -68,7 +68,7 @@ cmake --build --preset win11-x64-media-release
 ctest --preset win11-x64-media-release
 ```
 
-媒体 preset 打开 `ACGV_BUILD_DEPENDENCY_SMOKE` 与 `ACGV_BUILD_MEDIA`，启用 vcpkg `media-smoke` feature 和 `x64-windows` triplet，增加依赖 smoke、`acgv_media`、C API 合成夹具与 CTest `media.probe`。只想使用 FFmpeg 媒体模块时可单独设置 `ACGV_BUILD_MEDIA=ON`、`ACGV_BUILD_DEPENDENCY_SMOKE=OFF`，不查找 OpenCV。库 smoke 与媒体集成仍需分别运行；原生 presets 尚待实际 Win11 验证。
+媒体 preset 打开 `ACGV_BUILD_DEPENDENCY_SMOKE` 与 `ACGV_BUILD_MEDIA`，启用 vcpkg `media-smoke` feature 和 `x64-windows` triplet，增加依赖 smoke、`acgv_media`、C API 合成夹具与 CTest `media.probe` / `media.decode`。只想使用 FFmpeg 媒体模块时可单独设置 `ACGV_BUILD_MEDIA=ON`、`ACGV_BUILD_DEPENDENCY_SMOKE=OFF`，不查找 OpenCV。库 smoke 与媒体集成仍需分别运行；原生 presets 尚待实际 Win11 验证。
 
 ## 5. 非 Windows 主机的补充开发检查
 
@@ -97,7 +97,7 @@ cmake --build --preset portable-dev-media-debug --parallel 2
 ctest --preset portable-dev-media-debug --verbose
 ```
 
-Release 换用对应 preset。此时 CTest 为 core、bootstrap、dependencies smoke、media probe 四项；所有媒体夹具均为临时 C API 合成文件，原始录像不是测试输入。
+Release 换用对应 preset。此时 CTest 为 core、bootstrap、dependencies smoke、media probe、media decode 五项；所有媒体夹具均为临时 C API 合成文件，原始录像不是测试输入。夹具覆盖、转换限制及媒体ASan/UBSan命令见 [解码证据](evidence/2026-12-08-p1-media-decode.md) 和 [测试说明](../tests/media/README.md)。
 
 ## 6. 记录与故障定位
 

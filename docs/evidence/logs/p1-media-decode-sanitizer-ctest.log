@@ -1,0 +1,51 @@
+UpdateCTestConfiguration  from :/workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-sanitized/DartConfiguration.tcl
+Parse Config file:/workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-sanitized/DartConfiguration.tcl
+Test project /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-sanitized
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 2
+    Start 2: media.probe
+
+2: Test command: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-sanitized/acgv_media_probe_tests
+2: Working Directory: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-sanitized
+2: Test timeout computed to be: 30
+2: [PASS] Matroska FFV1 / Unicode path / nonzero PTS / read only
+2: [PASS] MP4 MPEG4 / B-frame packet reordering / read only
+2: [PASS] Probe errors and cancellation
+2: Media test groups: 3 passed, 0 failed; 45 checks.
+1/2 Test #2: media.probe ......................   Passed    0.06 sec
+test 3
+    Start 3: media.decode
+
+3: Test command: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-sanitized/acgv_media_decode_tests
+3: Working Directory: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-sanitized
+3: Test timeout computed to be: 30
+3: [PASS] FFV1 CFR nonzero PTS / odd native dimensions / exact BGR / repeated EOF
+3: [PASS] FFV1 VFR / original PTS / exact pixels / retained buffers
+3: [PASS] MPEG4 B frames / decoder drain / display order / limited-range pixels
+3:   Authored SAR: stream=2/1, codec=0/1
+3: [PASS] 2:1 stream SAR / unchanged native raster and pixels
+3: [PASS] Persisted P3 / linear / PQ tags rejected without false EOF
+3:   Chroma-location edge differences: 192 BGR bytes.
+3: [PASS] LEFT/CENTER chroma positions affect edges, preserve constant colors
+3: [PASS] Independent reader sessions
+3: [PASS] Cancellation, output budget, and error/EOF separation
+3: [PASS] Changed input identity / OS sharing protection
+3: Media test groups: 9 passed, 0 failed; 640 checks.
+2/2 Test #3: media.decode .....................   Passed    0.12 sec
+
+The following tests passed:
+	media.probe
+	media.decode
+
+100% tests passed out of 2
+
+Label Time Summary:
+integration    =   0.18 sec*proc (2 tests)
+media          =   0.18 sec*proc (2 tests)
+
+Total Test time (real) =   0.18 sec

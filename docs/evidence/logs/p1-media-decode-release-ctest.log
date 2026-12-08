@@ -1,0 +1,88 @@
+UpdateCTestConfiguration  from :/workspace/scratch/57bac93d7062/auto-cut-game-video/DartConfiguration.tcl
+Test project /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-release
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: core.contracts
+
+1: Test command: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-release/acgv_core_tests
+1: Working Directory: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-release
+1: Test timeout computed to be: 30
+1: PASS checked integer boundaries and exhaustive int8
+1: PASS exact rational timestamp comparison
+1: PASS timestamp rounding and representable range
+1: PASS half-open frame intervals
+1: PASS stable identity and missing metadata
+1: PASS result cancellation and ownership
+1: 6/6 test groups passed; 196788 assertions; 0 failed.
+1/5 Test #1: core.contracts ...................   Passed    0.00 sec
+test 2
+    Start 2: bootstrap.self_check
+
+2: Test command: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-release/acgv_bootstrap "--self-check"
+2: Working Directory: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-release
+2: Test timeout computed to be: 10
+2: Core startup self-check passed. Scope: portable developer validation (not Windows 11 acceptance).
+2/5 Test #2: bootstrap.self_check .............   Passed    0.00 sec
+test 3
+    Start 3: dependencies.api_smoke
+
+3: Test command: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-release/acgv_dependency_smoke
+3: Working Directory: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-release
+3: Test timeout computed to be: 30
+3: libavformat=61.7.103 (headers match runtime)
+3: libavcodec=61.19.101 (headers match runtime)
+3: libavutil=59.39.100 (headers match runtime)
+3: libswscale=8.3.100 (headers match runtime)
+3: libswresample=5.3.100 (headers match runtime)
+3: FFmpeg 7.1.5-0+deb13u1: five C API libraries linked
+3: OpenCV 4.10.0: CPU match and PNG round trip passed
+3: Dependency smoke passed; full workflow/platform acceptance pending.
+3/5 Test #3: dependencies.api_smoke ...........   Passed    0.16 sec
+test 4
+    Start 4: media.probe
+
+4: Test command: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-release/acgv_media_probe_tests
+4: Working Directory: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-release
+4: Test timeout computed to be: 30
+4: [PASS] Matroska FFV1 / Unicode path / nonzero PTS / read only
+4: [PASS] MP4 MPEG4 / B-frame packet reordering / read only
+4: [PASS] Probe errors and cancellation
+4: Media test groups: 3 passed, 0 failed; 45 checks.
+4/5 Test #4: media.probe ......................   Passed    0.03 sec
+test 5
+    Start 5: media.decode
+
+5: Test command: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-release/acgv_media_decode_tests
+5: Working Directory: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-release
+5: Test timeout computed to be: 30
+5: [PASS] FFV1 CFR nonzero PTS / odd native dimensions / exact BGR / repeated EOF
+5: [PASS] FFV1 VFR / original PTS / exact pixels / retained buffers
+5: [PASS] MPEG4 B frames / decoder drain / display order / limited-range pixels
+5:   Authored SAR: stream=2/1, codec=0/1
+5: [PASS] 2:1 stream SAR / unchanged native raster and pixels
+5: [PASS] Persisted P3 / linear / PQ tags rejected without false EOF
+5:   Chroma-location edge differences: 192 BGR bytes.
+5: [PASS] LEFT/CENTER chroma positions affect edges, preserve constant colors
+5: [PASS] Independent reader sessions
+5: [PASS] Cancellation, output budget, and error/EOF separation
+5: [PASS] Changed input identity / OS sharing protection
+5: Media test groups: 9 passed, 0 failed; 640 checks.
+5/5 Test #5: media.decode .....................   Passed    0.05 sec
+
+100% tests passed out of 5
+
+Label Time Summary:
+bootstrap       =   0.00 sec*proc (1 test)
+core            =   0.00 sec*proc (1 test)
+dependencies    =   0.16 sec*proc (1 test)
+integration     =   0.09 sec*proc (2 tests)
+media           =   0.09 sec*proc (2 tests)
+smoke           =   0.16 sec*proc (2 tests)
+unit            =   0.00 sec*proc (1 test)
+
+Total Test time (real) =   0.25 sec

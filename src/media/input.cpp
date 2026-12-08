@@ -453,12 +453,13 @@ MediaInfo InputSession::metadata() const {
     }
     result.streams.reserve(context->nb_streams);
     for (unsigned int i = 0; i < context->nb_streams; ++i) {
-        const auto* stream = context->streams[i];
+        auto* stream = context->streams[i];
         const auto* codec = stream->codecpar;
         const bool attached = (stream->disposition & AV_DISPOSITION_ATTACHED_PIC) != 0;
         result.streams.push_back(StreamInfo{stream->index, mediaType(codec->codec_type),
             avcodec_get_name(codec->codec_id), optionalRational(stream->time_base), optionalPts(stream->start_time),
-            optionalPts(stream->duration), optionalRational(stream->avg_frame_rate), optionalRational(codec->sample_aspect_ratio),
+            optionalPts(stream->duration), optionalRational(stream->avg_frame_rate),
+            optionalRational(av_guess_sample_aspect_ratio(state_->format.get(), stream, nullptr)),
             codec->width, codec->height, codec->sample_rate, codec->ch_layout.nb_channels, attached, stream->disposition});
         if (codec->codec_type == AVMEDIA_TYPE_VIDEO && !attached) {
             if (!result.defaultVideoStream || (stream->disposition & AV_DISPOSITION_DEFAULT) != 0) {

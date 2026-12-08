@@ -2,11 +2,12 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <optional>
 #include <vector>
 
 namespace acgv::testmedia {
 
-enum class FixtureCodec { Ffv1Bgr, Mpeg4Yuv };
+enum class FixtureCodec { Ffv1Bgr, Mpeg4Yuv, Ffv1Yuv };
 
 struct FixtureSpec {
     FixtureCodec codec{FixtureCodec::Ffv1Bgr};
@@ -15,6 +16,13 @@ struct FixtureSpec {
     // Independent authoring truth, in milliseconds. Values must increase.
     std::vector<std::int64_t> ptsMs{2'000, 2'040, 2'080, 2'120, 2'160, 2'200};
     std::int64_t lastDurationMs{40};
+    std::int32_t sampleAspectRatioNum{1};
+    std::int32_t sampleAspectRatioDen{1};
+    // Test-only overrides using FFmpeg's AVColor* numeric enum values.
+    // Missing overrides select the explicit BT.709 SDR authoring defaults.
+    std::optional<std::int32_t> colorPrimaries;
+    std::optional<std::int32_t> colorTransfer;
+    std::optional<std::int32_t> chromaLocation;
 };
 
 struct Fixture {

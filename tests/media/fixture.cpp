@@ -116,11 +116,17 @@ void fillFrame(AVFrame& frame, std::size_t index, FixtureCodec codec) {
         for (int plane = 0; plane < 3; ++plane) {
             const auto height = plane == 0 ? frame.height : frame.height / 2;
             const auto width = plane == 0 ? frame.width : frame.width / 2;
-            const auto value = plane == 0 ? expectedMpegLuma(index) : std::uint8_t{128};
             for (std::int32_t y = 0; y < height; ++y) {
                 auto* row = frame.data[plane] + static_cast<std::ptrdiff_t>(y) * frame.linesize[plane];
                 for (std::int32_t x = 0; x < width; ++x) {
-                    row[x] = value;
+                    if (codec == FixtureCodec::Ffv1Yuv) {
+                        // Same lossless Y/U/V data for either chroma-location
+                        // label: a vertical U edge, constant Y and neutral V.
+                        row[x] = plane == 1 ? static_cast<std::uint8_t>(x < width / 2 ? 96 : 160)
+                                            : std::uint8_t{128};
+                    } else {
+                        row[x] = plane == 0 ? expectedMpegLuma(index) : std::uint8_t{128};
+                    }
                 }
             }
         }
@@ -146,13 +152,16 @@ Fixture writeFixture(const std::filesystem::path& path, const FixtureSpec& spec)
             "Fixture dimensions are outside the small synthetic test range.");
     require(!spec.ptsMs.empty() && spec.ptsMs.size() <= 16 && spec.lastDurationMs > 0,
             "Fixture needs 1..16 frames and a positive final duration.");
+    require(spec.sampleAspectRatioNum > 0 && spec.sampleAspectRatioDen > 0,
+            "Fixture sample aspect ratio must be positive.");
     for (std::size_t i = 1; i < spec.ptsMs.size(); ++i) {
         require(spec.ptsMs[i] > spec.ptsMs[i - 1], "Fixture authoring PTS must increase.");
     }
     const bool rgb = spec.codec == FixtureCodec::Ffv1Bgr;
+    const bool mpeg = spec.codec == FixtureCodec::Mpeg4Yuv;
     require(rgb || (spec.width % 2 == 0 && spec.height % 2 == 0),
-            "The MPEG4 YUV420 fixture requires even dimensions.");
-    const auto* encoder = avcodec_find_encoder(rgb ? AV_CODEC_ID_FFV1 : AV_CODEC_ID_MPEG4);
+            "The YUV420 fixture requires even dimensions.");
+    const auto* encoder = avcodec_find_encoder(mpeg ? AV_CODEC_ID_MPEG4 : AV_CODEC_ID_FFV1);
     require(encoder != nullptr,
             "Required fixture encoder is unavailable (FFV1 or native MPEG4); coverage is not passed.");
 
@@ -166,7 +175,7 @@ Fixture writeFixture(const std::filesystem::path& path, const FixtureSpec& spec)
         throw std::runtime_error{"Cannot allocate test output IO context."};
     }
     AVFormatContext* rawFormat = nullptr;
-    checked(avformat_alloc_output_context2(&rawFormat, nullptr, rgb ? "matroska" : "mp4", nullptr),
+    checked(avformat_alloc_output_context2(&rawFormat, nullptr, mpeg ? "mp4" : "matroska", nullptr),
             "avformat_alloc_output_context2");
     std::unique_ptr<AVFormatContext, FormatDeleter> format{rawFormat};
     format->pb = io.get();
@@ -179,15 +188,17 @@ Fixture writeFixture(const std::filesystem::path& path, const FixtureSpec& spec)
     codec->time_base = AVRational{1, 1'000};
     codec->framerate = AVRational{25, 1};
     codec->pix_fmt = rgb ? AV_PIX_FMT_BGR0 : AV_PIX_FMT_YUV420P;
-    codec->sample_aspect_ratio = AVRational{1, 1};
+    codec->sample_aspect_ratio = AVRational{spec.sampleAspectRatioNum, spec.sampleAspectRatioDen};
     codec->thread_count = 1;
     codec->gop_size = 30;
-    codec->max_b_frames = rgb ? 0 : 2;
+    codec->max_b_frames = mpeg ? 2 : 0;
     codec->bit_rate = 2'000'000;
     codec->color_range = rgb ? AVCOL_RANGE_JPEG : AVCOL_RANGE_MPEG;
     codec->colorspace = rgb ? AVCOL_SPC_RGB : AVCOL_SPC_BT709;
-    codec->color_primaries = AVCOL_PRI_BT709;
-    codec->color_trc = AVCOL_TRC_BT709;
+    codec->color_primaries = static_cast<AVColorPrimaries>(spec.colorPrimaries.value_or(AVCOL_PRI_BT709));
+    codec->color_trc = static_cast<AVColorTransferCharacteristic>(spec.colorTransfer.value_or(AVCOL_TRC_BT709));
+    codec->chroma_sample_location = static_cast<AVChromaLocation>(
+        spec.chromaLocation.value_or(AVCHROMA_LOC_UNSPECIFIED));
     if ((format->oformat->flags & AVFMT_GLOBALHEADER) != 0) {
         codec->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
     }
@@ -216,6 +227,7 @@ Fixture writeFixture(const std::filesystem::path& path, const FixtureSpec& spec)
     frame->colorspace = codec->colorspace;
     frame->color_primaries = codec->color_primaries;
     frame->color_trc = codec->color_trc;
+    frame->chroma_location = codec->chroma_sample_location;
     checked(av_frame_get_buffer(frame.get(), 32), "av_frame_get_buffer");
 
     const auto drainPackets = [&]() {
@@ -245,8 +257,9 @@ Fixture writeFixture(const std::filesystem::path& path, const FixtureSpec& spec)
         frame->pts = spec.ptsMs[i];
         frame->duration = i + 1 < spec.ptsMs.size()
             ? spec.ptsMs[i + 1] - spec.ptsMs[i] : spec.lastDurationMs;
-        frame->pict_type = rgb ? AV_PICTURE_TYPE_NONE :
-            (i == 0 ? AV_PICTURE_TYPE_I : (i % 3 == 0 ? AV_PICTURE_TYPE_P : AV_PICTURE_TYPE_B));
+        frame->pict_type = mpeg
+            ? (i == 0 ? AV_PICTURE_TYPE_I : (i % 3 == 0 ? AV_PICTURE_TYPE_P : AV_PICTURE_TYPE_B))
+            : AV_PICTURE_TYPE_NONE;
         for (;;) {
             const auto status = avcodec_send_frame(codec.get(), frame.get());
             if (status == AVERROR(EAGAIN)) {
