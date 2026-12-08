@@ -41,12 +41,18 @@ DEC-13/14 登记广泛分辨率兼容和默认 BALANCED，DEC-15 登记 Windows 
 
 - `acgv_core`：带类型的稳定 ID、错误与 Result、受检整数运算、精确有理数时间比较/换算、半开帧区间、可选 PTS/帧身份、取消与 RAII。
 - `acgv_bootstrap --version / --self-check`：只验证工程启动与真实 core API；尚未实现最终 Win32 GUI 或视频工作流。
-- `acgv_core_tests`：六组独立运行期检查，Release 中仍有效；此前媒体配置Debug/Release各8/8。当前新增精确时间差的core配置各3/3，完整媒体配置回归随索引集成更新。
+- `acgv_core_tests`：六组独立运行期检查，Release 中仍有效；无媒体依赖的核心配置包含 `core.contracts`、`core.time_difference` 和 `bootstrap.self_check` 三项 CTest。
 - `subtractTimestamps`：跨时基完整差值只舍入一次，极值先抵消、最终范围检查；无浮点或编译器专用128位整数依赖。新单测6组858检查，Debug/Release独立Fraction oracle各107,333项/0差异，原72,000项时间oracle回归通过。
 - `acgv_dependency_smoke`：实际通过 FFmpeg 五库链接、头文件/运行库版本核对、CPU OpenCV 模板定位与 PNG 无损往返；提供固定宿主开发包准备脚本和构建信息记录。
 - `acgv_media` / `probeMedia`：通过只读 custom AVIO 探测本地 MP4/MKV 的基础流信息、保留原始时间基/可选时间戳、验证显式选流，拒绝外部资源；C API 合成媒体的三组探测测试已通过。
-- `SequentialVideoReader`：CPU 顺序解码、原始/best-effort PTS、真实显示索引、独立BGR8帧、真实EOF与取消/错误区分；CFR/VFR/B帧、奇数尺寸、SAR、色彩负向、色度位置与输入变更共九组解码测试通过，媒体ASan/UBSan两项集成通过。
+- `SequentialVideoReader`：CPU 顺序解码、原始/best-effort PTS、真实显示索引、独立BGR8帧、真实EOF与取消/错误区分；CFR/VFR/B帧、奇数尺寸、SAR、色彩负向、色度位置与输入变更共九组640检查通过。
 - 媒体元数据：保留容器/流原始标签、codec/pixel/color 信息、声道布局及未知状态、原始显示矩阵、文件身份/时间；稳定选择普通视频流并排除封面。六流 MKV、PNG 封面 MP4、旋转及元数据预算共五组396检查通过。
-- 异常输入与资源边界：修复精确BGR预算误拒、有限容器截断和损坏MKV块头被误当作正常EOF的问题；容器结构检查有明确预算、取消及覆盖诊断。合法unknown-size输入与相同重复Tracks保持可用；五组342项真实媒体回归、十组9,256项结构检查通过，当前五项媒体ASan/UBSan通过。
+- 异常输入与资源边界：修复精确BGR预算误拒、有限容器截断和损坏MKV块头被误当作正常EOF的问题；容器结构检查有明确预算、取消及覆盖诊断。合法unknown-size输入与相同重复Tracks保持可用；五组342项真实媒体回归、十组9,256项结构检查通过。
+- `TimelineOrigin` / `FrameIndexStore`：从容器及全部普通音视频流的起点提示中精确选择共同原点候选，状态保持 `Provisional` 或 `Unknown`；修订必须提高 timeline revision。索引按固定页存放元数据，保留原始时间戳、生产者质量和格式 epoch，显式记录重复/缺失/逆序，按相邻可靠帧起点补半开末边界；EOF 尾端保持未知。八组147检查通过。
+- `IndexedVideoReader`：顺序解码与有预算索引集成；按已接受的 `FrameKey` 在独立会话中从头重放，逐帧核对原始身份和格式 epoch，并复核源快照。CFR/VFR/B帧、重复/负 PTS、显式多流、预算、取消和冲突共十组755检查通过。
 
-实际测试环境为 Linux/GCC，提供公共核心、依赖、探测、受限顺序解码、元数据及异常输入的补充工程证据。容器检查不认证任意编码载荷/CRC，也不证明unknown-size文件完整；检查预算和长录像打开成本仍需后续实际测量。广泛格式/尺寸兼容、索引/seek、Windows 11/MSVC、固定Windows vcpkg pin、匹配/导出及完整验收仍待实施。命令、版本和限制见 [首批实现证据](docs/evidence/2026-12-08-p1-bootstrap.md)、[依赖验证证据](docs/evidence/2026-12-08-p1-dependencies.md)、[媒体探测证据](docs/evidence/2026-12-08-p1-media-probe.md)、[顺序解码证据](docs/evidence/2026-12-08-p1-media-decode.md)、[元数据证据](docs/evidence/2026-12-08-p1-media-metadata.md) 和 [异常输入修复证据](docs/evidence/2026-12-08-p1-media-robustness.md)。
+本次完整媒体配置 Debug/Release 各11/11项 CTest通过；ASan/UBSan通过9/9项（core两项、media七项，关闭bootstrap与依赖smoke）。LeakSanitizer未验证，宿主第三方共享库未重新插桩。P1 的16个工程子项已有10项完成，P1-T05父任务仍为 `IN_PROGRESS`，43项稳定父任务口径不变。
+
+实际测试环境为 Linux/GCC，提供公共核心、依赖、探测、受限顺序解码、元数据、异常输入及索引/从头重放的补充工程证据。共同原点尚未经过首样本验证，可信最终边界和加速随机seek仍未实现；真实媒体保留了重复及负PTS，缺失/逆序PTS本批只验证纯元数据契约，未冒充真实媒体覆盖。容器检查不认证任意编码载荷/CRC，也不证明unknown-size文件完整；长录像打开、索引和重放成本仍需实际测量。Windows 11/MSVC、固定Windows vcpkg pin、广泛格式/尺寸兼容、匹配/导出及完整验收仍待补齐。
+
+命令、版本和限制见 [首批实现证据](docs/evidence/2026-12-08-p1-bootstrap.md)、[依赖验证证据](docs/evidence/2026-12-08-p1-dependencies.md)、[媒体探测证据](docs/evidence/2026-12-08-p1-media-probe.md)、[顺序解码证据](docs/evidence/2026-12-08-p1-media-decode.md)、[元数据证据](docs/evidence/2026-12-08-p1-media-metadata.md)、[异常输入修复证据](docs/evidence/2026-12-08-p1-media-robustness.md)、[精确时间差证据](docs/evidence/2026-12-08-p1-time-difference.md) 和 [共同原点、索引及重放证据](docs/evidence/2026-12-08-p1-media-indexed.md)。

@@ -1,0 +1,7 @@
+[matroska @ 0x558646b81b80] Timestamps are unset in a packet for stream 0. This is deprecated and will stop working in the future. Fix your code to set the timestamps properly
+[matroska @ 0x558646b81b80] Encoder did not produce proper pts, making some up.
+[matroska @ 0x558646b81b80] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 1040 >= 1020
+duplicate mux=success tb=1/1000 packets=1000,1040,1040,1080,1120,1160, decoded=1000/1000/0,1040/1040/29,1040/1040/58,1080/1080/87,1120/1120/116,1160/1160/145,
+missing mux=success tb=1/1000 packets=1000,1001,1080,1120, decoded=1000/1000/0,1001/1001/29,1080/1080/58,1120/1120/87,
+reverse mux/decode rejected: mux requested timeline timestamp: Invalid argument
+negative mux=success tb=1/1000 packets=-40,0,40,80, decoded=-40/-40/0,0/0/29,40/40/58,80/80/87,

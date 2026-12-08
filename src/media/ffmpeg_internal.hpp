@@ -36,6 +36,9 @@ using ScalePtr = std::unique_ptr<SwsContext, ScaleDeleter>;
 [[nodiscard]] Error ffmpegError(ErrorCode code, const char* operation, int result);
 [[nodiscard]] std::optional<std::int64_t> optionalPts(std::int64_t value) noexcept;
 [[nodiscard]] std::optional<Rational> optionalRational(AVRational value) noexcept;
+// Revalidate the native identity/size/mtime retained by a previous reader,
+// including after that reader has released its input handle at EOF.
+[[nodiscard]] Status verifySourceSnapshot(const MediaInfo& expected);
 [[nodiscard]] Result<MediaInfo> extractMetadata(AVFormatContext* context, const SourceSpec& source,
     std::uint64_t fileSize, FileIdentity identity, FileModificationTime modified, const ReaderOptions& options,
     const ContainerBoundsReport& containerBounds);

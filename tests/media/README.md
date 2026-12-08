@@ -24,6 +24,8 @@ presented as codec/decode evidence.
 | MP4 / truncated faststart payload | C API remux places the complete seven-sample metadata before a finite `mdat`; the copy stops before packet three | The full metadata/sample-count hint cannot turn missing media bytes into successful EOF |
 | Matroska / same-size SimpleBlock damage | The third Block's track/timestamp/flags and part of its coded data are overwritten with zero or `0xff`, leaving file size and finite Segment extent unchanged | Invalid Block framing produces a structured error instead of quietly ending after the preceding frames |
 | Matroska / valid unknown-size Segment | Only the finite Segment's size VINT is changed to its same-width unknown-size representation; all six authored frames remain | Valid open-ended input still decodes, while probe diagnostics explicitly state that the limited declaration scan cannot establish intact media |
+| Matroska / FFV1 / duplicate PTS | Six distinct lossless pictures at 1000, 1040, 1040, 1080, 1120, 1160 ms | Independent C API demux and CPU decode confirm both equal-PTS frames; their distinct global display indexes select the correct pixels during replay |
+| Matroska / FFV1 / negative PTS | Four lossless pictures at -40, 0, 40, 80 ms | Original packet/frame timestamps survive without clamping; sequential indexing and replay retain the authored frame identities |
 
 The generator defines each frame's timestamps and pixels before encoding.
 Expected stream ticks account only for the muxer's time-base choice; they are
@@ -31,7 +33,7 @@ never obtained from the production reader. FFV1 output is lossless. The MPEG4
 tolerance is declared above before execution and covers lossy coding and integer
 range conversion; it is not an output-quality acceptance threshold.
 
-The positive fixtures explicitly use BT.709 SDR primaries and transfer. Their
+The positive FFV1/MPEG4 main-video fixtures explicitly use BT.709 SDR primaries and transfer. Their
 decoded provenance labels are checked as well as pixels. Negative color cases
 verify safe refusal only; they do not claim that P3, linear, or HDR normalization
 has been implemented.
@@ -65,6 +67,56 @@ tests damaged Block headers and partial data, not an isolated coded-payload
 checksum failure. These examples do not establish exhaustive corruption
 detection, validation of every nested container field, or completeness of an
 unknown-size/open-ended recording.
+
+`timeline_fixture.cpp` creates a regular lossless FFV1 seed and remuxes it with
+explicitly requested timestamps through the C API. A separate direct demux and
+CPU decoder inspect the resulting packets, raw frame PTS/best-effort PTS and
+frame-specific pixel identifiers before the production indexed reader is tested.
+Fixture-writing success alone is not evidence that an anomaly survived muxing.
+
+Real duplicate and negative PTS are covered by the two fixtures above. In the
+FFmpeg 7.1.5 feasibility run, a missing second packet timestamp was automatically
+replaced with `1001` ms after an initial `1000` ms packet, and the muxer rejected
+a reversed `1040` to `1020` ms timestamp. These attempts do not count as real
+missing/reversed-PTS coverage. Missing, reversed, conflicting and
+producer-unreliable timestamps are covered by explicitly authored `FrameKey`
+values in the metadata-only index tests; real missing/reversed-PTS recordings
+remain an unverified case.
+
+## Timeline and replay contracts
+
+The origin model retains exact raw timestamps and collects candidates from the
+container and every ordinary audio/video stream. Changing the selected video
+does not independently rebase those streams. Metadata alone yields an `Unknown`
+or `Provisional` origin; relative-time conversion does not promote it to trusted
+evidence. Replacing an origin requires the same source and a newer, matching
+`timelineRevision`. Relative-time arithmetic subtracts the exact rational
+operands before applying the requested rounding once.
+
+The sequential index stores fixed metadata records in pages of 256 records and
+retains no pixels. Its byte budget covers requested page allocations, including
+record capacity and page linkage, with a separate record-count limit. It does
+not include the index object, allocator bookkeeping or caller-owned pixels and
+is not a process-RAM promise. Zero capacity can hold an empty index; a frame is
+returned only after its metadata has been accepted. Validation or allocation
+failure preserves the accepted prefix and its existing boundaries.
+
+Raw original/best-effort PTS and producer quality remain unchanged in the index;
+additional reliability status and issue flags record anomalies. An interior
+half-open interval ends only at the immediately following reliable, strictly
+later display start. Missing or unreliable frames are not bridged. A normal
+drained EOF marks the scan `Complete`, while the final frame's end remains
+unknown; a duration hint is not promoted to a trusted final boundary.
+`Cancelled` and `Failed` retain distinct incomplete-prefix states.
+
+Replay opens a separate sequential session and decodes from the beginning. It
+compares accepted-prefix `FrameKey` values and format epochs, including the
+target's global display index and raw timestamps. It also checks native file
+identity, size and modification time against the opened source snapshot before
+and after replay. Accepted prefixes can be replayed while the original scan is
+building, complete, cancelled or failed, without changing its position or index.
+This is the linear replay correctness baseline; accelerated random-access seek
+has not been established by these tests.
 
 ## Test programs
 
@@ -100,10 +152,45 @@ unknown-size/open-ended recording.
   cancellation and restoration of the borrowed read-only FILE position. Its
   byte fixtures include valid flag/VINT alternatives as well as malformed
   declarations. They do not authenticate opaque payloads or CRCs.
+- `timeline_tests.cpp` checks common-origin candidates and revision ownership,
+  exact subtraction with one rounding, raw timestamp-quality preservation,
+  anomaly flags, adjacent half-open boundaries and distinct completion states.
+  It exercises page/record budgets, failed-append atomicity, and forward/backward
+  queries across three pages, including queries after further appends. Its
+  existing six-stream media fixture confirms shared relative offsets of
+  `0`, `100`, `500` and `750` ms for the two videos and two PCM tracks, independent
+  of video selection. Constructed missing/reversed `FrameKey` cases remain
+  explicitly metadata-only tests.
+- `indexed_reader_tests.cpp` integrates the real sequential decoder with the
+  bounded index. It checks CFR/VFR/B-frame, duplicate-PTS and negative-PTS
+  recordings against original timestamps and independently authored pixels;
+  tests explicit multi-video selection; and verifies that the index does not
+  retain released pixel buffers. Replay is checked during a building scan and
+  after EOF, budget failure or cancellation, with global frame-key alignment,
+  source-snapshot conflicts, cancellation isolation and source-byte preservation.
+  On Windows, native sharing may prevent the test-owned source mutation; that
+  branch is reported explicitly rather than claiming the later Conflict path ran.
+
+### Targeted verification snapshot
+
+The targeted Linux GCC Debug harness runs on 2026-12-08 produced these results:
+
+| Program | Groups passed | Runtime checks |
+|---|---:|---:|
+| `timeline_tests.cpp` | 8 | 147 |
+| `indexed_reader_tests.cpp` | 10 | 755 |
+
+The subsequent full integration run passed Debug CTest **11/11**, Release CTest
+**11/11**, and ASan/UBSan CTest **9/9** (two core and seven media programs, with
+bootstrap and dependency-smoke programs disabled for that sanitizer run).
+LeakSanitizer was disabled. The run configuration, source/build-input snapshot
+and coverage limits are recorded in the
+[indexed-media evidence](../../docs/evidence/2026-12-08-p1-media-indexed.md).
 
 All programs link the actual `acgv_media` implementation; the media integration
 programs also exercise the real FFmpeg libraries.
 They use runtime checks in Debug and Release. Local Linux results remain
 supplemental evidence; Windows Unicode paths and native sharing still require
-an actual Windows 11 run. Seek/indexing, multi-stream origin and final-frame
-boundaries remain separate P1-T05 work.
+an actual Windows 11 run. Accelerated random-access seek, verified common-origin
+selection including audio priming, real missing/reversed-PTS media, and trusted
+final-frame boundaries remain further P1-T05 work.

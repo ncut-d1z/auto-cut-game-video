@@ -1,0 +1,33 @@
+#include "timeline_fixture.hpp"
+#include "test_support.hpp"
+#include <iostream>
+
+using namespace acgv::testmedia;
+
+int main() {
+    TestDirectory directory;
+    const std::vector<std::pair<std::string, std::vector<std::optional<std::int64_t>>>> cases{
+        {"duplicate", {1000, 1040, 1040, 1080, 1120, 1160}},
+        {"missing", {1000, std::nullopt, 1080, 1120}},
+        {"reverse", {1000, 1040, 1020, 1080}},
+        {"negative", {-40, 0, 40, 80}}
+    };
+    for (const auto& test : cases) {
+        try {
+            const auto fixture = writeTimelineFixture(directory.path() / (test.first + ".mkv"), test.second);
+            const auto observed = inspectTimelineFixture(fixture.path);
+            std::cout << test.first << " mux=success tb=" << observed.timeBaseNum << '/' << observed.timeBaseDen << " packets=";
+            for (const auto pts : observed.packetPts) {
+                std::cout << (pts ? std::to_string(*pts) : "missing") << ',';
+            }
+            std::cout << " decoded=";
+            for (const auto& frame : observed.frames) {
+                std::cout << (frame.originalPts ? std::to_string(*frame.originalPts) : "missing") << '/'
+                    << (frame.bestEffortPts ? std::to_string(*frame.bestEffortPts) : "missing") << '/' << int(frame.firstBgrByte) << ',';
+            }
+            std::cout << '\n';
+        } catch (const std::exception& error) {
+            std::cout << test.first << " mux/decode rejected: " << error.what() << '\n';
+        }
+    }
+}

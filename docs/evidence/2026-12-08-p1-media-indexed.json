@@ -1,0 +1,392 @@
+{
+  "date": "2026-12-08",
+  "timezone": "Asia/Singapore",
+  "scope": "P1-T05-S02/S03 provisional common origin, bounded sequential metadata index and verified from-start replay; supplemental Linux validation",
+  "baseCommit": "460c13903d7ff5d0dd4915792ca111eb2404be1a",
+  "implementationCommit": "Same commit as this evidence; final source and build inputs identified below.",
+  "environmentReference": "2026-12-08-p1-dependencies.json",
+  "host": {
+    "os": "Debian GNU/Linux 13",
+    "architecture": "x86_64",
+    "compiler": "GCC 14.2.0",
+    "cmake": "4.5.1",
+    "ninja": "1.13.2.git.kitware.jobserver-pipe-1",
+    "ffmpeg": "7.1.5-0+deb13u1",
+    "opencv": "4.10.0"
+  },
+  "results": {
+    "Debug": {
+      "ctestPassed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    "Release": {
+      "ctestPassed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    "ASanUBSan": {
+      "ctestPassed": 9,
+      "coreTests": 2,
+      "mediaTests": 7,
+      "failed": 0,
+      "skipped": 0,
+      "bootstrap": false,
+      "dependencySmoke": false,
+      "thirdPartySharedLibrariesInstrumented": false,
+      "leakDetection": "Disabled; not verified."
+    }
+  },
+  "checksPerConfiguration": {
+    "core.contracts": {
+      "groups": 6,
+      "checks": 196788
+    },
+    "core.time_difference": {
+      "groups": 6,
+      "checks": 858
+    },
+    "media.probe": {
+      "groups": 3,
+      "checks": 45
+    },
+    "media.decode": {
+      "groups": 9,
+      "checks": 640
+    },
+    "media.metadata": {
+      "groups": 5,
+      "checks": 396
+    },
+    "media.robustness": {
+      "groups": 5,
+      "checks": 342
+    },
+    "media.container_bounds": {
+      "groups": 10,
+      "checks": 9256
+    },
+    "media.timeline": {
+      "groups": 8,
+      "checks": 147
+    },
+    "media.indexed_reader": {
+      "groups": 10,
+      "checks": 755
+    }
+  },
+  "semantics": {
+    "originStates": [
+      "Unknown",
+      "Provisional"
+    ],
+    "originCandidates": "Container start and all ordinary audio/video stream starts, excluding attached pictures; independent of selected/default/export stream.",
+    "revision": "Same source, matching strictly newer timelineRevision; index and replay bind source, stream and revision.",
+    "indexRecordsPerPage": 256,
+    "defaultMaxIndexBytes": 67108864,
+    "defaultMaxIndexRecords": 1000000,
+    "budgetScope": "Requested page allocations including record capacity and next-page linkage; excludes index object, its one source ID, allocator overhead and caller buffers. Not total RSS.",
+    "zeroIndexBudget": "Open succeeds with an empty index; first append fails ResourceExhausted and returns no unaccepted frame.",
+    "frameEvidence": "Retain raw original/best-effort PTS and producer quality separately from conservative index quality.",
+    "intervalEnd": "Only immediately adjacent reliable strictly increasing starts can establish endExclusive; final EOF end remains unknown.",
+    "replay": "Reopen from start in an independent session; verify all prefix raw FrameKeys and format epochs; compare original source snapshot before reopening and before returning target.",
+    "sourceSnapshot": "Native identity, size and modification time; not cryptographic content authentication.",
+    "queryHint": "Constant-space nonowning page hint accelerates forward record iteration; reverse arbitrary queries may still walk from the first page.",
+    "ownership": "Single worker, including const index queries and replay; pixels remain caller owned."
+  },
+  "realMediaCoverage": {
+    "CFR": true,
+    "VFR": true,
+    "BFrames": true,
+    "explicitMultistreamReplay": true,
+    "duplicatePts": {
+      "timeBase": [
+        1,
+        1000
+      ],
+      "authoredAndIndependentlyObservedPts": [
+        1000,
+        1040,
+        1040,
+        1080,
+        1120,
+        1160
+      ],
+      "independentlyObservedFirstPixelIds": [
+        0,
+        29,
+        58,
+        87,
+        116,
+        145
+      ]
+    },
+    "negativePts": {
+      "timeBase": [
+        1,
+        1000
+      ],
+      "authoredAndIndependentlyObservedPts": [
+        -40,
+        0,
+        40,
+        80
+      ]
+    },
+    "missingPts": {
+      "covered": false,
+      "reason": "Exploratory muxer inserted 1001 instead of preserving the missing PTS."
+    },
+    "reversedPts": {
+      "covered": false,
+      "reason": "Exploratory muxer rejected 1040 -> 1020 as non-monotonic DTS."
+    }
+  },
+  "constructedMetadataCoverage": [
+    "Missing timestamps",
+    "Producer-unreliable timestamps",
+    "Conflicting original/best-effort PTS",
+    "Duplicate and reversed timestamps, including retained high-water across missing/reversed entries",
+    "Unknown origin and revision conflicts",
+    "Adjacent half-open boundaries and unknown EOF tail",
+    "Record/page budgets and transactional append failure",
+    "Forward/backward lookup across three pages"
+  ],
+  "regressionFound": {
+    "issue": "Wrapper rejected a zero-capacity index at open, inconsistent with the underlying store capacity contract.",
+    "before": {
+      "ctestPassed": 10,
+      "ctestFailed": 1,
+      "indexedGroupsPassed": 8,
+      "indexedGroupsFailed": 1,
+      "indexedChecks": 701,
+      "log": "docs/evidence/logs/p1-media-indexed-before-capacity-fix.log"
+    },
+    "fix": "Removed the wrapper-only positive-budget precondition; {0,0} and {1,1} regressions now verify open-empty then first-frame ResourceExhausted with no acceptance.",
+    "testVersionDifference": "Final tests additionally cover explicit selected video stream preservation; first failure log came from the earlier nine-group version."
+  },
+  "commands": [
+    {
+      "configuration": "debug",
+      "step": "configure",
+      "args": [
+        "cmake",
+        "--preset",
+        "portable-dev-media-debug",
+        "-DOpenCV_DIR=/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu/cmake/opencv4"
+      ],
+      "exit_code": 0,
+      "log": "docs/evidence/logs/p1-media-indexed-debug-configure.log"
+    },
+    {
+      "configuration": "debug",
+      "step": "build",
+      "args": [
+        "cmake",
+        "--build",
+        "--preset",
+        "portable-dev-media-debug",
+        "--parallel",
+        "2"
+      ],
+      "exit_code": 0,
+      "log": "docs/evidence/logs/p1-media-indexed-debug-build.log"
+    },
+    {
+      "configuration": "debug",
+      "step": "ctest",
+      "args": [
+        "ctest",
+        "--preset",
+        "portable-dev-media-debug",
+        "--verbose"
+      ],
+      "exit_code": 0,
+      "log": "docs/evidence/logs/p1-media-indexed-debug-ctest.log"
+    },
+    {
+      "configuration": "release",
+      "step": "configure",
+      "args": [
+        "cmake",
+        "--preset",
+        "portable-dev-media-release",
+        "-DOpenCV_DIR=/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu/cmake/opencv4"
+      ],
+      "exit_code": 0,
+      "log": "docs/evidence/logs/p1-media-indexed-release-configure.log"
+    },
+    {
+      "configuration": "release",
+      "step": "build",
+      "args": [
+        "cmake",
+        "--build",
+        "--preset",
+        "portable-dev-media-release",
+        "--parallel",
+        "2"
+      ],
+      "exit_code": 0,
+      "log": "docs/evidence/logs/p1-media-indexed-release-build.log"
+    },
+    {
+      "configuration": "release",
+      "step": "ctest",
+      "args": [
+        "ctest",
+        "--preset",
+        "portable-dev-media-release",
+        "--verbose"
+      ],
+      "exit_code": 0,
+      "log": "docs/evidence/logs/p1-media-indexed-release-ctest.log"
+    },
+    {
+      "configuration": "sanitizer",
+      "step": "configure",
+      "args": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build/portable-dev-media-sanitized",
+        "-G",
+        "Ninja",
+        "-DACGV_PORTABLE_DEV=ON",
+        "-DACGV_BUILD_MEDIA=ON",
+        "-DACGV_BUILD_DEPENDENCY_SMOKE=OFF",
+        "-DACGV_BUILD_BOOTSTRAP=OFF",
+        "-DBUILD_TESTING=ON",
+        "-DACGV_WARNINGS_AS_ERRORS=ON",
+        "-DVCPKG_MANIFEST_MODE=OFF",
+        "-DCMAKE_BUILD_TYPE=Debug",
+        "-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer",
+        "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined"
+      ],
+      "exit_code": 0,
+      "log": "docs/evidence/logs/p1-media-indexed-sanitizer-configure.log"
+    },
+    {
+      "configuration": "sanitizer",
+      "step": "build",
+      "args": [
+        "cmake",
+        "--build",
+        "build/portable-dev-media-sanitized",
+        "--parallel",
+        "2"
+      ],
+      "exit_code": 0,
+      "log": "docs/evidence/logs/p1-media-indexed-sanitizer-build.log"
+    },
+    {
+      "configuration": "sanitizer",
+      "step": "ctest",
+      "args": [
+        "ctest",
+        "--test-dir",
+        "build/portable-dev-media-sanitized",
+        "--verbose",
+        "--output-on-failure"
+      ],
+      "exit_code": 0,
+      "log": "docs/evidence/logs/p1-media-indexed-sanitizer-ctest.log",
+      "environment": {
+        "ASAN_OPTIONS": "detect_leaks=0",
+        "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
+      }
+    }
+  ],
+  "dependencyEnvironment": {
+    "PKG_CONFIG_PATH": "/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu/pkgconfig",
+    "OpenCV_DIR": "/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu/cmake/opencv4"
+  },
+  "sourceAndBuildInputCount": 47,
+  "sourceSha256LfNormalized": {
+    "CMakeLists.txt": "1e5194ffd2068d9da3b06247231e112ab799bff9168b8970f0bf68e6de6de41f",
+    "CMakePresets.json": "b0c77b5a65832a02b39074abbbeb3cf696507216342f5313a73deb7d25fde2d4",
+    "cmake/Dependencies.cmake": "13eacfe8c4a87296f5dd8b2a57bd0333c56f27adfbe2b18b2ed2ca4feb0e5036",
+    "cmake/ProjectOptions.cmake": "755a08a339fcd19366cafb28b38fc2d8083c7c026dbae4236a8c6bc17f7ddf60",
+    "include/acgv/core/cancellation.hpp": "9df7781ffb9ab7aa9f9a1d34acffbca153687f8da3b0b21f842661edfe420a2a",
+    "include/acgv/core/checked.hpp": "06ae7c65dd697ae1aeaf27e2ab07c557b944e78175869d984adec5e20885092d",
+    "include/acgv/core/error.hpp": "c0d684b3d6366aa27cc03b20f48b2b93a1f9ef1115e9fb4d08134c04ed40b45a",
+    "include/acgv/core/ids.hpp": "418f30de7d9eb25e6cf544ce15f83eb07e716a1e0c1857dfd9a501895103eb05",
+    "include/acgv/core/model.hpp": "53e4a0b4f0557ce2cc28447ebfcdb075af62f84752fd8ca785e5c5a92d5faed9",
+    "include/acgv/core/resource.hpp": "48bb6f2bd38eb06d4254c2c7547838059918d442d7157e9edc83f3fa18ccf63d",
+    "include/acgv/core/result.hpp": "1539c2f7c3361798f52ee0e123f0ceb27cb8fae3f782282709bef1443a0496a6",
+    "include/acgv/core/time.hpp": "274bdd5e1442b0fd492174f80c84754730335df6f06bf6d54ff7e8dba92a6ac0",
+    "include/acgv/media/indexed_reader.hpp": "c565be29e005cf9a63da233d4ae810d59a2a63fd1164c7d0140e8d65f6fdc6b5",
+    "include/acgv/media/probe.hpp": "cb949c9eeb850629c1196bcdc503efb43dabe3f4083d11c255d6048d418a409e",
+    "include/acgv/media/reader.hpp": "58536577ba354ea9ef9997fc9eaecf2d8f0e97f8deddc582775c16cc46dacd0b",
+    "include/acgv/media/timeline.hpp": "af08c169504c9a2a87ab367534ba784aa012723d166e6c0907f8eaaa72a15578",
+    "src/app/main.cpp": "a7736070bcb72252108b1879f84821ccf6da14ac0a93c91febfa1124d40ae174",
+    "src/core/model.cpp": "85c9b8c5605a881b3e3b8d33d6a7a4092001f7489c3e0839f99698fc29097b2e",
+    "src/core/time.cpp": "7cf1f808a1cd9164047be02bc0b82f01e707110d51bc3a18717f70e7a5180e2d",
+    "src/media/container_bounds.cpp": "9d0fa93e3187c37262ea34fcdaa30eb3a72154ace5a0c6007cd9807a28b844f6",
+    "src/media/container_bounds.hpp": "6e9fae6936372e8c6a46d4345301a6622909f95a029dafd4c9b2db119ae8adc8",
+    "src/media/ffmpeg_internal.hpp": "2f8ad920dcc907a6d743afacd3482fd5849bb7b530654f084195e7c8e243e2ac",
+    "src/media/indexed_reader.cpp": "ed2590e6152b4f61a2ab6c3ddbc3122f2c0a1a721cdd1214b9df8823171f0d26",
+    "src/media/input.cpp": "5a7b3725139a46ca1fe6b05e2a1615337b3fb577de1b2eb707cfad021f42b787",
+    "src/media/metadata.cpp": "a11dd245c3accab3b3233424eaf8636ad7eed6b5f7f6dd083042d3fb9a26d290",
+    "src/media/probe.cpp": "96ada223982693dc7bed1ad03ee779755cbb10c46d48c9cbf3f13b2a7e670dac",
+    "src/media/reader.cpp": "3eed437fffb586db9cb627b256e6fc966db33f68368899d2424f2b4205c000ed",
+    "src/media/timeline.cpp": "587141c64e9c7490d2731d8903d7720a90d310abd6ad1b9ba7123cdfad969571",
+    "tests/core/core_tests.cpp": "3dedde1e798afdf9f51ac45228752a652f825af5cc1676ba773cf8c7727f179a",
+    "tests/core/time_difference_tests.cpp": "7bee9b542b765638e31ff58f0adf63190254eb2b7cf3ca20cab46ac47ad523e0",
+    "tests/integration/dependency_smoke.cpp": "fd7399941e17aa1759060a37d672205ec0c5c417a86a8f1d0bed037f967b31c4",
+    "tests/media/container_bounds_tests.cpp": "b5c786350f957c75ae62096773a4dc5c6cd2b9abad2b9ab75b3bf858c1f6d31a",
+    "tests/media/decode_tests.cpp": "3d5b54bfa15bcd2227b0384624a2d0891cc1d48f09d12089d8371226110c9471",
+    "tests/media/fixture.cpp": "679c8f7224918631f76047db5155c538e5794e8fcb745df990c7c7522f8af034",
+    "tests/media/fixture.hpp": "0aa7ae8555dfd7fe706692b6b5a11d90d3375f649d378f842bcd930e7e5d2c2d",
+    "tests/media/indexed_reader_tests.cpp": "293ffac0938581caf5b442d6390bcce3d83f9d2c226594267ca396684815b19f",
+    "tests/media/metadata_fixture.cpp": "6beec313540964302757374fd3f7ab41f3d5acec22f34a1184e03c20f60d4baa",
+    "tests/media/metadata_fixture.hpp": "99396bb00bd740b573ccc49fb7bd2ac3dee10b69acb92c9c9f1f7fea229dea5a",
+    "tests/media/metadata_tests.cpp": "8823f5a66089771e9a6c8137960f648785b83673dc73d73c726ddd4ad5432b16",
+    "tests/media/probe_tests.cpp": "bfe781518f5c0d232cf8714df87c972930a2d74bef1edbf3dcb5d89af291acf0",
+    "tests/media/robustness_tests.cpp": "7cb8c67eb697565c88954fad39aaa304b1f0b6818cec85d0466f3de16ddddc69",
+    "tests/media/test_support.hpp": "fe9ce583a1c44d326349adda0a4f63e515e4292df351eda5a2de5910cc863c49",
+    "tests/media/timeline_fixture.cpp": "9d31867f39474ec406a3b03875c31a091bafcae3172fe669698393c9172e0502",
+    "tests/media/timeline_fixture.hpp": "8dc96009a67532582c24ccd00365c67b1d65d77ebd36572c1f7ca083e5eb637d",
+    "tests/media/timeline_tests.cpp": "5de03634124d3410e762cfd63a25f774c1211412ff2927075490d35b137bb1de",
+    "tests/tools/time_difference_oracle_driver.cpp": "9cd8fcd248177fa50d2c0938a0470a53d88d74d33aa53c46ebe6c8f31823cd26",
+    "tests/tools/time_oracle_driver.cpp": "0ebf8468dd61b477f5036af3299355a740bb9b614a5264822bc9d786c3db8c55"
+  },
+  "sourceStableDuringAllValidation": true,
+  "frozenBaselineCommit": "6996d352a5bc173a7bf704bdbc8865242772f7da",
+  "frozenBaselineSha256": {
+    "docs/REQUIREMENTS.md": "6b179b30005cb98d6b1cc6b963ce33fa23a8825db9f10c99db3f6558382dffa0",
+    "docs/DESIGN.md": "8d5555bd334402e3bfb03f9382b4237344b281f8e8922130180cf21354cdbf6a",
+    "docs/DETAILED_DESIGN.md": "50db7f7f5f7734e9265254ae129b1ae87ca50b1d49722201df65a6eda590693a",
+    "docs/PERFORMANCE_TEST_PLAN.md": "aa4476e0b216315e238e50d8dbf66eff6f442c9c31ee6071a5028a2e084869fc"
+  },
+  "evidenceSha256": {
+    "docs/evidence/logs/p1-media-indexed-debug-configure.log": "afcea7b6fa8a7aa0750f32022c87822427b89bf3f07a2ec40fe65d0497d7c1fe",
+    "docs/evidence/logs/p1-media-indexed-debug-build.log": "d764828d5333a3c4b7d3796a5420a34963aa742bad4505c88136ce7aa7c87e64",
+    "docs/evidence/logs/p1-media-indexed-debug-ctest.log": "c87d0c0dfed3fb09ace69102fc5929718ee3ad62ab640a1cbd07bdd3d6d6440d",
+    "docs/evidence/logs/p1-media-indexed-release-configure.log": "4374c53c377027074fb3d31b823cd02843d490b86d02d75b0658c7d2fdb8ce86",
+    "docs/evidence/logs/p1-media-indexed-release-build.log": "6aabe853bd8380e2d29d29cead8f37a79e41538921e5d0613d8d0ed1bd431961",
+    "docs/evidence/logs/p1-media-indexed-release-ctest.log": "1e1d0a6b6ab0038c2098fcb27ad801991ede2780b29d08f923990b48d54f4613",
+    "docs/evidence/logs/p1-media-indexed-sanitizer-configure.log": "8c33556841f82690d0da2ccbff73e27870e2675c3eb6a9657bd1a3342f04001a",
+    "docs/evidence/logs/p1-media-indexed-sanitizer-build.log": "c4f1de138c01f11a55685425ff8e0b85ea74a50e2813f3215c6e07a0ba6edb6f",
+    "docs/evidence/logs/p1-media-indexed-sanitizer-ctest.log": "8c6f87a6cb797ddb3fb4b8c045efe920ef58e444b504835d849930007f10a4f0",
+    "docs/evidence/logs/p1-media-indexed-before-capacity-fix.log": "4d240ff63fb708bc6db924dc7e0699591f950ff61374c59ed0e872c865b587d7",
+    "docs/evidence/logs/p1-media-indexed-feasibility.log": "1c5d73411ef76615d18147af0752a7f1adcb661e2cbb767b3efc97629a0722ec",
+    "docs/evidence/logs/p1-media-indexed-feasibility-source.txt": "1c597516ad2e7b40d097cce4b92d27507703108ff83928910dc7af85bdd041d0"
+  },
+  "logNormalization": {
+    "rule": "Only extra LF blank lines at EOF removed; command text and output otherwise unchanged.",
+    "changedFiles": []
+  },
+  "notRun": [
+    "Windows 11/MSVC/SDK native build and runtime",
+    "Pinned Windows vcpkg dependency build",
+    "LeakSanitizer",
+    "Accelerated random-access seek and flush alignment",
+    "Verified common origin with audio priming/presentation evidence",
+    "Trusted final frame EndOfMedia boundary",
+    "Genuine missing/reversed-PTS media integration",
+    "Long-recording index/replay latency and process-memory performance",
+    "Full AT/PT product acceptance"
+  ]
+}

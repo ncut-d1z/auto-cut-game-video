@@ -1,6 +1,6 @@
 # 构建与 P1 验证
 
-本文件记录 P1 工程的操作方法。目标产品是 Windows 11 原生 C++ 应用；当前可构建公共核心、诊断入口和显式启用的本地只读媒体探测/CPU顺序解码模块。`acgv_bootstrap` 只提供版本与核心自检，尚不提供 Win32 GUI 或分析/导出工作流。
+本文件记录 P1 工程的操作方法。目标产品是 Windows 11 原生 C++ 应用；当前可构建公共核心、诊断入口和显式启用的本地只读媒体探测、CPU顺序解码、有预算元数据索引及从头重放模块。`acgv_bootstrap` 只提供版本与核心自检，尚不提供 Win32 GUI 或分析/导出工作流。
 
 完整的 P1-T02 还需要 FFmpeg/OpenCV 依赖 smoke、实际 Windows 11 的 Debug/Release 构建及运行证据。构建脚本存在、主机单元测试通过或依赖版本已写入清单，都不能单独使该任务完成。任务和实际结果见 [ROADMAP.md](ROADMAP.md)、[PROGRESS.md](PROGRESS.md)。
 
@@ -68,7 +68,7 @@ cmake --build --preset win11-x64-media-release
 ctest --preset win11-x64-media-release
 ```
 
-媒体 preset 打开 `ACGV_BUILD_DEPENDENCY_SMOKE` 与 `ACGV_BUILD_MEDIA`，启用 vcpkg `media-smoke` feature 和 `x64-windows` triplet，增加依赖 smoke、`acgv_media`、C API 合成夹具与 CTest `media.probe` / `media.decode`。只想使用 FFmpeg 媒体模块时可单独设置 `ACGV_BUILD_MEDIA=ON`、`ACGV_BUILD_DEPENDENCY_SMOKE=OFF`，不查找 OpenCV。库 smoke 与媒体集成仍需分别运行；原生 presets 尚待实际 Win11 验证。
+媒体 preset 打开 `ACGV_BUILD_DEPENDENCY_SMOKE` 与 `ACGV_BUILD_MEDIA`，启用 vcpkg `media-smoke` feature 和 `x64-windows` triplet，增加依赖 smoke、`acgv_media`、C API 合成夹具及七项媒体 CTest：`media.probe`、`media.decode`、`media.metadata`、`media.robustness`、`media.container_bounds`、`media.timeline`、`media.indexed_reader`。加上三项核心/启动检查和依赖 smoke，完整配置共11项。只想使用 FFmpeg 媒体模块时可单独设置 `ACGV_BUILD_MEDIA=ON`、`ACGV_BUILD_DEPENDENCY_SMOKE=OFF`，不查找 OpenCV。库 smoke 与媒体集成仍需分别运行；原生 presets 尚待实际 Win11 验证。
 
 ## 5. 非 Windows 主机的补充开发检查
 
@@ -86,7 +86,7 @@ ctest --preset portable-dev-release
 
 非 Windows 主机未设置 `ACGV_PORTABLE_DEV=ON` 时配置会被拒绝。这些 preset 只验证跨平台公共代码、错误/时间契约和诊断入口；不能据此关闭 Windows 11 平台门禁。若显式打开媒体 smoke，非 Windows 开发检查使用实际安装的 OpenCV CMake package 和 FFmpeg pkg-config 包，并应单独记录宿主版本，不能作为 Windows vcpkg lock 的验证。
 
-可选的 `scripts/verify_time_math.py` 配合 `tests/tools/time_oracle_driver.cpp` 提供独立任意精度数学核对；它不在默认构建/CTest 中，产品无 Python 运行依赖。实际执行命令、固定种子和结果见 [首批证据 §5](evidence/2026-12-08-p1-bootstrap.md)。
+可选的 `scripts/verify_time_math.py` / `scripts/verify_time_difference.py` 配合 `tests/tools/` 内对应驱动提供独立任意精度数学核对；它们不在默认构建/CTest 中，产品无 Python 运行依赖。实际执行命令、固定种子和结果见 [首批证据 §5](evidence/2026-12-08-p1-bootstrap.md) 和 [精确时间差证据](evidence/2026-12-08-p1-time-difference.md)。
 
 媒体模块可用 `portable-dev-media-debug/release`。在当前 Debian 13 宿主，先按 [DEPENDENCIES §5](DEPENDENCIES.md) 运行准备脚本、加载 `environment.sh`，再执行：
 
@@ -97,9 +97,25 @@ cmake --build --preset portable-dev-media-debug --parallel 2
 ctest --preset portable-dev-media-debug --verbose
 ```
 
-Release 换用对应 preset。当前媒体配置在此前八项基础上新增 `core.time_difference`，共九项。时间差增量先执行依赖关闭的core配置；完整媒体回归随索引集成另记，不沿用旧版本结果冒充新版本验证。可解码媒体夹具均为临时 C API 合成文件，容器单元测试另用手工明确字节结构；原始录像不是测试输入。夹具覆盖、转换限制及此前五项媒体ASan/UBSan命令见 [解码证据](evidence/2026-12-08-p1-media-decode.md)、[元数据证据](evidence/2026-12-08-p1-media-metadata.md)、[异常输入证据](evidence/2026-12-08-p1-media-robustness.md) 和 [测试说明](../tests/media/README.md)。
+Release 换用对应 preset。当前完整媒体配置为11项，包含新 `media.timeline` 和 `media.indexed_reader`；无媒体依赖的核心配置仍为3项。本次完整 Debug/Release 各11/11通过，ASan/UBSan为9/9（core两项、media七项，关闭bootstrap与依赖smoke），九条configure/build/ctest命令退出码均为0。Sanitizer使用 `ASAN_OPTIONS=detect_leaks=0`，未做LeakSanitizer，宿主第三方共享库未重新插桩；完整命令与结果见 [索引/重放证据](evidence/2026-12-08-p1-media-indexed.md)。可解码媒体夹具均为临时 C API 合成文件，容器单元测试另用手工明确字节结构；原始录像不是测试输入。此前覆盖和限制保留在 [解码证据](evidence/2026-12-08-p1-media-decode.md)、[元数据证据](evidence/2026-12-08-p1-media-metadata.md)、[异常输入证据](evidence/2026-12-08-p1-media-robustness.md) 及 [测试说明](../tests/media/README.md)。
 
 当前每次媒体打开会执行有界的容器声明/块头扫描；它读取头部并跳过不透明编码载荷，扫描成本随所检查元素数量增长。固定上限为1,048,576次头检查、1,048,576字节lacing头、4,096条轨道编号和64MiB重复Tracks比较位置（每位置读取两个副本）。超过任一上限返回ResourceExhausted。此为P1明确限制，尚未验证长录像打开耗时或设备自适应预算，不能从小夹具推导性能结论。
+
+### 5.1 共同原点、索引与从头重放
+
+已配置媒体构建后，可单独运行新增测试以定位问题；最终回归仍需执行完整 preset：
+
+```sh
+ctest --preset portable-dev-media-debug -R '^media\.(timeline|indexed_reader)$' --verbose
+```
+
+`TimelineOrigin` 从容器与全部普通音视频流的起点提示中选择最早精确候选，不依赖选定视频或导出音轨。它只返回 `Unknown` / `Provisional`，保存原始时间基与 O；相对时间调用精确差值运算后只舍入一次。改变原点必须使用同源、严格更高且与新元数据匹配的 timeline revision。
+
+`FrameIndexStore` 每页256条固定元数据，默认页分配预算64MiB、记录上限1,000,000；实际容量取两个限制中先达到者。页预算包含页内记录容量和链指针，不包含索引对象、单份源ID、分配器开销或调用方持有的像素，不是进程RSS上限。零预算允许建立空索引，首次需要记录时返回 `ResourceExhausted`；分配/校验失败不会提交新记录或补写前一帧边界。原始PTS、生产者质量和format epoch保留；缺失、矛盾、重复或倒退时间另列异常。只有紧邻可靠帧的较晚起点能补齐前帧末边界，duration始终是hint，正常EOF不补造最终边界。
+
+`IndexedVideoReader` 在索引接受后才返回帧，预算/取消/读取失败保持已接受前缀并进入相应终态。`replayFrame` 另开只读会话，从头逐帧核对接受过的FrameKey与format epoch，重放前后检查源快照；不改变顺序会话和已接受记录。整个对象及const查询/重放均采用单worker约定。元数据查询使用常量空间页定位hint支持前向访问；重放仍从头解码，加速随机seek尚未实现，也没有长录像性能结论。
+
+真实C API媒体已覆盖重复PTS、负PTS和显式多视频选流；本轮封装器会补写缺失PTS并拒绝逆序PTS，所以这两种异常目前只记录纯元数据契约测试，后续需另建真实媒体证据。可信共同原点、可信尾边界、音频priming和随机seek仍属P1-T05后续子项。
 
 ## 6. 记录与故障定位
 

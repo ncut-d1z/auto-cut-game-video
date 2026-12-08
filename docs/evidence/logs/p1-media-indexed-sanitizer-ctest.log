@@ -1,0 +1,237 @@
+COMMAND: ["ctest", "--test-dir", "build/portable-dev-media-sanitized", "--verbose", "--output-on-failure"]
+UpdateCTestConfiguration  from :/workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-sanitized/DartConfiguration.tcl
+Parse Config file:/workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-sanitized/DartConfiguration.tcl
+Test project /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-sanitized
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: core.contracts
+
+1: Test command: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-sanitized/acgv_core_tests
+1: Working Directory: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-sanitized
+1: Test timeout computed to be: 30
+1: PASS checked integer boundaries and exhaustive int8
+1: PASS exact rational timestamp comparison
+1: PASS timestamp rounding and representable range
+1: PASS half-open frame intervals
+1: PASS stable identity and missing metadata
+1: PASS result cancellation and ownership
+1: 6/6 test groups passed; 196788 assertions; 0 failed.
+1/9 Test #1: core.contracts ...................   Passed    0.25 sec
+test 2
+    Start 2: core.time_difference
+
+2: Test command: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-sanitized/acgv_time_difference_tests
+2: Working Directory: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-sanitized
+2: Test timeout computed to be: 30
+2: PASS exact cross-clock differences
+2: PASS round the complete difference once
+2: PASS extreme cancellation without false overflow
+2: PASS wide rational golden references
+2: PASS rounded int64 boundaries
+2: PASS invalid time bases and rounding
+2: 6/6 groups, 858 checks
+2/9 Test #2: core.time_difference .............   Passed    0.02 sec
+test 3
+    Start 3: media.probe
+
+3: Test command: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-sanitized/acgv_media_probe_tests
+3: Working Directory: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-sanitized
+3: Test timeout computed to be: 30
+3: [PASS] Matroska FFV1 / Unicode path / nonzero PTS / read only
+3: [PASS] MP4 MPEG4 / B-frame packet reordering / read only
+3: [PASS] Probe errors and cancellation
+3: Media test groups: 3 passed, 0 failed; 45 checks.
+3/9 Test #3: media.probe ......................   Passed    0.07 sec
+test 4
+    Start 4: media.decode
+
+4: Test command: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-sanitized/acgv_media_decode_tests
+4: Working Directory: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-sanitized
+4: Test timeout computed to be: 30
+4: [PASS] FFV1 CFR nonzero PTS / odd native dimensions / exact BGR / repeated EOF
+4: [PASS] FFV1 VFR / original PTS / exact pixels / retained buffers
+4: [PASS] MPEG4 B frames / decoder drain / display order / limited-range pixels
+4:   Authored SAR: stream=2/1, codec=0/1
+4: [PASS] 2:1 stream SAR / unchanged native raster and pixels
+4: [PASS] Persisted P3 / linear / PQ tags rejected without false EOF
+4:   Chroma-location edge differences: 192 BGR bytes.
+4: [PASS] LEFT/CENTER chroma positions affect edges, preserve constant colors
+4: [PASS] Independent reader sessions
+4: [PASS] Cancellation, output budget, and error/EOF separation
+4: [PASS] Changed input identity / OS sharing protection
+4: Media test groups: 9 passed, 0 failed; 640 checks.
+4/9 Test #4: media.decode .....................   Passed    0.15 sec
+test 5
+    Start 5: media.metadata
+
+5: Test command: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-sanitized/acgv_media_metadata_tests
+5: Working Directory: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-sanitized
+5: Test timeout computed to be: 30
+5: [matroska,webm @ 0x517000001580] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+5: Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+5: [matroska,webm @ 0x517000001c80] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+5: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+5: [matroska,webm @ 0x517000003500] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+5: Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+5: [matroska,webm @ 0x517000003c00] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+5: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+5: [matroska,webm @ 0x517000004300] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+5: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+5: [matroska,webm @ 0x517000004d80] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+5: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+5: [matroska,webm @ 0x517000005480] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+5: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+5: [matroska,webm @ 0x517000005f00] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+5: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+5: [matroska,webm @ 0x517000006600] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+5: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+5: [matroska,webm @ 0x517000007080] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+5: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+5: [matroska,webm @ 0x517000007780] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+5: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+5: [matroska,webm @ 0x517000007e80] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+5: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+5: [matroska,webm @ 0x517000008580] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+5: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+5: [matroska,webm @ 0x517000008c80] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+5: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+5: [matroska,webm @ 0x517000009380] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+5: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+5: [matroska,webm @ 0x517000009a80] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+5: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+5: [matroska,webm @ 0x51700000a180] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+5: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+5: [matroska,webm @ 0x51700000a880] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+5: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+5: [matroska,webm @ 0x51700000af80] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+5: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+5: [matroska,webm @ 0x51700000c800] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+5: Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+5: [matroska,webm @ 0x51700000cf00] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+5: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+5: [matroska,webm @ 0x51700000d600] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+5: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+5: [matroska,webm @ 0x51700000f200] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+5: Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+5: [matroska,webm @ 0x51700000f900] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+5: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+5: [matroska,webm @ 0x517000010000] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+5: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+5: [mov,mp4,m4a,3gp,3g2,mj2 @ 0x517000011500] stream 0, timescale not set
+5: [mov,mp4,m4a,3gp,3g2,mj2 @ 0x517000011880] stream 0, timescale not set
+5: [mov,mp4,m4a,3gp,3g2,mj2 @ 0x517000011c00] stream 0, timescale not set
+5: [mov,mp4,m4a,3gp,3g2,mj2 @ 0x517000012300] stream 0, timescale not set
+5: [mov,mp4,m4a,3gp,3g2,mj2 @ 0x517000012680] stream 0, timescale not set
+5: [mov,mp4,m4a,3gp,3g2,mj2 @ 0x517000013480] stream 0, timescale not set
+5: [mov,mp4,m4a,3gp,3g2,mj2 @ 0x517000013800] stream 0, timescale not set
+5: [mov,mp4,m4a,3gp,3g2,mj2 @ 0x517000013b80] stream 0, timescale not set
+5: [matroska,webm @ 0x517000015080] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+5: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+5: [matroska,webm @ 0x517000015780] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+5: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+5: [matroska,webm @ 0x517000015e80] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+5: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+5: [matroska,webm @ 0x517000016580] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+5: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+5: [matroska,webm @ 0x517000016c80] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+5: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+5: [PASS] six-stream MKV raw metadata and source identity
+5: [PASS] deterministic defaults and explicit ordinary-video selection
+5: [PASS] MP4 attached picture inventory and exclusion
+5: [PASS] raw MP4 display matrix and unsupported normalization
+5: [PASS] metadata budgets fail without partial inventory
+5: Media test groups: 5 passed, 0 failed; 396 checks.
+5/9 Test #5: media.metadata ...................   Passed    0.24 sec
+test 6
+    Start 6: media.robustness
+
+6: Test command: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-sanitized/acgv_media_robustness_tests
+6: Working Directory: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-sanitized
+6: Test timeout computed to be: 30
+6: [mp4 @ 0x517000005100] Starting second pass: moving the moov atom to the beginning of the file
+6: [PASS] exact BGR output budget excludes codec-private padding
+6: [PASS] finite Matroska truncation cannot become successful EOF
+6: [PASS] same-size Matroska SimpleBlock header damage cannot become successful EOF
+6: [PASS] faststart MP4 truncation cannot become successful EOF
+6: [PASS] valid unknown-size Matroska retains explicit scope uncertainty
+6: Media test groups: 5 passed, 0 failed; 342 checks.
+6/9 Test #6: media.robustness .................   Passed    0.13 sec
+test 7
+    Start 7: media.container_bounds
+
+7: Test command: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-sanitized/acgv_media_container_bounds_tests
+7: Working Directory: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-sanitized
+7: Test timeout computed to be: 30
+7: [PASS] ISO BMFF box sizes and opaque payload scope
+7: [PASS] EBML finite extents and unknown-size scope
+7: [PASS] Block headers, legal flags, and declared tracks
+7: [PASS] Identically recurring Tracks
+7: [PASS] Fixed and Xiph lacing boundaries
+7: [PASS] EBML signed lacing boundaries
+7: [PASS] Borrowed input arguments and cancellation
+7: [PASS] Header-work and track-inventory budgets
+7: [PASS] Lacing-header byte budget
+7: [PASS] Recurring Tracks comparison budget
+7: Media test groups: 10 passed, 0 failed; 9256 checks.
+7/9 Test #7: media.container_bounds ...........   Passed    1.92 sec
+test 8
+    Start 8: media.timeline
+
+8: Test command: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-sanitized/acgv_media_timeline_tests
+8: Working Directory: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-sanitized
+8: Test timeout computed to be: 30
+8: [matroska,webm @ 0x517000001580] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+8: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+8: [matroska,webm @ 0x517000001c80] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+8: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+8: [PASS] all ordinary A/V streams share an immutable provisional origin
+8: [PASS] unknown origins and explicit revision ownership
+8: [PASS] relative time uses exact subtraction and one rounding
+8: [PASS] ordered index preserves raw evidence and adjacent half-open boundaries
+8: [PASS] metadata-only timestamp anomalies remain explicit
+8: [PASS] page/record budgets and rejected appends preserve the accepted prefix
+8: [PASS] EOF, cancellation and failure have distinct completion states
+8: [PASS] real multistream offsets survive selected-video changes
+8: Media test groups: 8 passed, 0 failed; 147 checks.
+8/9 Test #8: media.timeline ...................   Passed    0.08 sec
+test 9
+    Start 9: media.indexed_reader
+
+9: Test command: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-sanitized/acgv_media_indexed_reader_tests
+9: Working Directory: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-sanitized
+9: Test timeout computed to be: 30
+9: [matroska,webm @ 0x51700001b280] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+9: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+9: [matroska,webm @ 0x51700001c080] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+9: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+9: [matroska,webm @ 0x51700001cb00] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+9: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+9: [matroska,webm @ 0x51700001d900] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+9: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+9: [PASS] real CFR indexing and independent replay preserve global identity
+9: [PASS] real VFR replay uses original PTS and authored frame pixels
+9: [PASS] real B-frame replay preserves presentation order through delayed EOF
+9: [PASS] real duplicate PTS remains distinguishable by indexed display identity
+9: [PASS] real negative PTS is retained without clamping
+9: [PASS] replay rejects missing, foreign, stale or altered frame keys
+9: [PASS] index-budget failure retains a replayable accepted prefix
+9: [PASS] replay and sequential cancellation have separate session effects
+9: [PASS] source change conflicts precede later damaged-container errors
+9: [PASS] explicit multistream choice survives independent replay with one common origin
+9: Media test groups: 10 passed, 0 failed; 755 checks.
+9/9 Test #9: media.indexed_reader .............   Passed    0.24 sec
+
+100% tests passed out of 9
+
+Label Time Summary:
+core           =   0.27 sec*proc (2 tests)
+integration    =   0.91 sec*proc (6 tests)
+media          =   2.83 sec*proc (7 tests)
+unit           =   2.27 sec*proc (4 tests)
+
+Total Test time (real) =   3.11 sec

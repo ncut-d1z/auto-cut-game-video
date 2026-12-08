@@ -191,6 +191,42 @@ std::int64_t tellFile(std::FILE* file) noexcept { return static_cast<std::int64_
 
 } // namespace
 
+Status verifySourceSnapshot(const MediaInfo& expected) {
+    if (expected.sourcePath.empty() || !expected.sourcePath.is_absolute()
+        || !expected.fileIdentity || !expected.lastModified) {
+        return makeError(ErrorCode::InvalidArgument, "A complete native source snapshot is required for indexed replay.");
+    }
+    FileSnapshot saved{expected.fileSize, expected.fileIdentity->volumeOrDevice,
+        expected.fileIdentity->fileIndexOrInode, 0, 0};
+#ifdef _WIN32
+    const auto* modified = std::get_if<WindowsFileModificationTime>(&*expected.lastModified);
+    if (expected.fileIdentity->kind != FileIdentityKind::WindowsVolumeFileIndex || modified == nullptr) {
+        return makeError(ErrorCode::InvalidArgument, "The source snapshot does not match the native Windows identity format.");
+    }
+    saved.modifiedHigh = modified->ticks100nsSince1601 >> 32U;
+    saved.modifiedLow = modified->ticks100nsSince1601 & 0xffffffffULL;
+    const bool local = localDiskPath(expected.sourcePath.native());
+#else
+    const auto* modified = std::get_if<UnixFileModificationTime>(&*expected.lastModified);
+    if (expected.fileIdentity->kind != FileIdentityKind::PosixDeviceInode || modified == nullptr
+        || modified->nanoseconds >= 1'000'000'000U) {
+        return makeError(ErrorCode::InvalidArgument, "The source snapshot does not match the native POSIX identity format.");
+    }
+    saved.modifiedHigh = static_cast<std::uint64_t>(modified->secondsSince1970);
+    saved.modifiedLow = modified->nanoseconds;
+    constexpr bool local = true;
+#endif
+    FileSnapshot current;
+    if (!local || !snapshotPath(expected.sourcePath, current) || current != saved) {
+        auto error = makeError(ErrorCode::Conflict,
+            "SourceChanged: the indexed source identity, size, or modification time changed or cannot be revalidated.");
+        error.sourceId = expected.sourceId.value();
+        error.fieldPath = "source.snapshot";
+        return error;
+    }
+    return success();
+}
+
 Error ffmpegError(ErrorCode code, const char* operation, int result) {
     std::array<char, AV_ERROR_MAX_STRING_SIZE> message{};
     if (av_strerror(result, message.data(), message.size()) < 0) {

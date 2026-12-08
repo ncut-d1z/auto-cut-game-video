@@ -76,7 +76,7 @@ endif()
 if(ACGV_BUILD_MEDIA)
     add_library(acgv_media STATIC
         src/media/container_bounds.cpp src/media/input.cpp src/media/metadata.cpp
-        src/media/probe.cpp src/media/reader.cpp)
+        src/media/probe.cpp src/media/reader.cpp src/media/timeline.cpp src/media/indexed_reader.cpp)
     add_library(acgv::media ALIAS acgv_media)
     target_link_libraries(acgv_media PUBLIC acgv::core PRIVATE acgv::ffmpeg)
     acgv_project_options(acgv_media)
@@ -118,8 +118,23 @@ if(ACGV_BUILD_MEDIA)
         acgv_project_options(acgv_media_container_bounds_tests)
         add_test(NAME media.container_bounds COMMAND acgv_media_container_bounds_tests)
         set_tests_properties(media.container_bounds PROPERTIES LABELS "unit;media" TIMEOUT 30)
+
+        add_executable(acgv_media_timeline_tests
+            tests/media/timeline_tests.cpp tests/media/metadata_fixture.cpp)
+        target_link_libraries(acgv_media_timeline_tests PRIVATE acgv::media acgv_media_fixtures acgv::ffmpeg)
+        acgv_project_options(acgv_media_timeline_tests)
+        add_test(NAME media.timeline COMMAND acgv_media_timeline_tests)
+        set_tests_properties(media.timeline PROPERTIES LABELS "unit;integration;media" TIMEOUT 30)
+
+        add_executable(acgv_media_indexed_reader_tests
+            tests/media/indexed_reader_tests.cpp tests/media/timeline_fixture.cpp
+            tests/media/metadata_fixture.cpp)
+        target_link_libraries(acgv_media_indexed_reader_tests PRIVATE acgv::media acgv_media_fixtures acgv::ffmpeg)
+        acgv_project_options(acgv_media_indexed_reader_tests)
+        add_test(NAME media.indexed_reader COMMAND acgv_media_indexed_reader_tests)
+        set_tests_properties(media.indexed_reader PROPERTIES LABELS "integration;media" TIMEOUT 30)
     endif()
-    set(ACGV_MEDIA_SCOPE "local-read-only-probe-and-sequential-cpu-decode")
+    set(ACGV_MEDIA_SCOPE "local-read-only-probe-sequential-cpu-decode-and-indexed-replay")
 else()
     set(ACGV_MEDIA_SCOPE "disabled")
 endif()

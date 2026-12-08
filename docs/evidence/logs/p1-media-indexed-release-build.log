@@ -1,0 +1,35 @@
+COMMAND: ["cmake", "--build", "--preset", "portable-dev-media-release", "--parallel", "2"]
+[1/34] Building CXX object CMakeFiles/acgv_core.dir/src/core/model.cpp.o
+[2/34] Building CXX object CMakeFiles/acgv_core.dir/src/core/time.cpp.o
+[3/34] Linking CXX static library libacgv_core.a
+[4/34] Building CXX object CMakeFiles/acgv_media.dir/src/media/input.cpp.o
+[5/34] Building CXX object CMakeFiles/acgv_media.dir/src/media/probe.cpp.o
+[6/34] Building CXX object CMakeFiles/acgv_media.dir/src/media/metadata.cpp.o
+[7/34] Building CXX object CMakeFiles/acgv_media.dir/src/media/timeline.cpp.o
+[8/34] Building CXX object CMakeFiles/acgv_media.dir/src/media/reader.cpp.o
+[9/34] Building CXX object CMakeFiles/acgv_bootstrap.dir/src/app/main.cpp.o
+[10/34] Building CXX object CMakeFiles/acgv_media.dir/src/media/indexed_reader.cpp.o
+[11/34] Building CXX object CMakeFiles/acgv_core_tests.dir/tests/core/core_tests.cpp.o
+[12/34] Linking CXX static library libacgv_media.a
+[13/34] Building CXX object CMakeFiles/acgv_time_difference_tests.dir/tests/core/time_difference_tests.cpp.o
+[14/34] Building CXX object CMakeFiles/acgv_media_probe_tests.dir/tests/media/probe_tests.cpp.o
+[15/34] Building CXX object CMakeFiles/acgv_media_decode_tests.dir/tests/media/decode_tests.cpp.o
+[16/34] Building CXX object CMakeFiles/acgv_media_metadata_tests.dir/tests/media/metadata_tests.cpp.o
+[17/34] Building CXX object CMakeFiles/acgv_media_robustness_tests.dir/tests/media/robustness_tests.cpp.o
+[18/34] Building CXX object CMakeFiles/acgv_media_container_bounds_tests.dir/tests/media/container_bounds_tests.cpp.o
+[19/34] Building CXX object CMakeFiles/acgv_media_timeline_tests.dir/tests/media/metadata_fixture.cpp.o
+[20/34] Building CXX object CMakeFiles/acgv_media_timeline_tests.dir/tests/media/timeline_tests.cpp.o
+[21/34] Building CXX object CMakeFiles/acgv_media_indexed_reader_tests.dir/tests/media/timeline_fixture.cpp.o
+[22/34] Building CXX object CMakeFiles/acgv_media_indexed_reader_tests.dir/tests/media/metadata_fixture.cpp.o
+[23/34] Linking CXX executable acgv_bootstrap
+[24/34] Linking CXX executable acgv_core_tests
+[25/34] Linking CXX executable acgv_time_difference_tests
+[26/34] Linking CXX executable acgv_dependency_smoke
+[27/34] Linking CXX executable acgv_media_probe_tests
+[28/34] Linking CXX executable acgv_media_decode_tests
+[29/34] Linking CXX executable acgv_media_metadata_tests
+[30/34] Building CXX object CMakeFiles/acgv_media_indexed_reader_tests.dir/tests/media/indexed_reader_tests.cpp.o
+[31/34] Linking CXX executable acgv_media_robustness_tests
+[32/34] Linking CXX executable acgv_media_container_bounds_tests
+[33/34] Linking CXX executable acgv_media_timeline_tests
+[34/34] Linking CXX executable acgv_media_indexed_reader_tests
