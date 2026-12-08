@@ -1,0 +1,281 @@
+{
+  "date": "2026-12-08",
+  "timezone": "Asia/Singapore",
+  "scope": "P1-T05-S01 exact cross-timebase timestamp difference; core-only supplemental Linux validation",
+  "baseCommit": "926ffa086cafa4c54a91e039a4bad1dd25edbb94",
+  "implementationCommit": "Same commit as this evidence; final inputs identified by source hashes.",
+  "environmentReference": "2026-12-08-p1-bootstrap.json",
+  "results": {
+    "Debug": {
+      "ctestPassed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "newGroups": 6,
+      "newChecks": 858,
+      "existingCoreGroups": 6,
+      "existingCoreChecks": 196788
+    },
+    "Release": {
+      "ctestPassed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "newGroups": 6,
+      "newChecks": 858,
+      "existingCoreGroups": 6,
+      "existingCoreChecks": 196788
+    },
+    "ASanUBSan": {
+      "coreTestsPassed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "leakDetection": "Disabled; not verified."
+    }
+  },
+  "oracles": {
+    "debug": {
+      "difference": {
+        "seed": 20261208,
+        "cases_by_category": {
+          "equivalent_cancellation": 10000,
+          "extreme_grid": 27000,
+          "full_range": 60000,
+          "invalid_rounding": 3,
+          "invalid_time_base": 90,
+          "nearby_cancellation": 10000,
+          "rounded_range_boundary": 240
+        },
+        "total_cases": 107333,
+        "mismatches": 0,
+        "oracle": "Python fractions.Fraction with arbitrary-precision integers",
+        "python": "3.12.16",
+        "driver_sha256": "31b55c1db5efb99e71f8ec4ed1a997e71a065830c0c61c1f111bf7e6fba5b29e",
+        "input_sha256": "1f0b93ae5f0b641d2d01d12b4d2f72fd25eab01d650f872449bed3e24142746f",
+        "result_sha256": "108ebaa9fce8d469f53503c8530a02feb6ec8c7645e895fd6093aa935f7b910d"
+      },
+      "existing": {
+        "seed": 44135,
+        "comparisons": 12000,
+        "rescale_inputs": 12000,
+        "rounding_modes_per_input": 5,
+        "total_cases": 72000,
+        "mismatches": 0,
+        "oracle": "Python fractions.Fraction with arbitrary-precision integers",
+        "input_sha256": "7a926e28094d6548a8700a7723b7c045f93b18e775bee08983cc21f1cc9a1d75",
+        "result_sha256": "48318032178aecb06548a452e3a116dcec83878cd851136728c5b140e7d95bc0"
+      }
+    },
+    "release": {
+      "difference": {
+        "seed": 20261208,
+        "cases_by_category": {
+          "equivalent_cancellation": 10000,
+          "extreme_grid": 27000,
+          "full_range": 60000,
+          "invalid_rounding": 3,
+          "invalid_time_base": 90,
+          "nearby_cancellation": 10000,
+          "rounded_range_boundary": 240
+        },
+        "total_cases": 107333,
+        "mismatches": 0,
+        "oracle": "Python fractions.Fraction with arbitrary-precision integers",
+        "python": "3.12.16",
+        "driver_sha256": "fc40c3b43c7eeb0e7a08ab3ddb02df37441c8f0183ca323568ec4db458be26ac",
+        "input_sha256": "1f0b93ae5f0b641d2d01d12b4d2f72fd25eab01d650f872449bed3e24142746f",
+        "result_sha256": "108ebaa9fce8d469f53503c8530a02feb6ec8c7645e895fd6093aa935f7b910d"
+      },
+      "existing": {
+        "seed": 44135,
+        "comparisons": 12000,
+        "rescale_inputs": 12000,
+        "rounding_modes_per_input": 5,
+        "total_cases": 72000,
+        "mismatches": 0,
+        "oracle": "Python fractions.Fraction with arbitrary-precision integers",
+        "input_sha256": "7a926e28094d6548a8700a7723b7c045f93b18e775bee08983cc21f1cc9a1d75",
+        "result_sha256": "48318032178aecb06548a452e3a116dcec83878cd851136728c5b140e7d95bc0"
+      }
+    }
+  },
+  "commands": [
+    {
+      "configuration": "debug",
+      "step": "configure",
+      "args": [
+        "cmake",
+        "--preset",
+        "portable-dev-debug"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/p1-time-difference/debug-configure.log"
+    },
+    {
+      "configuration": "debug",
+      "step": "build",
+      "args": [
+        "cmake",
+        "--build",
+        "--preset",
+        "portable-dev-debug",
+        "--parallel",
+        "2"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/p1-time-difference/debug-build.log"
+    },
+    {
+      "configuration": "debug",
+      "step": "ctest",
+      "args": [
+        "ctest",
+        "--preset",
+        "portable-dev-debug",
+        "--verbose"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/p1-time-difference/debug-ctest.log"
+    },
+    {
+      "configuration": "release",
+      "step": "configure",
+      "args": [
+        "cmake",
+        "--preset",
+        "portable-dev-release"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/p1-time-difference/release-configure.log"
+    },
+    {
+      "configuration": "release",
+      "step": "build",
+      "args": [
+        "cmake",
+        "--build",
+        "--preset",
+        "portable-dev-release",
+        "--parallel",
+        "2"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/p1-time-difference/release-build.log"
+    },
+    {
+      "configuration": "release",
+      "step": "ctest",
+      "args": [
+        "ctest",
+        "--preset",
+        "portable-dev-release",
+        "--verbose"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/p1-time-difference/release-ctest.log"
+    },
+    {
+      "configuration": "sanitizer",
+      "step": "configure",
+      "args": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build/portable-dev-time-sanitized",
+        "-G",
+        "Ninja",
+        "-DACGV_PORTABLE_DEV=ON",
+        "-DACGV_BUILD_MEDIA=OFF",
+        "-DACGV_BUILD_DEPENDENCY_SMOKE=OFF",
+        "-DACGV_BUILD_BOOTSTRAP=OFF",
+        "-DBUILD_TESTING=ON",
+        "-DACGV_WARNINGS_AS_ERRORS=ON",
+        "-DVCPKG_MANIFEST_MODE=OFF",
+        "-DCMAKE_BUILD_TYPE=Debug",
+        "-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer",
+        "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/p1-time-difference/sanitizer-configure.log"
+    },
+    {
+      "configuration": "sanitizer",
+      "step": "build",
+      "args": [
+        "cmake",
+        "--build",
+        "build/portable-dev-time-sanitized",
+        "--parallel",
+        "2"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/p1-time-difference/sanitizer-build.log"
+    },
+    {
+      "configuration": "sanitizer",
+      "step": "ctest",
+      "args": [
+        "ctest",
+        "--test-dir",
+        "build/portable-dev-time-sanitized",
+        "--verbose",
+        "--output-on-failure"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/validation/p1-time-difference/sanitizer-ctest.log",
+      "environment": {
+        "ASAN_OPTIONS": "detect_leaks=0",
+        "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
+      }
+    }
+  ],
+  "sourceSha256LfNormalized": {
+    "src/core/model.cpp": "85c9b8c5605a881b3e3b8d33d6a7a4092001f7489c3e0839f99698fc29097b2e",
+    "src/core/time.cpp": "7cf1f808a1cd9164047be02bc0b82f01e707110d51bc3a18717f70e7a5180e2d",
+    "include/acgv/core/resource.hpp": "48bb6f2bd38eb06d4254c2c7547838059918d442d7157e9edc83f3fa18ccf63d",
+    "include/acgv/core/error.hpp": "c0d684b3d6366aa27cc03b20f48b2b93a1f9ef1115e9fb4d08134c04ed40b45a",
+    "include/acgv/core/model.hpp": "53e4a0b4f0557ce2cc28447ebfcdb075af62f84752fd8ca785e5c5a92d5faed9",
+    "include/acgv/core/ids.hpp": "418f30de7d9eb25e6cf544ce15f83eb07e716a1e0c1857dfd9a501895103eb05",
+    "include/acgv/core/checked.hpp": "06ae7c65dd697ae1aeaf27e2ab07c557b944e78175869d984adec5e20885092d",
+    "include/acgv/core/result.hpp": "1539c2f7c3361798f52ee0e123f0ceb27cb8fae3f782282709bef1443a0496a6",
+    "include/acgv/core/cancellation.hpp": "9df7781ffb9ab7aa9f9a1d34acffbca153687f8da3b0b21f842661edfe420a2a",
+    "include/acgv/core/time.hpp": "274bdd5e1442b0fd492174f80c84754730335df6f06bf6d54ff7e8dba92a6ac0",
+    "CMakeLists.txt": "bd93c82e37a0edc30a58defda3085b07cb2456c69aa026dd3bb87478d403e327",
+    "CMakePresets.json": "b0c77b5a65832a02b39074abbbeb3cf696507216342f5313a73deb7d25fde2d4",
+    "cmake/ProjectOptions.cmake": "755a08a339fcd19366cafb28b38fc2d8083c7c026dbae4236a8c6bc17f7ddf60",
+    "tests/core/core_tests.cpp": "3dedde1e798afdf9f51ac45228752a652f825af5cc1676ba773cf8c7727f179a",
+    "tests/core/time_difference_tests.cpp": "7bee9b542b765638e31ff58f0adf63190254eb2b7cf3ca20cab46ac47ad523e0",
+    "tests/tools/time_difference_oracle_driver.cpp": "9cd8fcd248177fa50d2c0938a0470a53d88d74d33aa53c46ebe6c8f31823cd26",
+    "scripts/verify_time_difference.py": "69792fa220128ad52fd76891f39b6231eb4c37428019563e693edf35c0a256fc"
+  },
+  "sourceStableDuringAllValidation": true,
+  "frozenBaselineSha256": {
+    "docs/REQUIREMENTS.md": "6b179b30005cb98d6b1cc6b963ce33fa23a8825db9f10c99db3f6558382dffa0",
+    "docs/DESIGN.md": "8d5555bd334402e3bfb03f9382b4237344b281f8e8922130180cf21354cdbf6a",
+    "docs/DETAILED_DESIGN.md": "50db7f7f5f7734e9265254ae129b1ae87ca50b1d49722201df65a6eda590693a",
+    "docs/PERFORMANCE_TEST_PLAN.md": "aa4476e0b216315e238e50d8dbf66eff6f442c9c31ee6071a5028a2e084869fc"
+  },
+  "evidenceSha256": {
+    "docs/evidence/logs/p1-time-difference-debug-configure.log": "28e9741a2bff382a8543e48d23ae2e6c4845e9f7aa36050013b4faa138dfb127",
+    "docs/evidence/logs/p1-time-difference-debug-build.log": "890432ee1c42fc326655262664229c1d0eb7b5e13556d0ec524420d7d8feba36",
+    "docs/evidence/logs/p1-time-difference-debug-ctest.log": "c173a881f5f0970299e01eaf2564dc7fddeb997a995403aece4079d430e3f80b",
+    "docs/evidence/logs/p1-time-difference-release-configure.log": "bace7a18ab9050971001cc5806fa20398d30b27d0c88b0b1814723bdb6cc083a",
+    "docs/evidence/logs/p1-time-difference-release-build.log": "890432ee1c42fc326655262664229c1d0eb7b5e13556d0ec524420d7d8feba36",
+    "docs/evidence/logs/p1-time-difference-release-ctest.log": "3c6974d1bd2b059490b568a249088ed3bb4fe6d245cce2fe568007fb1418bc3c",
+    "docs/evidence/logs/p1-time-difference-sanitizer-configure.log": "c3658c4947b66937f7906d98a44c155d79e9949c2fe22c39a3f4b10bb908026f",
+    "docs/evidence/logs/p1-time-difference-sanitizer-build.log": "fb9c44018e47fead56ada502ecf1593915b60d793b1aae499ad7b482a1314242",
+    "docs/evidence/logs/p1-time-difference-sanitizer-ctest.log": "95060ff5099811bdbd85dad22ee3fa89f0e09b3a13df507c382fa25609d85dcf",
+    "docs/evidence/logs/p1-time-difference-debug-oracle-commands.log": "60086095952bcb65bb7a643fca5e4dd9a86b03a9772e31068cbc93f62dee42d8",
+    "docs/evidence/logs/p1-time-difference-debug-difference-oracle.json": "19d18dafebca21e6415bc7079738cccadd4bd268a4e3a7c32ce92745ce6e10f7",
+    "docs/evidence/logs/p1-time-difference-debug-existing-oracle.json": "9e2bb04f30274c4b3893365b5e81b3aaff4e55095ae0150a8c3bc2445431547c",
+    "docs/evidence/logs/p1-time-difference-release-oracle-commands.log": "f724d2212675205a1967c82b5c311cb44f37a8e01b56701ad0c0b321011c6473",
+    "docs/evidence/logs/p1-time-difference-release-difference-oracle.json": "5579c26cdd008c17a471845814b84962ce249b55096faa2d69539e36150232d2",
+    "docs/evidence/logs/p1-time-difference-release-existing-oracle.json": "9e2bb04f30274c4b3893365b5e81b3aaff4e55095ae0150a8c3bc2445431547c"
+  },
+  "notRun": [
+    "Full media configuration for this checkpoint",
+    "Windows 11/MSVC",
+    "LeakSanitizer",
+    "Full AT/PT acceptance"
+  ],
+  "logNormalization": "Only extra blank lines at EOF removed from the two oracle-command logs; command text and output unchanged."
+}

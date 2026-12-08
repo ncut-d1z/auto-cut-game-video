@@ -1,7 +1,7 @@
 # 项目开发进度
 
 - 项目：auto-cut-game-video
-- 文档版本：v0.7
+- 文档版本：v0.8
 - 初始化日期：2026-12-08
 - 最近更新：2026-12-08（Asia/Singapore）
 - 任务定义：[ROADMAP.md](ROADMAP.md)
@@ -12,12 +12,12 @@
 
 - 当前阶段：P0 文档准备完成；P1 工程基础及媒体验证已按用户指令开始。
 - 授权及基线：用户于 2026-12-08（Asia/Singapore）明确要求将 ROADMAP/PROGRESS 移至 docs、冻结四份文档并开始代码实现；DF-01-2026-12-08 为冻结基线（详见详细设计 §16.1）。冻结前 HEAD：[e3778477](https://github.com/ncut-d1z/auto-cut-game-video/commit/e3778477e12701595101ac14fc5eef7185717848)。首次冻结记录与本次文档迁移在同一提交，不填尚不存在的自指 SHA。
-- 当前实现：core、宿主依赖、探测/顺序解码、扩展媒体元数据和有限容器异常输入回归已有证据。精确BGR预算、截断/坏块头提前EOF及新检查误拒相同重复Tracks已修复；S02恢复DONE，S03宿主增量DONE。父任务仍未全部满足完成条件，分项见 §4.1。
+- 当前实现：新增精确跨时基时间差并完成单次舍入/抵消验证，P1-T05-S01完成，S02/S03接续；core、宿主依赖、探测/顺序解码、扩展媒体元数据和有限容器异常输入回归已有证据。精确BGR预算、截断/坏块头提前EOF及新检查误拒相同重复Tracks已修复；S02恢复DONE，S03宿主增量DONE。父任务仍未全部满足完成条件，分项见 §4.1。
 - P1～P8 实现/验证完成：0/40（0% 按任务数量）；P0 文档/过程完成 3/3。开始实施不等于任一软件任务完成或 AT 通过。
 - 实际验证宿主：Debian GNU/Linux 13 x86_64，GCC 14.2.0、CMake 4.5.1、Ninja 1.13.2；已补齐宿主 FFmpeg 7.1.5 / OpenCV 4.10 开发依赖并实际链接运行。未取得 Windows 11/MSVC/SDK/PowerShell 或 Windows vcpkg pin 的运行证据。环境、版本与命令见 [首批证据](evidence/2026-12-08-p1-bootstrap.md) 和 [依赖证据](evidence/2026-12-08-p1-dependencies.md)。
 - 下一步：P1-T05共同媒体原点/修订状态、有预算顺序索引、半开边界与从头重放定位，再验证随机seek和可信最终边界；Windows 11 原生环境/固定 vcpkg 独立补证。继续按用户要求小增量提交推送并回读核验。
 - 原始真实录像/模板：尚未指定，OP-01/02/03/08 保留；不阻止 P1/P2 合成工程工作。其他开放项见需求 §11。
-- 实际测试：最新Debug/Release各8/8 CTest通过；probe3组45检查、decode9组640检查、metadata5组396检查、robustness5组342检查、container_bounds10组9,256检查；core6组196,788检查。当前五项媒体ASan/UBSan全部通过；LeakSanitizer保持关闭未验证。此前 core oracle 为72,000项/0差异。完整 AT 状态保持需求矩阵，不把局部证据升级为全项 PASS。
+- 实际测试：本次core Debug/Release各3/3、新6组858检查、core ASan/UBSan2/2，新差值oracle各107,333项/0差异并重跑旧72,000项。此前媒体版本Debug/Release各8/8 CTest通过；probe3组45检查、decode9组640检查、metadata5组396检查、robustness5组342检查、container_bounds10组9,256检查；core6组196,788检查。该媒体版本五项媒体ASan/UBSan全部通过；LeakSanitizer保持关闭未验证。此前 core oracle 为72,000项/0差异。完整 AT 状态保持需求矩阵，不把局部证据升级为全项 PASS。
 
 ## 2. 状态定义及维护规则
 
@@ -37,7 +37,7 @@
 | 阶段 | 任务数 | DONE | 阶段状态 | 说明 |
 |---|---:|---:|---|---|
 | P0 | 3 | 3 | DONE | 四份文档已冻结为 DF-01-2026-12-08，实现授权已记录 |
-| P1 | 6 | 0 | IN_PROGRESS | 七个工程子项完成；宿主媒体元数据/异常回归通过，Win11和后续索引基准待补 |
+| P1 | 6 | 0 | IN_PROGRESS | 八个工程子项完成；新增精确时间差验证，原点/索引推进中，Win11待补 |
 | P2 | 5 | 0 | NOT_STARTED | 未开始，按路线图依赖推进 |
 | P3 | 5 | 0 | NOT_STARTED | 未开始，按路线图依赖推进 |
 | P4 | 6 | 0 | NOT_STARTED | 未开始，按路线图依赖推进 |
@@ -59,7 +59,7 @@
 | P1-T02 | 搭建最小 C++20 构建工程与依赖锁定 | IN_PROGRESS | 2026-12-08 | CMake/CTest/core 及固定依赖清单完成；宿主 Debug/Release 各 3/3 含依赖 smoke 通过；Win11/固定 vcpkg 实际构建待补 |
 | P1-T03 | 公共类型、错误/Result、时间/ID/资源所有权 | IN_PROGRESS | 2026-12-08 | 公共核心、6 组单测、独立 oracle 及 ASan/UBSan 通过；待 Win11/MSVC 同代码验证 |
 | P1-T04 | FFmpeg 探测、Unicode 只读路径、解码和帧转换 | IN_PROGRESS | 2026-12-08 | 探测/解码、元数据及[异常输入回归](evidence/2026-12-08-p1-media-robustness.md)在宿主通过；S01～S03完成，S04真实Win11待补；广泛尺寸/性能仍按后续专项验证 |
-| P1-T05 | 统一媒体原点、显示帧索引、seek 和 EOF 边界 | NOT_STARTED | 2026-12-08 | — |
+| P1-T05 | 统一媒体原点、显示帧索引、seek 和 EOF 边界 | IN_PROGRESS | 2026-12-08 | 从已同步926ffa0继续；受检时间差、原点候选/修订与有预算元数据索引开始实现，分项见§4.1 |
 | P1-T06 | 基础媒体基准与性能遥测 | NOT_STARTED | 2026-12-08 | — |
 | P2-T01 | GameProfile schema、模板资产及校验 | NOT_STARTED | 2026-12-08 | — |
 | P2-T02 | 源坐标、模板/搜索 ROI、尺度和空间映射 | NOT_STARTED | 2026-12-08 | — |
@@ -113,6 +113,11 @@
 | P1-T04-S02 | DONE | 保留首批证据与重新打开记录；精确BGR预算、有限容器截断和坏块头提前EOF均已修复，5组342检查及当前媒体ASan/UBSan通过；[修复证据](evidence/2026-12-08-p1-media-robustness.md) |
 | P1-T04-S03 | DONE | 元数据5组396检查，真实异常/unknown-size5组342检查，声明/块头/recurring/资源边界10组9,256检查；Debug/Release各8/8、媒体ASan/UBSan5/5；[元数据](evidence/2026-12-08-p1-media-metadata.md)、[异常证据及覆盖限制](evidence/2026-12-08-p1-media-robustness.md) |
 | P1-T04-S04 | BLOCKED | S03宿主增量完成；缺真实Windows11原生运行渠道和固定Windows依赖构建证据 |
+| P1-T05-S01 | DONE | 完整差值只舍入一次，core Debug/Release各3/3，新6组858检查；新Fraction oracle各107,333项/0差异、旧72,000项回归、core ASan/UBSan2/2；[证据](evidence/2026-12-08-p1-time-difference.md) |
+| P1-T05-S02 | IN_PROGRESS | S01已验证；原点候选/修订和有预算元数据索引实现集成中，可信原点/尾边界保留未知 |
+| P1-T05-S03 | NOT_STARTED | 待S02；顺序索引及从头重放定位 |
+| P1-T05-S04 | NOT_STARTED | 待S03；真实异常PTS/音频延迟/可信尾端及随机seek证据 |
+| P1-T05-S05 | BLOCKED | 缺真实Windows11原生渠道，且S04未完成 |
 
 ## 5. 人类决策、阻塞和交接
 
@@ -144,6 +149,8 @@
 元数据增量（2026-12-08，P1-T04-S03）：顺序解码检查点 [0c7a3e6](https://github.com/ncut-d1z/auto-cut-game-video/commit/0c7a3e6517707ffc7fbbafbb2c1fc074830a47e2) 已在开始时核对本地与远端一致。新增原始容器/流标签、codec/pixel/color、声道布局及未知状态、显示矩阵、文件身份/时间及有预算复制；六流MKV、PNG封面MP4及旋转夹具完成。最终Debug/Release各6/6，metadata5组396检查，0失败/跳过；10个编译输入全程未变。并行异常实验发现精确BGR预算误拒、截断和等长坏Block头可能提前EOF，S02从DONE重新打开为IN_PROGRESS，S03仍IN_PROGRESS；失败不被本次元数据通过掩盖。四份冻结文档未改，完整AT/OP状态不变；详见[元数据证据](evidence/2026-12-08-p1-media-metadata.md)。
 
 异常输入修复增量（2026-12-08，P1-T04-S02/S03）：元数据检查点 [4b30479](https://github.com/ncut-d1z/auto-cut-game-video/commit/4b304793eeba93bcca314b6ca5db72e0c6f89ef6) 已推送main，远端提交/树/21个改动blob回读一致并完成本地fast-forward。移除错误的BGR预算→解码器内部像素上限关联；加入只读有界容器声明/块头检查，保留unknown-size及未检查载荷/CRC的诊断。原四组实际失败变绿，新增合法unknown-size正例；独立审查又发现相同重复Tracks误拒，按RFC纠正生产代码及原错误测试期望，保留红→绿日志。最终Debug/Release各8/8、五项媒体ASan/UBSan5/5；robustness5组342检查，container_bounds10组9,256检查，23个编译输入全程未变。S02恢复DONE、S03→DONE；四份冻结文档未改、S04仍BLOCKED、完整AT/OP不变；详见[修复证据](evidence/2026-12-08-p1-media-robustness.md)。本增量与证据同提交，继续及时同步和回读。
+
+精确时间差增量（2026-12-08，P1-T05-S01）：从本地/远端一致且工作区干净的 [926ffa0](https://github.com/ncut-d1z/auto-cut-game-video/commit/926ffa086cafa4c54a91e039a4bad1dd25edbb94) 继续。新增标准整数宽中间量的subtractTimestamps，先精确相减再单次舍入；跨时基极值抵消不假溢出。core Debug/Release各3/3，新单测6组858检查，旧core6组196,788检查；独立Fraction新107,333项及旧72,000项均在两配置0差异，core ASan/UBSan2/2。17个最终输入未变，四份冻结文档未改；[证据](evidence/2026-12-08-p1-time-difference.md)。S01→DONE，S02开始集成；本检查点不声称新版本完整媒体验证，随后单独记录。
 
 后续每次会话/任务追加一条实际记录（以下为空模板，不是已执行结果）：
 

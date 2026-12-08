@@ -1,0 +1,54 @@
+UpdateCTestConfiguration  from :/workspace/scratch/57bac93d7062/auto-cut-game-video/DartConfiguration.tcl
+Test project /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-release
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: core.contracts
+
+1: Test command: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-release/acgv_core_tests
+1: Working Directory: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-release
+1: Test timeout computed to be: 30
+1: PASS checked integer boundaries and exhaustive int8
+1: PASS exact rational timestamp comparison
+1: PASS timestamp rounding and representable range
+1: PASS half-open frame intervals
+1: PASS stable identity and missing metadata
+1: PASS result cancellation and ownership
+1: 6/6 test groups passed; 196788 assertions; 0 failed.
+1/3 Test #1: core.contracts ...................   Passed    0.00 sec
+test 2
+    Start 2: core.time_difference
+
+2: Test command: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-release/acgv_time_difference_tests
+2: Working Directory: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-release
+2: Test timeout computed to be: 30
+2: PASS exact cross-clock differences
+2: PASS round the complete difference once
+2: PASS extreme cancellation without false overflow
+2: PASS wide rational golden references
+2: PASS rounded int64 boundaries
+2: PASS invalid time bases and rounding
+2: 6/6 groups, 858 checks
+2/3 Test #2: core.time_difference .............   Passed    0.00 sec
+test 3
+    Start 3: bootstrap.self_check
+
+3: Test command: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-release/acgv_bootstrap "--self-check"
+3: Working Directory: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-release
+3: Test timeout computed to be: 10
+3: Core startup self-check passed. Scope: portable developer validation (not Windows 11 acceptance).
+3/3 Test #3: bootstrap.self_check .............   Passed    0.00 sec
+
+100% tests passed out of 3
+
+Label Time Summary:
+bootstrap    =   0.00 sec*proc (1 test)
+core         =   0.01 sec*proc (2 tests)
+smoke        =   0.00 sec*proc (1 test)
+unit         =   0.01 sec*proc (2 tests)
+
+Total Test time (real) =   0.01 sec

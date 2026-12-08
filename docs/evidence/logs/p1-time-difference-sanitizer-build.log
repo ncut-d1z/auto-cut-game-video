@@ -1,0 +1,7 @@
+[1/7] Building CXX object CMakeFiles/acgv_core.dir/src/core/time.cpp.o
+[2/7] Building CXX object CMakeFiles/acgv_core.dir/src/core/model.cpp.o
+[3/7] Linking CXX static library libacgv_core.a
+[4/7] Building CXX object CMakeFiles/acgv_time_difference_tests.dir/tests/core/time_difference_tests.cpp.o
+[5/7] Linking CXX executable acgv_time_difference_tests
+[6/7] Building CXX object CMakeFiles/acgv_core_tests.dir/tests/core/core_tests.cpp.o
+[7/7] Linking CXX executable acgv_core_tests

@@ -17,7 +17,7 @@ namespace {
 }
 
 [[nodiscard]] Error timestampOverflow() {
-    return makeError(ErrorCode::InvalidArgument, "Rescaled timestamp does not fit int64 ticks.");
+    return makeError(ErrorCode::InvalidArgument, "Timestamp does not fit int64 ticks.");
 }
 
 [[nodiscard]] std::uint64_t magnitude(std::int64_t value) noexcept {
@@ -25,11 +25,13 @@ namespace {
     return value < 0 ? std::uint64_t{0} - unsignedValue : unsignedValue;
 }
 
-// Core is independent of FFmpeg, and MSVC does not provide __int128. Four
-// base-2^32 limbs suffice: |ticks| <= 2^63 and each positive int32 factor < 2^31,
-// so the largest numerator/cross product is strictly less than 2^125.
+// Core is independent of FFmpeg, and MSVC does not provide __int128. Each
+// absolute source cross product is < 2^125 (|ticks| <= 2^63, two positive int32
+// factors < 2^31). Subtraction can add their magnitudes, then multiply by the
+// destination denominator: the result is < 2^157. Its denominator is < 2^93.
+// Six base-2^32 limbs cover these intermediates without allocation.
 struct WideUnsigned {
-    std::array<std::uint32_t, 4> limbs{};
+    std::array<std::uint32_t, 6> limbs{};
 };
 
 void multiply(WideUnsigned& value, std::uint32_t factor) noexcept {
@@ -43,7 +45,9 @@ void multiply(WideUnsigned& value, std::uint32_t factor) noexcept {
 }
 
 [[nodiscard]] WideUnsigned product(std::uint64_t ticks, std::int32_t factor1, std::int32_t factor2) noexcept {
-    WideUnsigned value{{static_cast<std::uint32_t>(ticks), static_cast<std::uint32_t>(ticks >> 32U), 0, 0}};
+    WideUnsigned value{};
+    value.limbs[0] = static_cast<std::uint32_t>(ticks);
+    value.limbs[1] = static_cast<std::uint32_t>(ticks >> 32U);
     multiply(value, static_cast<std::uint32_t>(factor1));
     multiply(value, static_cast<std::uint32_t>(factor2));
     return value;
@@ -61,30 +65,115 @@ void multiply(WideUnsigned& value, std::uint32_t factor) noexcept {
     return std::strong_ordering::equal;
 }
 
+[[nodiscard]] WideUnsigned add(WideUnsigned lhs, WideUnsigned rhs) noexcept {
+    std::uint64_t carry = 0;
+    for (std::size_t index = 0; index < lhs.limbs.size(); ++index) {
+        const auto sum = static_cast<std::uint64_t>(lhs.limbs[index]) + rhs.limbs[index] + carry;
+        lhs.limbs[index] = static_cast<std::uint32_t>(sum);
+        carry = sum >> 32U;
+    }
+    return lhs; // The source cross-product sum is < 2^126.
+}
+
+// Precondition: lhs >= rhs. Unsigned subtraction below is deliberately modular;
+// the low limb and explicit borrow give the exact nonnegative wide difference.
+[[nodiscard]] WideUnsigned subtract(WideUnsigned lhs, WideUnsigned rhs) noexcept {
+    std::uint64_t borrow = 0;
+    for (std::size_t index = 0; index < lhs.limbs.size(); ++index) {
+        const auto left = static_cast<std::uint64_t>(lhs.limbs[index]);
+        const auto right = static_cast<std::uint64_t>(rhs.limbs[index]) + borrow;
+        lhs.limbs[index] = static_cast<std::uint32_t>(left - right);
+        borrow = left < right ? 1U : 0U;
+    }
+    return lhs;
+}
+
+void shiftInBit(WideUnsigned& value, std::uint32_t bit) noexcept {
+    for (auto& limb : value.limbs) {
+        const auto carry = limb >> 31U;
+        limb = (limb << 1U) | bit;
+        bit = carry;
+    }
+    // Used only on a remainder < denominator < 2^93, so no high bit is lost.
+}
+
 struct Quotient {
     std::uint64_t whole;
-    std::uint64_t remainder;
+    WideUnsigned remainder;
     bool overflow;
 };
 
-[[nodiscard]] Quotient divide(WideUnsigned numerator, std::uint64_t denominator) noexcept {
+[[nodiscard]] Quotient divide(WideUnsigned numerator, WideUnsigned denominator) noexcept {
     std::uint64_t whole = 0;
-    std::uint64_t remainder = 0;
-    for (int bit = 127; bit >= 0; --bit) {
-        const auto offset = static_cast<unsigned int>(bit);
+    WideUnsigned remainder{};
+    for (std::size_t bit = numerator.limbs.size() * 32U; bit > 0; --bit) {
+        const auto offset = bit - 1;
         const auto sourceBit = (numerator.limbs[offset / 32U] >> (offset % 32U)) & 1U;
-        // denominator is a product of two positive int32 components (< 2^62).
-        // remainder < denominator before the shift, so this cannot overflow.
-        remainder = (remainder << 1U) | sourceBit;
-        if (remainder >= denominator) {
-            remainder -= denominator;
-            if (bit >= 64) {
-                return Quotient{0, 0, true};
+        shiftInBit(remainder, sourceBit);
+        if (compare(remainder, denominator) >= 0) {
+            remainder = subtract(remainder, denominator);
+            if (offset >= 64U) {
+                return Quotient{0, {}, true};
             }
             whole |= std::uint64_t{1} << offset;
         }
     }
     return Quotient{whole, remainder, false};
+}
+
+[[nodiscard]] bool validRounding(Rounding rounding) noexcept {
+    switch (rounding) {
+    case Rounding::TowardZero:
+    case Rounding::Floor:
+    case Rounding::Ceil:
+    case Rounding::NearestAwayFromZero:
+    case Rounding::Exact:
+        return true;
+    default:
+        return false;
+    }
+}
+
+[[nodiscard]] Result<Timestamp> roundedTimestamp(WideUnsigned numerator, WideUnsigned denominator,
+    bool negative, Rational destination, Rounding rounding) {
+    const auto division = divide(numerator, denominator);
+    if (division.overflow) {
+        return timestampOverflow();
+    }
+
+    const auto limit = negative ? std::uint64_t{1} << 63U
+                               : static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max());
+    auto whole = division.whole;
+    if (whole > limit) {
+        return timestampOverflow();
+    }
+    const bool fractional = compare(division.remainder, {}) != 0;
+    if (rounding == Rounding::Exact && fractional) {
+        return makeError(ErrorCode::InvalidArgument, "Timestamp is not exactly representable in the destination time base.");
+    }
+
+    const bool increment = fractional
+        && ((rounding == Rounding::Floor && negative)
+            || (rounding == Rounding::Ceil && !negative)
+            || (rounding == Rounding::NearestAwayFromZero
+                && compare(division.remainder, subtract(denominator, division.remainder)) >= 0));
+    if (increment) {
+        if (whole == limit) {
+            return timestampOverflow();
+        }
+        ++whole;
+    }
+
+    std::int64_t ticks = 0;
+    if (negative && whole == (std::uint64_t{1} << 63U)) {
+        ticks = std::numeric_limits<std::int64_t>::min();
+    } else {
+        ticks = static_cast<std::int64_t>(whole);
+        if (negative) {
+            ticks = -ticks;
+        }
+    }
+    return Timestamp{ticks, destination};
 }
 
 } // namespace
@@ -114,58 +203,44 @@ Result<Timestamp> rescaleTimestamp(Timestamp source, Rational destination, Round
     if (!validTimeBase(source.timeBase) || !validTimeBase(destination)) {
         return invalidTimeBase();
     }
-    switch (rounding) {
-    case Rounding::TowardZero:
-    case Rounding::Floor:
-    case Rounding::Ceil:
-    case Rounding::NearestAwayFromZero:
-    case Rounding::Exact:
-        break;
-    default:
+    if (!validRounding(rounding)) {
         return makeError(ErrorCode::InvalidArgument, "Unknown timestamp rounding mode.");
     }
-
     const auto numerator = product(magnitude(source.ticks), source.timeBase.num, destination.den);
-    const auto denominator = static_cast<std::uint64_t>(source.timeBase.den)
-        * static_cast<std::uint64_t>(destination.num);
-    const auto division = divide(numerator, denominator);
-    if (division.overflow) {
-        return timestampOverflow();
-    }
+    const auto denominator = product(static_cast<std::uint64_t>(source.timeBase.den), destination.num, 1);
+    return roundedTimestamp(numerator, denominator, source.ticks < 0, destination, rounding);
+}
 
-    const bool negative = source.ticks < 0;
-    const auto limit = negative ? std::uint64_t{1} << 63U
-                               : static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max());
-    auto whole = division.whole;
-    if (whole > limit) {
-        return timestampOverflow();
+Result<Timestamp> subtractTimestamps(Timestamp lhs, Timestamp rhs, Rational destination, Rounding rounding) {
+    if (!validTimeBase(lhs.timeBase) || !validTimeBase(rhs.timeBase) || !validTimeBase(destination)) {
+        return invalidTimeBase();
     }
-    if (rounding == Rounding::Exact && division.remainder != 0) {
-        return makeError(ErrorCode::InvalidArgument, "Timestamp is not exactly representable in the destination time base.");
+    if (!validRounding(rounding)) {
+        return makeError(ErrorCode::InvalidArgument, "Unknown timestamp rounding mode.");
     }
-
-    const bool increment = division.remainder != 0
-        && ((rounding == Rounding::Floor && negative)
-            || (rounding == Rounding::Ceil && !negative)
-            || (rounding == Rounding::NearestAwayFromZero
-                && division.remainder >= denominator - division.remainder));
-    if (increment) {
-        if (whole == limit) {
-            return timestampOverflow();
-        }
-        ++whole;
-    }
-
-    std::int64_t ticks = 0;
-    if (negative && whole == (std::uint64_t{1} << 63U)) {
-        ticks = std::numeric_limits<std::int64_t>::min();
+    const auto left = product(magnitude(lhs.ticks), lhs.timeBase.num, rhs.timeBase.den);
+    const auto right = product(magnitude(rhs.ticks), rhs.timeBase.num, lhs.timeBase.den);
+    const bool leftNegative = lhs.ticks < 0;
+    const bool rightNegative = rhs.ticks < 0;
+    WideUnsigned difference{};
+    bool negative = false;
+    if (leftNegative != rightNegative) {
+        difference = add(left, right);
+        negative = leftNegative;
     } else {
-        ticks = static_cast<std::int64_t>(whole);
-        if (negative) {
-            ticks = -ticks;
+        const auto order = compare(left, right);
+        if (order > 0) {
+            difference = subtract(left, right);
+            negative = leftNegative;
+        } else if (order < 0) {
+            difference = subtract(right, left);
+            negative = !leftNegative;
         }
     }
-    return Timestamp{ticks, destination};
+    multiply(difference, static_cast<std::uint32_t>(destination.den));
+    const auto denominator = product(static_cast<std::uint64_t>(lhs.timeBase.den),
+        rhs.timeBase.den, destination.num);
+    return roundedTimestamp(difference, denominator, negative, destination, rounding);
 }
 
 Result<FrameInterval> makeFrameInterval(FrameIndex start, FrameIndex end) {

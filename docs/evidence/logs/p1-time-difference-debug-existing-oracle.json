@@ -1,0 +1,11 @@
+{
+  "seed": 44135,
+  "comparisons": 12000,
+  "rescale_inputs": 12000,
+  "rounding_modes_per_input": 5,
+  "total_cases": 72000,
+  "mismatches": 0,
+  "oracle": "Python fractions.Fraction with arbitrary-precision integers",
+  "input_sha256": "7a926e28094d6548a8700a7723b7c045f93b18e775bee08983cc21f1cc9a1d75",
+  "result_sha256": "48318032178aecb06548a452e3a116dcec83878cd851136728c5b140e7d95bc0"
+}

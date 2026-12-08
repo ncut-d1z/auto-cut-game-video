@@ -1,0 +1,19 @@
+{
+  "seed": 20261208,
+  "cases_by_category": {
+    "equivalent_cancellation": 10000,
+    "extreme_grid": 27000,
+    "full_range": 60000,
+    "invalid_rounding": 3,
+    "invalid_time_base": 90,
+    "nearby_cancellation": 10000,
+    "rounded_range_boundary": 240
+  },
+  "total_cases": 107333,
+  "mismatches": 0,
+  "oracle": "Python fractions.Fraction with arbitrary-precision integers",
+  "python": "3.12.16",
+  "driver_sha256": "31b55c1db5efb99e71f8ec4ed1a997e71a065830c0c61c1f111bf7e6fba5b29e",
+  "input_sha256": "1f0b93ae5f0b641d2d01d12b4d2f72fd25eab01d650f872449bed3e24142746f",
+  "result_sha256": "108ebaa9fce8d469f53503c8530a02feb6ec8c7645e895fd6093aa935f7b910d"
+}

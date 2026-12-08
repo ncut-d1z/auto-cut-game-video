@@ -33,6 +33,14 @@ enum class Rounding { TowardZero, Floor, Ceil, NearestAwayFromZero, Exact };
 // library sentinel (e.g. AV_NOPTS_VALUE) to an optional before calling core.
 [[nodiscard]] Result<Timestamp> rescaleTimestamp(Timestamp source, Rational destination, Rounding rounding);
 
+// Computes (lhs - rhs) in destination ticks, rounding the complete exact
+// difference once. Neither operand is rounded or required to fit separately in
+// destination ticks. Exact rejects quantization; only the final rounded result
+// must fit int64. All time bases and the rounding mode are validated even when
+// the difference is zero. The returned time base preserves destination as given.
+[[nodiscard]] Result<Timestamp> subtractTimestamps(
+    Timestamp lhs, Timestamp rhs, Rational destination, Rounding rounding);
+
 class FrameInterval {
 public:
     [[nodiscard]] FrameIndex start() const noexcept { return start_; }

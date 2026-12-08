@@ -50,7 +50,7 @@ ctest --preset win11-x64-release
 .\build\win11-x64-release\acgv_bootstrap.exe --self-check
 ```
 
-逐条检查退出码，前一条失败时先修复再继续；不得仅凭最后一条成功掩盖前面的失败。两个原生 preset 都构建 CPU 核心，且关闭 vcpkg manifest 安装和媒体 smoke。当前 CTest 注册 `core.contracts` 与 `bootstrap.self_check`；实际检查数量以测试程序输出为准。`BUILD_TESTING=OFF` 可只构建库/诊断入口，但不能作为测试通过证据。
+逐条检查退出码，前一条失败时先修复再继续；不得仅凭最后一条成功掩盖前面的失败。两个原生 preset 都构建 CPU 核心，且关闭 vcpkg manifest 安装和媒体 smoke。当前 CTest 注册 `core.contracts`、`core.time_difference` 与 `bootstrap.self_check`；实际检查数量以测试程序输出为准。`BUILD_TESTING=OFF` 可只构建库/诊断入口，但不能作为测试通过证据。
 
 这些原生 preset 可用于 Windows 编译环境；名称中的 `win11` 表示目标要求，不是运行环境检测结果。环境证明应来自上一节的实际报告及运行记录。
 
@@ -97,7 +97,7 @@ cmake --build --preset portable-dev-media-debug --parallel 2
 ctest --preset portable-dev-media-debug --verbose
 ```
 
-Release 换用对应 preset。此时 CTest 为 core、bootstrap、dependencies smoke、media probe、media decode、media metadata、media robustness、media container_bounds 八项。可解码媒体夹具均为临时 C API 合成文件，容器单元测试另用手工明确字节结构；原始录像不是测试输入。夹具覆盖、转换限制及最新五项媒体ASan/UBSan命令见 [解码证据](evidence/2026-12-08-p1-media-decode.md)、[元数据证据](evidence/2026-12-08-p1-media-metadata.md)、[异常输入证据](evidence/2026-12-08-p1-media-robustness.md) 和 [测试说明](../tests/media/README.md)。
+Release 换用对应 preset。当前媒体配置在此前八项基础上新增 `core.time_difference`，共九项。时间差增量先执行依赖关闭的core配置；完整媒体回归随索引集成另记，不沿用旧版本结果冒充新版本验证。可解码媒体夹具均为临时 C API 合成文件，容器单元测试另用手工明确字节结构；原始录像不是测试输入。夹具覆盖、转换限制及此前五项媒体ASan/UBSan命令见 [解码证据](evidence/2026-12-08-p1-media-decode.md)、[元数据证据](evidence/2026-12-08-p1-media-metadata.md)、[异常输入证据](evidence/2026-12-08-p1-media-robustness.md) 和 [测试说明](../tests/media/README.md)。
 
 当前每次媒体打开会执行有界的容器声明/块头扫描；它读取头部并跳过不透明编码载荷，扫描成本随所检查元素数量增长。固定上限为1,048,576次头检查、1,048,576字节lacing头、4,096条轨道编号和64MiB重复Tracks比较位置（每位置读取两个副本）。超过任一上限返回ResourceExhausted。此为P1明确限制，尚未验证长录像打开耗时或设备自适应预算，不能从小夹具推导性能结论。
 

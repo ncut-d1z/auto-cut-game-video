@@ -41,7 +41,8 @@ DEC-13/14 登记广泛分辨率兼容和默认 BALANCED，DEC-15 登记 Windows 
 
 - `acgv_core`：带类型的稳定 ID、错误与 Result、受检整数运算、精确有理数时间比较/换算、半开帧区间、可选 PTS/帧身份、取消与 RAII。
 - `acgv_bootstrap --version / --self-check`：只验证工程启动与真实 core API；尚未实现最终 Win32 GUI 或视频工作流。
-- `acgv_core_tests`：六组独立运行期检查，Release 中仍有效；最新补充宿主 Debug/Release 的 CTest 均通过 8/8（包含依赖 smoke 与五项媒体测试）。
+- `acgv_core_tests`：六组独立运行期检查，Release 中仍有效；此前媒体配置Debug/Release各8/8。当前新增精确时间差的core配置各3/3，完整媒体配置回归随索引集成更新。
+- `subtractTimestamps`：跨时基完整差值只舍入一次，极值先抵消、最终范围检查；无浮点或编译器专用128位整数依赖。新单测6组858检查，Debug/Release独立Fraction oracle各107,333项/0差异，原72,000项时间oracle回归通过。
 - `acgv_dependency_smoke`：实际通过 FFmpeg 五库链接、头文件/运行库版本核对、CPU OpenCV 模板定位与 PNG 无损往返；提供固定宿主开发包准备脚本和构建信息记录。
 - `acgv_media` / `probeMedia`：通过只读 custom AVIO 探测本地 MP4/MKV 的基础流信息、保留原始时间基/可选时间戳、验证显式选流，拒绝外部资源；C API 合成媒体的三组探测测试已通过。
 - `SequentialVideoReader`：CPU 顺序解码、原始/best-effort PTS、真实显示索引、独立BGR8帧、真实EOF与取消/错误区分；CFR/VFR/B帧、奇数尺寸、SAR、色彩负向、色度位置与输入变更共九组解码测试通过，媒体ASan/UBSan两项集成通过。

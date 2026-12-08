@@ -1,0 +1,75 @@
+$ g++ --version
+g++ (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+exit=0 elapsed_seconds=0.001
+
+$ g++ -std=c++20 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror -Iinclude -O3 -DNDEBUG src/core/time.cpp tests/core/time_difference_tests.cpp -o /workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/validation/time-difference/release/time_difference_tests
+exit=0 elapsed_seconds=1.362
+
+$ g++ -std=c++20 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror -Iinclude -O3 -DNDEBUG src/core/time.cpp tests/tools/time_difference_oracle_driver.cpp -o /workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/validation/time-difference/release/time_difference_oracle_driver
+exit=0 elapsed_seconds=1.229
+
+$ g++ -std=c++20 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror -Iinclude -O3 -DNDEBUG src/core/time.cpp src/core/model.cpp tests/core/core_tests.cpp -o /workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/validation/time-difference/release/core_tests_regression
+exit=0 elapsed_seconds=2.670
+
+$ g++ -std=c++20 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror -Iinclude -O3 -DNDEBUG src/core/time.cpp tests/tools/time_oracle_driver.cpp -o /workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/validation/time-difference/release/time_oracle_driver_regression
+exit=0 elapsed_seconds=0.989
+
+$ /workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/validation/time-difference/release/time_difference_tests
+PASS exact cross-clock differences
+PASS round the complete difference once
+PASS extreme cancellation without false overflow
+PASS wide rational golden references
+PASS rounded int64 boundaries
+PASS invalid time bases and rounding
+6/6 groups, 858 checks
+exit=0 elapsed_seconds=0.002
+
+$ /workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/validation/time-difference/release/core_tests_regression
+PASS checked integer boundaries and exhaustive int8
+PASS exact rational timestamp comparison
+PASS timestamp rounding and representable range
+PASS half-open frame intervals
+PASS stable identity and missing metadata
+PASS result cancellation and ownership
+6/6 test groups passed; 196788 assertions; 0 failed.
+exit=0 elapsed_seconds=0.003
+
+$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 scripts/verify_time_difference.py /workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/validation/time-difference/release/time_difference_oracle_driver
+{
+  "seed": 20261208,
+  "cases_by_category": {
+    "equivalent_cancellation": 10000,
+    "extreme_grid": 27000,
+    "full_range": 60000,
+    "invalid_rounding": 3,
+    "invalid_time_base": 90,
+    "nearby_cancellation": 10000,
+    "rounded_range_boundary": 240
+  },
+  "total_cases": 107333,
+  "mismatches": 0,
+  "oracle": "Python fractions.Fraction with arbitrary-precision integers",
+  "python": "3.12.16",
+  "driver_sha256": "fc40c3b43c7eeb0e7a08ab3ddb02df37441c8f0183ca323568ec4db458be26ac",
+  "input_sha256": "1f0b93ae5f0b641d2d01d12b4d2f72fd25eab01d650f872449bed3e24142746f",
+  "result_sha256": "108ebaa9fce8d469f53503c8530a02feb6ec8c7645e895fd6093aa935f7b910d"
+}
+exit=0 elapsed_seconds=1.175
+
+$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 scripts/verify_time_math.py /workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/validation/time-difference/release/time_oracle_driver_regression
+{
+  "seed": 44135,
+  "comparisons": 12000,
+  "rescale_inputs": 12000,
+  "rounding_modes_per_input": 5,
+  "total_cases": 72000,
+  "mismatches": 0,
+  "oracle": "Python fractions.Fraction with arbitrary-precision integers",
+  "input_sha256": "7a926e28094d6548a8700a7723b7c045f93b18e775bee08983cc21f1cc9a1d75",
+  "result_sha256": "48318032178aecb06548a452e3a116dcec83878cd851136728c5b140e7d95bc0"
+}
+exit=0 elapsed_seconds=0.555
