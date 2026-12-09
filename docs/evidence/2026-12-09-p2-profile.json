@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "gitCommit": "a2ac6b18a27e4dfd2313e9859c07e7300abf87b5",
+  "sourceCensusSha256": "9f7b805c7b544f4187ee0a9adb47353fda1d5fa32775006f62da1946cb3ff10c",
+  "sourceInputCount": 98,
+  "sourceUnchangedInAllConfigurations": true,
+  "productCommandExitCodes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "configurations": [
+    {
+      "name": "Debug",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "core.contracts",
+        "core.time_difference",
+        "bootstrap.self_check",
+        "dependencies.api_smoke",
+        "media.probe",
+        "media.source_fingerprint",
+        "media.decode",
+        "media.metadata",
+        "media.robustness",
+        "media.container_bounds",
+        "media.timeline",
+        "media.indexed_reader",
+        "media.frame_locator",
+        "media.locate",
+        "media.start_evidence",
+        "media.origin_adoption",
+        "media.timing_policy",
+        "media.end_boundary",
+        "media.timeline_evidence",
+        "profile.json_document",
+        "profile.template_asset",
+        "profile.contracts",
+        "diagnostics.process_metrics",
+        "benchmark.probe_decode"
+      ],
+      "jsonGroups": 7,
+      "jsonMixedRoundTrips": 256,
+      "assetGroups": 10,
+      "assetChecks": 1143,
+      "profileGroups": 12,
+      "profileChecks": 1083
+    },
+    {
+      "name": "Release",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "core.contracts",
+        "core.time_difference",
+        "bootstrap.self_check",
+        "dependencies.api_smoke",
+        "media.probe",
+        "media.source_fingerprint",
+        "media.decode",
+        "media.metadata",
+        "media.robustness",
+        "media.container_bounds",
+        "media.timeline",
+        "media.indexed_reader",
+        "media.frame_locator",
+        "media.locate",
+        "media.start_evidence",
+        "media.origin_adoption",
+        "media.timing_policy",
+        "media.end_boundary",
+        "media.timeline_evidence",
+        "profile.json_document",
+        "profile.template_asset",
+        "profile.contracts",
+        "diagnostics.process_metrics",
+        "benchmark.probe_decode"
+      ],
+      "jsonGroups": 7,
+      "jsonMixedRoundTrips": 256,
+      "assetGroups": 10,
+      "assetChecks": 1143,
+      "profileGroups": 12,
+      "profileChecks": 1083
+    },
+    {
+      "name": "Sanitized",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "core.contracts",
+        "core.time_difference",
+        "media.probe",
+        "media.source_fingerprint",
+        "media.decode",
+        "media.metadata",
+        "media.robustness",
+        "media.container_bounds",
+        "media.timeline",
+        "media.indexed_reader",
+        "media.frame_locator",
+        "media.locate",
+        "media.start_evidence",
+        "media.origin_adoption",
+        "media.timing_policy",
+        "media.end_boundary",
+        "media.timeline_evidence",
+        "profile.json_document",
+        "profile.template_asset",
+        "profile.contracts",
+        "diagnostics.process_metrics",
+        "benchmark.probe_decode"
+      ],
+      "jsonGroups": 7,
+      "jsonMixedRoundTrips": 256,
+      "assetGroups": 10,
+      "assetChecks": 1143,
+      "profileGroups": 12,
+      "profileChecks": 1083
+    }
+  ],
+  "date": "2026-12-09",
+  "timezone": "Asia/Singapore",
+  "taskStates": {
+    "P2-T01-S01": "DONE",
+    "P2-T01-S02": "DONE",
+    "P2-T01-S03": "BLOCKED",
+    "P2-T01": "IN_PROGRESS"
+  },
+  "startCommit": "7215674cad01e087651a46736101826e45137518",
+  "baselineCommit": "c06a563d23cc5beea562c4c48dea0adda8a75bd2",
+  "environment": {
+    "schemaVersion": 1,
+    "date": "2026-12-09",
+    "timezone": "Asia/Singapore",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "kernel": "6.18.64",
+    "architecture": "x86_64",
+    "osRelease": "PRETTY_NAME=\"Debian GNU/Linux 13 (trixie)\"\nNAME=\"Debian GNU/Linux\"\nVERSION_ID=\"13\"\nVERSION=\"13 (trixie)\"\nVERSION_CODENAME=trixie\nDEBIAN_VERSION_FULL=13.7\nID=debian\nHOME_URL=\"https://www.debian.org/\"\nSUPPORT_URL=\"https://www.debian.org/support\"\nBUG_REPORT_URL=\"https://bugs.debian.org/\"\n",
+    "zlibRuntime": "1.3.1",
+    "zlibLibraryName": "libz.so.1",
+    "nlohmannJson": "3.12.0",
+    "vcpkgBaseline": "a06f181f28277b10436c3d239af078d6d0c1bc32",
+    "dependencyFiles": {
+      "/usr/include/zlib.h": {
+        "bytes": 96885,
+        "sha256": "55190843e28bfeb23d0fc1afb7d067f4443462b42ad81515cc80872da71c95bf"
+      },
+      "/usr/include/zconf.h": {
+        "bytes": 16464,
+        "sha256": "44e543ff4514c7a9a01d648019c2c9a81d1105cbfa3c77f1faf6cd86eafa8abd"
+      },
+      "/usr/lib/x86_64-linux-gnu/libz.so.1.3.1": {
+        "bytes": 125376,
+        "sha256": "6c13931760210e8b391b63a337dfe4071346c4ad6e3827694edb7b6989bb16dd"
+      },
+      "artifacts/host-dependencies/nlohmann-json-3.12.0/include/nlohmann/json.hpp": {
+        "bytes": 953436,
+        "sha256": "aaf127c04cb31c406e5b04a63f1ae89369fccde6d8fa7cdda1ed4f32dfc5de63"
+      },
+      "artifacts/host-dependencies/nlohmann-json-3.12.0/LICENSE.MIT": {
+        "bytes": 1076,
+        "sha256": "46a65cffd1ea955132d95a8dd921640714a8d6b537d2e4e482d31145ae95b603"
+      }
+    },
+    "note": "Host dependency evidence; Windows vcpkg build and runtime unverified.",
+    "gcc": "g++ (Debian 14.2.0-19) 14.2.0",
+    "cmake": "cmake version 4.5.1",
+    "ninja": "1.13.0.git.kitware.jobserver-pipe-1",
+    "linkedLibraryApiVersions": {
+      "avformat": "61.7.103",
+      "avcodec": "61.19.101",
+      "avutil": "59.39.100",
+      "swscale": "8.3.100",
+      "swresample": "5.3.100",
+      "OpenCV": "4.10.0"
+    },
+    "apiVerificationSource": "debug/ctest.log dependencies.api_smoke: headers match runtime"
+  },
+  "archives": [
+    {
+      "path": "docs/evidence/p2-profile-final-builds.json",
+      "fileCount": 18,
+      "bytes": 238259,
+      "sha256": "306f8b84eaf5d7c5ee86c9f58697e924946689f7fa52f1fffa2f2102646c7ad6"
+    },
+    {
+      "path": "docs/evidence/p2-profile-development.json",
+      "fileCount": 19,
+      "bytes": 17093,
+      "sha256": "0b9509f2a190a8f725c99ecdf9c54301635a722baff11c882ba7c2eb1674a0cf"
+    }
+  ],
+  "implementationCheckpoint": "p2-profile-implementation-checkpoint.json",
+  "frozenBaseline": "6996d352a5bc173a7bf704bdbc8865242772f7da",
+  "limitations": [
+    "Windows 11/MSVC/SDK/PowerShell and Windows vcpkg build/runtime unverified.",
+    "Source provenance fields are preserved declarations; profile loading does not independently prove PNG capture from the referenced original frame.",
+    "Only noninterlaced 8-bit grayscale/RGB PNG without unqualified ancillary pixel semantics is supported.",
+    "Exact zero denominator rejection is not a calibrated low-texture threshold or full target ROI/scale/matching qualification.",
+    "Configuration is immutable in memory; GUI capture/editing and atomic project persistence belong to later tasks.",
+    "Linux sanitizer run disables LeakSanitizer and does not instrument external shared libraries.",
+    "Controlled JSON/raster/encoded budgets do not bound third-party allocations or total process RSS."
+  ],
+  "archivedFilesVerified": 49,
+  "frozenFiles": {
+    "docs/REQUIREMENTS.md": "6b179b30005cb98d6b1cc6b963ce33fa23a8825db9f10c99db3f6558382dffa0",
+    "docs/DESIGN.md": "8d5555bd334402e3bfb03f9382b4237344b281f8e8922130180cf21354cdbf6a",
+    "docs/DETAILED_DESIGN.md": "50db7f7f5f7734e9265254ae129b1ae87ca50b1d49722201df65a6eda590693a",
+    "docs/PERFORMANCE_TEST_PLAN.md": "aa4476e0b216315e238e50d8dbf66eff6f442c9c31ee6071a5028a2e084869fc"
+  }
+}

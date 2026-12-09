@@ -240,6 +240,8 @@ ctest --preset portable-dev-media-debug --verbose
 
 公开接口在 `include/acgv/profile/profile.hpp`：`parseGameProfile`/`serializeGameProfile`/`profileContentHash`负责有界严格schema及规范化；`freezeProfile`加载实际资产并取得独立只读快照；`copyProfile`/`reviseProfile`提供显式ID/revision与配置隔离。完整字段、缺省和来源格式见[PROFILE_SCHEMA](PROFILE_SCHEMA.md)。这一步不提供配置编辑GUI、磁盘原子保存或完整匹配流程。
 
+固定a2ac6b1的最终完整Debug/Release各24/24、ASan/UBSan22/22通过，98输入前后不变；新增JSON7组含256混合树、asset10组1143、profile12组1083。实际命令、失败修复及平台限制见[本轮证据](evidence/2026-12-09-p2-profile.md)。
+
 ## 6. 记录与故障定位
 
 每次共享验证至少记录：代码提交及工作区是否干净、OS/架构、编译器/SDK/CMake/Ninja 版本、preset、执行命令/退出码、CTest 的实际通过/失败/跳过数、原始日志位置及限制。Windows 11 必需运行证据缺失时，任务保持未完成，补充主机结果单列。

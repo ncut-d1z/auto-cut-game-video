@@ -1,7 +1,7 @@
 # 项目开发进度
 
 - 项目：auto-cut-game-video
-- 文档版本：v0.17
+- 文档版本：v0.18
 - 初始化日期：2026-12-08
 - 最近更新：2026-12-09（Asia/Singapore）
 - 任务定义：[ROADMAP.md](ROADMAP.md)
@@ -10,14 +10,14 @@
 
 ## 1. 当前快照
 
-- 当前阶段：P0 文档准备完成；P1 宿主工程保持已验证状态，P2-T01 配置与模板资产工程开始。
+- 当前阶段：P0完成；P1宿主工程保持已验证状态，P2-T01-S01/S02配置与模板资产宿主工程完成，真实Win11条件独立待补。
 - 授权及基线：用户于 2026-12-08（Asia/Singapore）明确要求将 ROADMAP/PROGRESS 移至 docs、冻结四份文档并开始代码实现；DF-01-2026-12-08 为冻结基线（详见详细设计 §16.1）。冻结前 HEAD：[e3778477](https://github.com/ncut-d1z/auto-cut-game-video/commit/e3778477e12701595101ac14fc5eef7185717848)。首次冻结记录与本次文档迁移在同一提交，不填尚不存在的自指 SHA。
-- 当前实现：P1-T06-S01宿主基准/遥测完成；`acgv_bench probe-decode`复用生产probe/CPU reader，保留原生快照SHA-256、逐次时间/CPU/RAM原始记录、预热/失败/取消与安全输出。五种合成尺寸Release各1+5次全部通过，完整证据见[当前基准记录](evidence/2026-12-09-p1-probe-decode.md)。既有P1-T05-S01～S04成果及更广codec边界保留，Windows11平台条件独立待补。
+- 当前实现：P2-T01-S01/S02完成严格GameProfile schema v1、精确来源、canonical hash、有界PNG/路径/hash/尺寸及IDAT校验、规范化不可变快照与revision/copy隔离；[当前证据](evidence/2026-12-09-p2-profile.md)固定a2ac6b1三配置验证。既有P1媒体、时间线、基准成果与支持边界保留。
 - P1～P8 实现/验证完成：0/40（0% 按任务数量）；P0 文档/过程完成 3/3。开始实施不等于任一软件任务完成或 AT 通过。
 - 实际验证宿主：Debian13 x86_64、GCC14.2.0、CMake4.5.1、Ninja1.13.0.git.kitware.jobserver-pipe-1、FFmpeg7.1.5 / OpenCV4.10。当前基准实际CPU基数为9个系统在线逻辑处理器，RAM口径及缺测见证据；不把系统值当容器配额。既有18个固定宿主包恢复记录保留。未取得Windows11/MSVC/SDK/PowerShell或Windows vcpkg pin运行证据，不能替代平台验收。
-- 当前检查点及下一步：7215674开工记录已推送回读；本增量提交可构建的P2-T01-S01/S02实现及[Debug检查点原始记录](evidence/p2-profile-implementation-checkpoint.json)，24/24通过。随后在该固定源码上重新执行Debug/Release/ASan矩阵，尚不提前标DONE；S03真实Win11阻塞，四份冻结文档不变。
+- 当前检查点及下一步：开工7215674、实现a2ac6b1已推送并远端回读；固定a2ac6b1完成最终Debug/Release/ASan矩阵，98输入不变，S01/S02→DONE。S03真实Win11保持BLOCKED；下一可独立工程为P2-T02源坐标、ROI、尺度及空间映射，按ROADMAP在开工时细分依赖与平台证据。继续小增量提交推送并回读。
 - 原始真实录像/模板：尚未指定，OP-01/02/03/08 保留；不阻止 P1/P2 合成工程工作。其他开放项见需求 §11。
-- 实际测试：开启benchmark的完整Debug/Release各21/21，ASan/UBSan19/19；九条configure/build/ctest均exit0，88份C++/CMake输入前后SHA一致。新增benchmark7组1730、fingerprint5组95、metrics4组75检查均通过；五尺寸共30轮、360帧、229资源样本（169 periodic），65份原始结果，独立验真11,590检查通过。CLI实际SIGINT/写入失败等5场景23检查、验真器13种拒绝另列。此前完整呈现审计18/18、18/18、16/16等历史结果保留；LeakSanitizer关闭，第三方共享库未重新插桩，完整AT状态不变。
+- 实际测试：本轮Debug/Release各24/24、ASan/UBSan22/22，0失败/跳过；九条产品configure/build/ctest均exit0，三配置clean-at-configure，98份C++/CMake输入前后相同。新增JSON7组含256次混合树round-trip、asset10组1143、profile12组1083检查在三配置通过，既有core/media/diagnostics/benchmark全回归。[原始矩阵](evidence/p2-profile-final-builds.json)如实保留辅助runner在测试成功后的后处理错误及修正，未更改源码或重跑结果。历史P1基准21/21、21/21、19/19与五尺寸矩阵保留；LSan关闭、外部库未插桩、Win11未测，完整AT状态不变。
 
 ## 2. 状态定义及维护规则
 
@@ -38,7 +38,7 @@
 |---|---:|---:|---|---|
 | P0 | 3 | 3 | DONE | 四份文档已冻结为 DF-01-2026-12-08，实现授权已记录 |
 | P1 | 6 | 0 | IN_PROGRESS | 18个工程子项为12 DONE、6 BLOCKED、0 IN_PROGRESS；宿主P1-T06-S01完成，真实Win11独立待补 |
-| P2 | 5 | 0 | IN_PROGRESS | P2-T01-S01/S02实现并完成Debug；固定源码Release/ASan待验证，S03真实Win11阻塞 |
+| P2 | 5 | 0 | IN_PROGRESS | P2-T01三个子项为2 DONE、1 BLOCKED；schema/资产/快照宿主工程已完成，真实Win11待补 |
 | P3 | 5 | 0 | NOT_STARTED | 未开始，按路线图依赖推进 |
 | P4 | 6 | 0 | NOT_STARTED | 未开始，按路线图依赖推进 |
 | P5 | 5 | 0 | NOT_STARTED | 未开始，按路线图依赖推进 |
@@ -61,7 +61,7 @@
 | P1-T04 | FFmpeg 探测、Unicode 只读路径、解码和帧转换 | IN_PROGRESS | 2026-12-08 | 探测/解码、元数据及[异常输入回归](evidence/2026-12-08-p1-media-robustness.md)在宿主通过；S01～S03完成，S04真实Win11待补；广泛尺寸/性能仍按后续专项验证 |
 | P1-T05 | 统一媒体原点、显示帧索引、seek 和 EOF 边界 | IN_PROGRESS | 2026-12-09 | 从已同步视频末边界基线67437c4继续；受限全普通A/V完整审计、VerifiedPresentationMinimum严格revision采用、PCM有效区间/最大末时刻通过[当前证据](evidence/2026-12-09-p1-timeline-evidence.md)，既有定位/异常/视频尾端回归。S01～S04宿主工程完成，S05真实Win11阻塞；更广codec语义保留后续兼容/导出范围 |
 | P1-T06 | 基础媒体基准与性能遥测 | IN_PROGRESS | 2026-12-09 | 实现4bb57dd；S01宿主基准/遥测、五尺寸Release重复及原始证据完成，S02真实Win11仍BLOCKED；[证据](evidence/2026-12-09-p1-probe-decode.md) |
-| P2-T01 | GameProfile schema、模板资产及校验 | IN_PROGRESS | 2026-12-09 | 7215674开工登记已推送；S01/S02已实现、Debug24/24，最终三配置矩阵待补；S03真实Win11阻塞 |
+| P2-T01 | GameProfile schema、模板资产及校验 | IN_PROGRESS | 2026-12-09 | 固定a2ac6b1：S01/S02宿主工程DONE，三配置24/24、24/24、22/22；S03真实Win11仍BLOCKED；[证据](evidence/2026-12-09-p2-profile.md) |
 | P2-T02 | 源坐标、模板/搜索 ROI、尺度和空间映射 | NOT_STARTED | 2026-12-08 | — |
 | P2-T03 | CPU 模板匹配、有效性检查和试匹配服务 | NOT_STARTED | 2026-12-08 | — |
 | P2-T04 | 缓存/工作区复用、等价分块与 CPU 微基准 | NOT_STARTED | 2026-12-08 | — |
@@ -127,11 +127,11 @@
 
 | 子项 | 状态 | 证据/下一步 |
 |---|---|---|
-| P2-T01-S01 | IN_PROGRESS | 从c06a563开始；严格JSON、typed schema、canonical hash、revision/copy及负向测试；缺省约定见[配置schema](PROFILE_SCHEMA.md) |
-| P2-T01-S02 | IN_PROGRESS | 已集成PNG/路径/hash/来源尺寸、IDAT展开检查、不可变快照及复制隔离；Debug通过，等待固定源码Release/ASan矩阵及S01关闭 |
+| P2-T01-S01 | DONE | 固定a2ac6b1严格JSON/schema、精确来源、缺省及未知扩展、canonical hash与revision/copy值语义，三配置全回归；JSON7组/256混合树，profile12组1083；[证据](evidence/2026-12-09-p2-profile.md) |
+| P2-T01-S02 | DONE | S01满足；实际PNG/安全路径/hash/逐引用尺寸、精确IDAT展开、预算/取消、规范化不可变快照及复制隔离；asset10组1143与profile集成在三配置通过，支持范围和后续匹配资格明确 |
 | P2-T01-S03 | BLOCKED | 缺真实Windows11/MSVC/SDK/PowerShell渠道；当前宿主运行不替代目标平台证据 |
 
-P2独立统计为0/3 DONE、2/3 IN_PROGRESS、0/3 NOT_STARTED、1/3 BLOCKED；不混入P1的18个子项，也不改变43项稳定父任务口径。
+P2独立统计为2/3 DONE、0/3 IN_PROGRESS、0/3 NOT_STARTED、1/3 BLOCKED；不混入P1的18个子项，也不改变43项稳定父任务口径。
 
 ## 5. 人类决策、阻塞和交接
 
@@ -147,6 +147,8 @@ P2独立统计为0/3 DONE、2/3 IN_PROGRESS、0/3 NOT_STARTED、1/3 BLOCKED；�
 这些为当前交接提示，不另建 OP 状态。P1 环境盘点已经启动，工具链/权限/设备以实际探测记录为准；缺失条件只阻塞对应子项，按 ROADMAP §2.2 说明缺口并继续可独立的工程工作。
 
 ## 6. 证据及执行记录
+
+GameProfile收尾（2026-12-09，P2-T01-S01/S02）：实现a2ac6b1已推送，远端提交/树/21个改动blob回读一致，本地干净fast-forward。固定该提交执行最终三配置，九条产品命令全部exit0；Debug/Release24/24、ASan/UBSan22/22，JSON7组含256混合树、asset10组1143、profile12组1083全部通过，98份输入前后相同。独立只读复核对照提交实际字节、三个census和原始日志，确认清洁配置来源和四冻结文件不变。辅助runner在测试完成后发生manifest路径拼接TypeError，原脚本/错误保留；单独finalizer修复后处理并重核已有记录/源码，exit0，无产品源码变更或测试重跑。S01/S02→DONE，S03真实Win11仍BLOCKED；[完整证据](evidence/2026-12-09-p2-profile.md)及两份原始归档保留全部范围和限制。下一独立工程为P2-T02，父任务/平台/AT统计不越级关闭。
 
 GameProfile实现检查点（2026-12-09，P2-T01-S01/S02）：严格JSON/schema、精确来源、canonical hash、revision/copy及不可变PNG快照已集成；固定JSON3.12.0，新增有界zlib IDAT校验。完整Debug24/24，JSON7组含256混合树round-trip、asset10组1143、profile12组1083检查通过。初次严格编译的临时路径引用警告、首次23/24中的Mat构造测试夹具错误均保留；独立20,000层extensions复现旧序列化exit-11，预算前无复制预检后返回ResourceExhausted/exit0；贴边ROI、typed尺度规范化、zlib展开/尾部风险已补必要回归。98份C++/CMake输入与本次编译census一致；[机器记录及原始日志](evidence/p2-profile-implementation-checkpoint.json)随实现提交。此刻S01/S02仍IN_PROGRESS，下一步固定源码三配置矩阵。
 
@@ -235,8 +237,8 @@ GameProfile开工（2026-12-09，P2-T01）：从本地/远端一致的c06a563继
 
 ## 7. 本轮交接结论
 
-P1宿主基础媒体、时间线审计及probe-decode基准已有独立证据，最新完整检查点c06a563已推送并回读；P1子项为12 DONE、6 BLOCKED。当前继续P2-T01，按新定义的S01/S02推进严格GameProfile schema、PNG资产、来源关联、不可变快照及复制隔离；先完成合法草稿与任务级检查的区分，不把后续ROI映射、匹配或GUI标为已实现。
+P1宿主媒体、时间线与probe-decode基准已有独立证据；本轮从c06a563推进P2-T01，开工7215674及实现a2ac6b1均已推送回读。严格schema、精确来源、canonical hash、安全PNG/IDAT/尺寸/预算及规范化不可变快照、revision/copy隔离完成。固定a2ac6b1最终Debug/Release24/24、ASan/UBSan22/22，98源码输入未变，独立审查通过；S01/S02按已登记宿主条件DONE。
 
-本轮开工先登记基线和缺省规则，再执行独立负向用例及完整宿主Debug/Release/ASan回归，按用户授权及时提交推送并远端核验。所有新结果以本轮实际证据为准，历史21/21、21/21、19/19不冒充新代码结果。
+下一可执行工作是P2-T02源坐标、模板/搜索ROI、尺度及空间映射。开工时按ROADMAP细分已满足工程依赖的宿主实现与目标平台证据，覆盖归一化/锚定ROI四组合、独立NATIVE/MAX_FIT阶段、奇数/超宽/有效区域、源bbox与FrameKey保持；不把本轮配置校验或精确退化检查当作这些后续映射/完整匹配能力。
 
-真实Windows11/MSVC/vcpkg验证渠道仍缺，P2-T01-S03及既有平台子项保持BLOCKED；P1～P8父任务仍0/40。四份冻结规范、43项稳定父任务及完整AT/OP口径不变，无需再次请求冻结或实现授权。
+P1的18个子项仍12 DONE/6 BLOCKED；P2-T01三个子项为2 DONE/1 BLOCKED。真实Windows11/MSVC/vcpkg渠道仍缺，P2-T01-S03及既有平台子项保持BLOCKED、父P2-T01仍IN_PROGRESS；P1～P8父任务0/40。四份冻结规范、43项稳定父任务及完整AT/OP口径不变，继续按用户授权及时提交推送，无需再次请求冻结或实现授权。

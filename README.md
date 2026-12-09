@@ -41,7 +41,7 @@ DEC-13/14 登记广泛分辨率兼容和默认 BALANCED，DEC-15 登记 Windows 
 
 ## 首批代码
 
-新增 `acgv::profile`：严格JSON与schema v1、精确来源元数据、canonical内容hash、相对PNG资产校验和不可变配置快照；支持合法草稿、显式revision修订及复制隔离。字段和边界见[PROFILE_SCHEMA](docs/PROFILE_SCHEMA.md)，当前实际验证进度见[PROGRESS](docs/PROGRESS.md)。
+新增 `acgv::profile`：严格JSON与schema v1、精确来源元数据、canonical内容hash、相对PNG资产/IDAT展开校验和规范化不可变配置快照；支持合法草稿、显式revision修订及复制隔离。P2-T01-S01/S02宿主子项已完成：固定a2ac6b1的Debug/Release24/24、ASan/UBSan22/22通过，98源码输入不变；JSON7组含256混合树、asset10组1143、profile12组1083检查通过。字段见[PROFILE_SCHEMA](docs/PROFILE_SCHEMA.md)，[完整证据](docs/evidence/2026-12-09-p2-profile.md)记录支持范围；下一工程为P2-T02坐标/ROI/尺度映射，真实Win11仍独立待补。
 
 新增 `acgv_bench probe-decode` 基准入口、进程CPU/RAM原始采样、绑定原生只读文件快照的SHA-256以及五尺寸合成生成器；用法与度量边界见 [BENCHMARK.md](docs/BENCHMARK.md)。P1-T06-S01宿主子项已完成：Debug/Release21/21、ASan/UBSan19/19，五尺寸Release各1+5次、65份原始结果及11,590项独立检查通过；[当前基准证据](docs/evidence/2026-12-09-p1-probe-decode.md)保留全部实际口径和限制。真实Win11独立待补。
 
@@ -71,7 +71,7 @@ DEC-13/14 登记广泛分辨率兼容和默认 BALANCED，DEC-15 登记 Windows 
 
 上一完整呈现审计检查点，完整媒体配置Debug/Release各18/18项CTest通过；ASan/UBSan通过16/16项（core两项、media十四项，关闭bootstrap与依赖smoke）。九条configure/build/ctest命令均退出0，75份源码/构建输入前后一致；新增 `media.timeline_evidence` 十组346检查及全部既有测试在三配置通过。此前 `media.end_boundary` 也是十组346，二者为不同测试套件。LeakSanitizer关闭未验证，宿主第三方共享库未重新插桩；视频末边界17/17、17/17、15/15及更早结果保留为历史证据。
 
-P1-T05-S04与P1-T06-S01已完成各自宿主工程合同，证据范围分别见完整呈现审计与probe-decode基准记录。P1的18个工程子项为12 DONE、6 BLOCKED；当前已开始P2-T01配置及模板资产工程，细分及状态见[ROADMAP](docs/ROADMAP.md)与[PROGRESS](docs/PROGRESS.md)。真实Windows11条件仍独立阻塞，43项稳定父任务口径不变；更广codec、匹配和导出验收继续按后续任务补齐。
+P1-T05-S04与P1-T06-S01已完成各自宿主工程合同，证据范围分别见完整呈现审计与probe-decode基准记录。P1的18个工程子项为12 DONE、6 BLOCKED；P2-T01的两个宿主子项现已完成，下一为P2-T02坐标/ROI/尺度工程，细分及状态见[ROADMAP](docs/ROADMAP.md)与[PROGRESS](docs/PROGRESS.md)。真实Windows11条件仍独立阻塞，43项稳定父任务口径不变；更广codec、匹配和导出验收继续按后续任务补齐。
 
 实际测试环境为 Linux/GCC。既有 `collectStartEvidence` 保留 FFmpeg 解码观察的诊断用途，精确样本运算不会恢复解复用时已丢失的原生精度：真实 CodecDelay 1ns/10000ns 可被量化成零，±1ns padding可变成零样本，±354167ns可变成17样本。新只读句柄的资格检查拒绝这些采用请求；±375000ns在48kHz下精确对应18样本，属于受限正例。超大整数 padding 的32位截断压力输入单独标为不受支持的结构测试，不作为合法 priming 支持声明。
 

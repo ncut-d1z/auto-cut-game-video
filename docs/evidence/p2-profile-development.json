@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "description": "Earlier independent JSON/PNG and CMake/dependency checks. Source versions and counts differ from the final fixed commit; this archive does not replace final integrated evidence. LSan ptrace failure is retained, no leak-check claim.",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "artifacts/host-dependencies/nlohmann-json-3.12.0/prepared.json",
+      "bytes": 952,
+      "sha256": "c5b2addd1dbcd0ac0ac3b33d08eecfa68980bae8c2de5e9b10a57c14716f7f50",
+      "encoding": "utf-8",
+      "content": "{\n  \"schemaVersion\": 1,\n  \"name\": \"nlohmann-json\",\n  \"version\": \"3.12.0\",\n  \"license\": \"MIT\",\n  \"vcpkgBaseline\": \"a06f181f28277b10436c3d239af078d6d0c1bc32\",\n  \"vcpkgPortVersion\": 2,\n  \"release\": \"https://github.com/nlohmann/json/releases/tag/v3.12.0\",\n  \"vcpkgPortManifest\": \"https://github.com/microsoft/vcpkg/blob/a06f181f28277b10436c3d239af078d6d0c1bc32/ports/nlohmann-json/vcpkg.json\",\n  \"files\": [\n    {\n      \"name\": \"header\",\n      \"path\": \"include/nlohmann/json.hpp\",\n      \"url\": \"https://raw.githubusercontent.com/nlohmann/json/v3.12.0/single_include/nlohmann/json.hpp\",\n      \"size\": 953436,\n      \"sha256\": \"aaf127c04cb31c406e5b04a63f1ae89369fccde6d8fa7cdda1ed4f32dfc5de63\"\n    },\n    {\n      \"name\": \"license\",\n      \"path\": \"LICENSE.MIT\",\n      \"url\": \"https://raw.githubusercontent.com/nlohmann/json/v3.12.0/LICENSE.MIT\",\n      \"size\": 1076,\n      \"sha256\": \"46a65cffd1ea955132d95a8dd921640714a8d6b537d2e4e482d31145ae95b603\"\n    }\n  ]\n}\n"
+    },
+    {
+      "path": "artifacts/validation/profile-cmake/core-configure.log",
+      "bytes": 735,
+      "sha256": "51fe9fb0f39df3ee285a80d1eff4e4de31fb6e0452f2f071a4ee0ed4688778dc",
+      "encoding": "utf-8",
+      "content": "-- The CXX compiler identification is GNU 14.2.0\n-- Detecting CXX compiler ABI info\n-- Detecting CXX compiler ABI info - done\n-- Check for working CXX compiler: /usr/bin/c++ - skipped\n-- Detecting CXX compile features\n-- Detecting CXX compile features - done\n-- Performing Test CMAKE_HAVE_LIBC_PTHREAD\n-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success\n-- Found Threads: TRUE\n-- Building core; media scope: disabled; profiles: OFF; full workflow and GUI pending.\n-- Build success does not establish Windows 11 runtime or release acceptance.\n-- Configuring done (0.4s)\n-- Generating done (0.0s)\n-- Build files have been written to: /workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/validation/profile-cmake/core-configure\n"
+    },
+    {
+      "path": "artifacts/validation/profile-cmake/profiles-no-smoke-configure.log",
+      "bytes": 1326,
+      "sha256": "339869f987e438d81bffaf258fe50fdf9114e20dc763642473361fb373adcad2",
+      "encoding": "utf-8",
+      "content": "-- The CXX compiler identification is GNU 14.2.0\n-- Detecting CXX compiler ABI info\n-- Detecting CXX compiler ABI info - done\n-- Check for working CXX compiler: /usr/bin/c++ - skipped\n-- Detecting CXX compile features\n-- Detecting CXX compile features - done\n-- Performing Test CMAKE_HAVE_LIBC_PTHREAD\n-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success\n-- Found Threads: TRUE\n-- Found PkgConfig: /usr/bin/pkg-config (found version \"1.8.1\")\n-- Checking for modules 'libavformat;libavcodec;libavutil;libswscale;libswresample'\n--   Found libavformat, version 61.7.103\n--   Found libavcodec, version 61.19.101\n--   Found libavutil, version 59.39.100\n--   Found libswscale, version 8.3.100\n--   Found libswresample, version 5.3.100\n-- Found OpenCV: /workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr (found version \"4.10.0\") found components: core imgproc imgcodecs\n-- Building core; media scope: local-read-only-probe-sequential-cpu-decode-and-indexed-replay; profiles: ON; full workflow and GUI pending.\n-- Build success does not establish Windows 11 runtime or release acceptance.\n-- Configuring done (0.4s)\n-- Generating done (0.0s)\n-- Build files have been written to: /workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/validation/profile-cmake/profiles-no-smoke-configure\n"
+    },
+    {
+      "path": "artifacts/validation/profile-cmake/profiles-require-media.log",
+      "bytes": 401,
+      "sha256": "350b2fdaa10d6d4f8d8784aeec82cfd53efcf99adf5cd09d195a57df6c740aca",
+      "encoding": "utf-8",
+      "content": "-- The CXX compiler identification is GNU 14.2.0\n-- Detecting CXX compiler ABI info\n-- Detecting CXX compiler ABI info - done\n-- Check for working CXX compiler: /usr/bin/c++ - skipped\n-- Detecting CXX compile features\n-- Detecting CXX compile features - done\n-- Configuring incomplete, errors occurred!\nCMake Error at CMakeLists.txt:20 (message):\n  ACGV_BUILD_PROFILES requires ACGV_BUILD_MEDIA=ON.\n\n\n"
+    },
+    {
+      "path": "artifacts/validation/profile-cmake/results.json",
+      "bytes": 2074,
+      "sha256": "dcc380fb17cf2cc142c25cf1811a027605e948e21bfacf8bab0dc88203536899",
+      "encoding": "utf-8",
+      "content": "[\n  {\n    \"name\": \"core-configure\",\n    \"command\": [\n      \"/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/build-tools/python/cmake/data/bin/cmake\",\n      \"-S\",\n      \"/workspace/scratch/57bac93d7062/auto-cut-game-video\",\n      \"-G\",\n      \"Ninja\",\n      \"-DACGV_PORTABLE_DEV=ON\",\n      \"-DCMAKE_MAKE_PROGRAM=/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/build-tools/python/bin/ninja\",\n      \"-B\",\n      \"/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/validation/profile-cmake/core-configure\"\n    ],\n    \"returncode\": 0\n  },\n  {\n    \"name\": \"profiles-require-media\",\n    \"command\": [\n      \"/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/build-tools/python/cmake/data/bin/cmake\",\n      \"-S\",\n      \"/workspace/scratch/57bac93d7062/auto-cut-game-video\",\n      \"-G\",\n      \"Ninja\",\n      \"-DACGV_PORTABLE_DEV=ON\",\n      \"-DCMAKE_MAKE_PROGRAM=/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/build-tools/python/bin/ninja\",\n      \"-B\",\n      \"/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/validation/profile-cmake/profiles-require-media\",\n      \"-DACGV_BUILD_PROFILES=ON\",\n      \"-DACGV_BUILD_MEDIA=OFF\"\n    ],\n    \"returncode\": 1\n  },\n  {\n    \"name\": \"profiles-no-smoke-configure\",\n    \"command\": [\n      \"/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/build-tools/python/cmake/data/bin/cmake\",\n      \"-S\",\n      \"/workspace/scratch/57bac93d7062/auto-cut-game-video\",\n      \"-G\",\n      \"Ninja\",\n      \"-DACGV_PORTABLE_DEV=ON\",\n      \"-DCMAKE_MAKE_PROGRAM=/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/build-tools/python/bin/ninja\",\n      \"-B\",\n      \"/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/validation/profile-cmake/profiles-no-smoke-configure\",\n      \"-DACGV_BUILD_PROFILES=ON\",\n      \"-DACGV_BUILD_MEDIA=ON\",\n      \"-DACGV_BUILD_DEPENDENCY_SMOKE=OFF\",\n      \"-DOpenCV_DIR=/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu/cmake/opencv4\"\n    ],\n    \"returncode\": 0\n  }\n]\n"
+    },
+    {
+      "path": "artifacts/validation/profile-cmake/target-preflight.json",
+      "bytes": 291,
+      "sha256": "db072b1ba22524829f504ac14a15f8964cbf3716dd80f900e5d9f7e71e44ede0",
+      "encoding": "utf-8",
+      "content": "{\n  \"configuredProfileSourceCount\": 7,\n  \"transitiveJsonIncludesAreSystem\": true,\n  \"profileTestNames\": [\n    \"profile.json_document\",\n    \"profile.template_asset\",\n    \"profile.contracts\"\n  ],\n  \"smokeOffPreserved\": true,\n  \"vcpkgBaselineUnchanged\": true,\n  \"builtOrExecutedTests\": false\n}\n"
+    },
+    {
+      "path": "artifacts/validation/profile-json/build-debug.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoding": "utf-8",
+      "content": ""
+    },
+    {
+      "path": "artifacts/validation/profile-json/build-release.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoding": "utf-8",
+      "content": ""
+    },
+    {
+      "path": "artifacts/validation/profile-json/dependency-preparation-results.json",
+      "bytes": 3492,
+      "sha256": "be432e8d2648bbfcee9c8629b2f5c66ca2d03ff6b6511876c979b5782ebba8ec",
+      "encoding": "utf-8",
+      "content": "[\n  {\n    \"args\": [],\n    \"returncode\": 0,\n    \"stdout\": \"Prepared nlohmann/json 3.12.0 (MIT): /workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/nlohmann-json-3.12.0\\nVerified header SHA-256: aaf127c04cb31c406e5b04a63f1ae89369fccde6d8fa7cdda1ed4f32dfc5de63\\nCMake option: -DACGV_JSON_INCLUDE_DIR=/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/nlohmann-json-3.12.0/include\\n\",\n    \"stderr\": \"\"\n  },\n  {\n    \"args\": [\n      \"--output-dir\",\n      \"/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/validation/profile-json/prepare-json-d_v92v7w/prepared\",\n      \"--header-file\",\n      \"/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/nlohmann-json-3.12.0/include/nlohmann/json.hpp\",\n      \"--license-file\",\n      \"/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/nlohmann-json-3.12.0/LICENSE.MIT\"\n    ],\n    \"returncode\": 0,\n    \"stdout\": \"Prepared nlohmann/json 3.12.0 (MIT): /workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/validation/profile-json/prepare-json-d_v92v7w/prepared\\nVerified header SHA-256: aaf127c04cb31c406e5b04a63f1ae89369fccde6d8fa7cdda1ed4f32dfc5de63\\nCMake option: -DACGV_JSON_INCLUDE_DIR=/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/validation/profile-json/prepare-json-d_v92v7w/prepared/include\\n\",\n    \"stderr\": \"\"\n  },\n  {\n    \"args\": [\n      \"--output-dir\",\n      \"/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/validation/profile-json/prepare-json-d_v92v7w/prepared\",\n      \"--header-file\",\n      \"/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/nlohmann-json-3.12.0/include/nlohmann/json.hpp\",\n      \"--license-file\",\n      \"/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/nlohmann-json-3.12.0/LICENSE.MIT\"\n    ],\n    \"returncode\": 1,\n    \"stdout\": \"\",\n    \"stderr\": \"Unable to prepare pinned JSON dependency: Pinned size/SHA-256 verification failed: /workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/validation/profile-json/prepare-json-d_v92v7w/prepared/include/nlohmann/json.hpp\\n\"\n  },\n  {\n    \"args\": [\n      \"--output-dir\",\n      \"/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/validation/profile-json/prepare-json-d_v92v7w/rejected\",\n      \"--header-file\",\n      \"/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/validation/profile-json/prepare-json-d_v92v7w/bad.hpp\",\n      \"--license-file\",\n      \"/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/nlohmann-json-3.12.0/LICENSE.MIT\"\n    ],\n    \"returncode\": 1,\n    \"stdout\": \"\",\n    \"stderr\": \"Unable to prepare pinned JSON dependency: Pinned size/SHA-256 verification failed: /workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/validation/profile-json/prepare-json-d_v92v7w/bad.hpp\\n\"\n  },\n  {\n    \"args\": [\n      \"--header-file\",\n      \"/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/nlohmann-json-3.12.0/include/nlohmann/json.hpp\"\n    ],\n    \"returncode\": 2,\n    \"stdout\": \"\",\n    \"stderr\": \"usage: prepare_profile_json_dependency.py [-h] [--output-dir OUTPUT_DIR]\\n                                          [--header-file HEADER_FILE]\\n                                          [--license-file LICENSE_FILE]\\nprepare_profile_json_dependency.py: error: --header-file and --license-file must be supplied together for offline preparation.\\n\"\n  }\n]\n"
+    },
+    {
+      "path": "artifacts/validation/profile-json/source-census.json",
+      "bytes": 651,
+      "sha256": "f508b82ff1cac66e95d9be92c0b9381c0669438e3bb664dfbcd777881d07d002",
+      "encoding": "utf-8",
+      "content": "[\n  {\n    \"path\": \"include/acgv/profile/json_document.hpp\",\n    \"sha256\": \"2915272894e2beff1f1ff18563ecfd9f0d1f944093ad44c913829028af590374\",\n    \"bytes\": 1907\n  },\n  {\n    \"path\": \"src/profile/json_document.cpp\",\n    \"sha256\": \"01f1f47a9d45d69646043d2995c55149aed678192b35db91593367892c86f3a0\",\n    \"bytes\": 14618\n  },\n  {\n    \"path\": \"tests/profile/json_document_tests.cpp\",\n    \"sha256\": \"7e08f07d75a8eb078ca875eaab4e6feec218a5781d47b7dc9aafd8d4f6829b15\",\n    \"bytes\": 12532\n  },\n  {\n    \"path\": \"scripts/prepare_profile_json_dependency.py\",\n    \"sha256\": \"12282ff6a92a7b07ab53cd3d42ab893c6e4d62604c9767aaa45d0eb011ca8221\",\n    \"bytes\": 5223\n  }\n]\n"
+    },
+    {
+      "path": "artifacts/validation/profile-json/test-debug.log",
+      "bytes": 76,
+      "sha256": "4a06573b6d36835333b10990c8bbdd76ff422e29ad8687ea2e030f92a2a71397",
+      "encoding": "utf-8",
+      "content": "JSON document: 7 test groups passed (including 256 mixed-tree round-trips).\n"
+    },
+    {
+      "path": "artifacts/validation/profile-json/test-release.log",
+      "bytes": 76,
+      "sha256": "4a06573b6d36835333b10990c8bbdd76ff422e29ad8687ea2e030f92a2a71397",
+      "encoding": "utf-8",
+      "content": "JSON document: 7 test groups passed (including 256 mixed-tree round-trips).\n"
+    },
+    {
+      "path": "artifacts/validation/template-assets/asan-build.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoding": "utf-8",
+      "content": ""
+    },
+    {
+      "path": "artifacts/validation/template-assets/asan-no-leaks-test.log",
+      "bytes": 496,
+      "sha256": "1be723edd3e29fcd5c951890973a5431606633b9862c710246ee4b179dbe7bf9",
+      "encoding": "utf-8",
+      "content": "libpng error: IDAT: invalid window size (libpng)\n[PASS] portable UTF-8 PNG paths\n[PASS] actual gray and RGB PNG raster fidelity\n[PASS] immutable sharing and independent source lifetime\n[PASS] canonical request and exact resource budgets\n[PASS] unqualified PNG pixel semantics\n[PASS] safe nonpixel metadata\n[PASS] PNG framing CRC ordering and decode errors\n[PASS] bounded huge IHDR preflight\n[PASS] native readonly path boundary and cancellation\nMedia test groups: 9 passed, 0 failed; 823 checks.\n"
+    },
+    {
+      "path": "artifacts/validation/template-assets/asan-test.log",
+      "bytes": 268,
+      "sha256": "e4733fc081e935bd4745c5537f089cab73e57bfa6dbe1c2ad19df7e31451a38a",
+      "encoding": "utf-8",
+      "content": "libpng error: IDAT: invalid window size (libpng)\n==5==LeakSanitizer has encountered a fatal error.\n==5==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1\n==5==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)\n"
+    },
+    {
+      "path": "artifacts/validation/template-assets/build.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoding": "utf-8",
+      "content": ""
+    },
+    {
+      "path": "artifacts/validation/template-assets/snapshot-build.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoding": "utf-8",
+      "content": ""
+    },
+    {
+      "path": "artifacts/validation/template-assets/source.sha256",
+      "bytes": 399,
+      "sha256": "26d080b5781f56e70e6f8724207e5400adab2e294aae2fa2713f95ad01a03731",
+      "encoding": "utf-8",
+      "content": "2a868f79cbd9e768a06d9c09835ad1e46d5448e40ed6f379ac708f47b523458f  include/acgv/profile/template_asset.hpp\n086aa8e5a04fa6f3bc333258b98dae3f4bc594fc232f13a7a7692f26067e2c94  src/profile/template_asset.cpp\n6360aa01eb81b4925f192f50c60a86a52b38a5a2dfef54e77f40dd646f94f648  tests/profile/template_asset_tests.cpp\nd48ba58c0bb5e6b5dd34869599651aa6b140cc365dcaa1919169c9df668ed669  src/profile/snapshot.cpp\n"
+    },
+    {
+      "path": "artifacts/validation/template-assets/test.log",
+      "bytes": 496,
+      "sha256": "c039d03bb280bc6342c478aaad1e39c4e3b73d5d7fd1f14be9efbb26ef06ebf7",
+      "encoding": "utf-8",
+      "content": "libpng error: IDAT: invalid window size (libpng)\n[PASS] portable UTF-8 PNG paths\n[PASS] actual gray and RGB PNG raster fidelity\n[PASS] immutable sharing and independent source lifetime\n[PASS] canonical request and exact resource budgets\n[PASS] unqualified PNG pixel semantics\n[PASS] safe nonpixel metadata\n[PASS] PNG framing CRC ordering and decode errors\n[PASS] bounded huge IHDR preflight\n[PASS] native readonly path boundary and cancellation\nMedia test groups: 9 passed, 0 failed; 893 checks.\n"
+    }
+  ]
+}
