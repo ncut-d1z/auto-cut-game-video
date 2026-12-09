@@ -1,9 +1,12 @@
 #pragma once
 
 #include "acgv/core/result.hpp"
+#include "acgv/core/time.hpp"
 
 #include <cstdint>
 #include <cstdio>
+#include <functional>
+#include <optional>
 #include <stop_token>
 #include <string>
 
@@ -35,6 +38,31 @@ struct MatroskaTimingReport {
     std::string reason{};
 };
 
+struct MatroskaVideoBlockTiming {
+    // Ordinal counts raw video Blocks, not presumed decoded display frames.
+    // The caller must establish the one-Block/one-frame correspondence.
+    std::uint64_t ordinal{};
+    std::uint64_t trackNumber{};
+    // Offset of the A1 Block or A3 SimpleBlock element header, not AVPacket.pos.
+    std::uint64_t physicalBlockOffset{};
+    Timestamp start{0, {1, 1}};
+    std::optional<Timestamp> explicitDuration{};
+    bool unlaced{false};
+};
+
+using MatroskaVideoBlockVisitor = std::function<Status(const MatroskaVideoBlockTiming&)>;
+
+struct MatroskaVideoTailReport {
+    MatroskaTimingReport timing{};
+    bool qualified{false};
+    std::uint64_t videoBlockCount{};
+    std::optional<Timestamp> lastStart{};
+    std::optional<Timestamp> lastExplicitDuration{};
+    std::optional<Timestamp> endExclusive{};
+    std::optional<std::uint64_t> lastBlockOffset{};
+    std::string reason{};
+};
+
 // Internal, read-only qualification for an already identified Matroska/WebM
 // ordinary file. The caller serializes access and verifies its native source
 // snapshot before and after the call. No AVIO cache/state is changed.
@@ -60,5 +88,28 @@ struct MatroskaTimingReport {
 // IoError. Seeking may clear a preexisting FILE EOF indicator.
 [[nodiscard]] Result<MatroskaTimingReport> inspectMatroskaTiming(
     std::FILE* borrowedFile, std::uint64_t physicalSize, std::stop_token stop = {});
+
+// Additional opt-in evidence for a single ordinary video track. Reuses the
+// parser, work budgets and position restoration above; the legacy inspection
+// does not perform this extra pass or change its result/counters. A Cluster
+// prepass resolves its Timestamp even when it follows the Blocks physically.
+//
+// Visits supported unlaced video Blocks in physical order without retaining a
+// Block array. The last must have an explicit positive BlockDuration; track
+// DefaultDuration and Info.Duration are never promoted to tail evidence.
+// Lacing, reference/dependency declarations, ambiguous durations, unsupported
+// presentation semantics and non-increasing raw starts prevent qualification.
+// TimestampScale/1e9 is retained exactly with a reduced positive time base;
+// stored durations and the final start+duration must fit signed 64-bit ticks.
+//
+// The visitor is required. Its Error is propagated unchanged, and partial
+// visits never constitute proof: the caller must require qualified, validate
+// native source identity, a supported codec, true decoder EOF and complete
+// one-to-one correspondence with the actual display index before adoption.
+// Audio tracks may coexist; this function establishes no audio end or common
+// media end. An unsupported/unknown result has no endExclusive candidate.
+[[nodiscard]] Result<MatroskaVideoTailReport> inspectMatroskaVideoTail(
+    std::FILE* borrowedFile, std::uint64_t physicalSize,
+    const MatroskaVideoBlockVisitor& visitor, std::stop_token stop = {});
 
 } // namespace acgv::media::detail

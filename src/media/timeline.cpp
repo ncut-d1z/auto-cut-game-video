@@ -300,6 +300,7 @@ struct FrameIndexStore::Impl {
     bool hasTimestampIssues{false};
     bool localReplayEvidence{true};
     std::optional<FrameIndex> precedingRandomAccess{};
+    std::optional<VideoEndEvidence> verifiedVideoEnd{};
     // Conservative high-water timestamp. Missing values never clear it, and
     // a reversed timestamp cannot make later values below it look ordered.
     std::optional<Timestamp> latestKnownTime{};
@@ -493,12 +494,42 @@ Status FrameIndexStore::markIncomplete(IndexCompletion terminal) {
     return success();
 }
 
+Status FrameIndexStore::acceptVerifiedVideoEnd(const VideoEndEvidence& evidence) {
+    if (!canReplayLocally() || impl_->hasTimestampIssues || impl_->lastRecord == nullptr
+        || !impl_->lastRecord->reliableStart) {
+        return makeError(ErrorCode::TimestampUnreliable,
+            "A verified final video boundary requires a complete ordered original-PTS index with replay proofs.");
+    }
+    const auto start = compareTimestamps(evidence.lastFrameStart, *impl_->lastRecord->reliableStart);
+    if (const auto* error = errorIf(start)) return *error;
+    if (std::get<std::strong_ordering>(start) != 0 || evidence.explicitDuration.ticks <= 0
+        || evidence.rawTrackNumber == 0 || evidence.basis != VideoEndBasis::ExplicitMatroskaBlockDuration) {
+        return makeError(ErrorCode::Conflict, "Final video evidence does not describe the accepted last frame.");
+    }
+    const auto calculated = subtractTimestamps(evidence.lastFrameStart,
+        Timestamp{-evidence.explicitDuration.ticks, evidence.explicitDuration.timeBase},
+        evidence.endExclusive.timeBase, Rounding::Exact);
+    if (const auto* error = errorIf(calculated)) return *error;
+    if (std::get<Timestamp>(calculated) != evidence.endExclusive) {
+        return makeError(ErrorCode::Conflict, "Final video evidence has an inconsistent exact duration.");
+    }
+    if (impl_->verifiedVideoEnd && *impl_->verifiedVideoEnd != evidence) {
+        return makeError(ErrorCode::Conflict, "A verified final video boundary cannot be replaced with different evidence.");
+    }
+    // Both assignments are fixed values and cannot throw. No public duration
+    // hint or synthetic completed index can invoke this private commit.
+    impl_->lastRecord->endExclusive = evidence.endExclusive;
+    impl_->verifiedVideoEnd = evidence;
+    return success();
+}
+
 const TimelineOrigin& FrameIndexStore::origin() const noexcept { return impl_->origin; }
 std::int32_t FrameIndexStore::streamIndex() const noexcept { return impl_->streamIndex; }
 FrameIndex FrameIndexStore::count() const noexcept { return impl_->count; }
 std::uint64_t FrameIndexStore::allocatedBytes() const noexcept { return impl_->allocatedBytes; }
 IndexCompletion FrameIndexStore::completion() const noexcept { return impl_->completion; }
 bool FrameIndexStore::hasTimestampIssues() const noexcept { return impl_->hasTimestampIssues; }
+std::optional<VideoEndEvidence> FrameIndexStore::verifiedVideoEnd() const noexcept { return impl_->verifiedVideoEnd; }
 bool FrameIndexStore::canReplayLocally() const noexcept {
     return impl_->completion == IndexCompletion::Complete && impl_->count != 0 && impl_->localReplayEvidence;
 }

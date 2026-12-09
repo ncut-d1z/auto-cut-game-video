@@ -1,0 +1,18 @@
+[1/8] Building CXX object CMakeFiles/acgv_media_fixtures.dir/tests/media/fixture.cpp.o
+[2/8] Linking CXX static library libacgv_media_fixtures.a
+[3/8] Building CXX object CMakeFiles/acgv_media.dir/src/media/indexed_reader.cpp.o
+[4/8] Linking CXX static library libacgv_media.a
+[5/8] Building CXX object CMakeFiles/acgv_media_end_boundary_tests.dir/tests/media/end_boundary_tests.cpp.o
+FAILED: [code=1] CMakeFiles/acgv_media_end_boundary_tests.dir/tests/media/end_boundary_tests.cpp.o 
+/usr/bin/c++  -I/workspace/scratch/57bac93d7062/auto-cut-game-video/src/media -I/workspace/scratch/57bac93d7062/auto-cut-game-video/include -isystem /workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu -g -std=c++20 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror -MD -MT CMakeFiles/acgv_media_end_boundary_tests.dir/tests/media/end_boundary_tests.cpp.o -MF CMakeFiles/acgv_media_end_boundary_tests.dir/tests/media/end_boundary_tests.cpp.o.d -o CMakeFiles/acgv_media_end_boundary_tests.dir/tests/media/end_boundary_tests.cpp.o -c /workspace/scratch/57bac93d7062/auto-cut-game-video/tests/media/end_boundary_tests.cpp
+/workspace/scratch/57bac93d7062/auto-cut-game-video/tests/media/end_boundary_tests.cpp: In function ‘void {anonymous}::exactCeilIncludesVerifiedEnd()’:
+/workspace/scratch/57bac93d7062/auto-cut-game-video/tests/media/end_boundary_tests.cpp:94:21: error: loop variable ‘<structured bindings>’ creates a copy from type ‘const std::pair<long int, long unsigned int>’ [-Werror=range-loop-construct]
+   94 |     for (const auto [ticks, expected] : std::array<std::pair<std::int64_t, FrameIndex>, 4>{{{-10, 0}, {1000, 0}, {1001, 1}, {1200, 5}}}) {
+      |                     ^~~~~~~~~~~~~~~~~
+/workspace/scratch/57bac93d7062/auto-cut-game-video/tests/media/end_boundary_tests.cpp:94:21: note: use reference type to prevent copying
+   94 |     for (const auto [ticks, expected] : std::array<std::pair<std::int64_t, FrameIndex>, 4>{{{-10, 0}, {1000, 0}, {1001, 1}, {1200, 5}}}) {
+      |                     ^~~~~~~~~~~~~~~~~
+      |                     &
+cc1plus: all warnings being treated as errors
+[6/8] Building CXX object CMakeFiles/acgv_media_end_boundary_tests.dir/tests/media/end_boundary_fixture.cpp.o
+ninja: build stopped: subcommand failed.

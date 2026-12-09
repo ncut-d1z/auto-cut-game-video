@@ -1,9 +1,9 @@
 # 项目开发进度
 
 - 项目：auto-cut-game-video
-- 文档版本：v0.12
+- 文档版本：v0.13
 - 初始化日期：2026-12-08
-- 最近更新：2026-12-08（Asia/Singapore）
+- 最近更新：2026-12-09（Asia/Singapore）
 - 任务定义：[ROADMAP.md](ROADMAP.md)
 - 验收权威入口：[需求 §12](REQUIREMENTS.md)；开放项权威入口：同文件 §11；详细设计导航：[DETAILED_DESIGN.md](DETAILED_DESIGN.md) §15.1
 - 说明：本文件为唯一实施任务状态及交接台账，不复写 AT 的通过条件或 OP 状态；路线图任务数量不代表代码量或工时。每次任务变更及时更新日期、表格、证据与交接。
@@ -12,12 +12,12 @@
 
 - 当前阶段：P0 文档准备完成；P1 工程基础及媒体验证已按用户指令开始。
 - 授权及基线：用户于 2026-12-08（Asia/Singapore）明确要求将 ROADMAP/PROGRESS 移至 docs、冻结四份文档并开始代码实现；DF-01-2026-12-08 为冻结基线（详见详细设计 §16.1）。冻结前 HEAD：[e3778477](https://github.com/ncut-d1z/auto-cut-game-video/commit/e3778477e12701595101ac14fc5eef7185717848)。首次冻结记录与本次文档迁移在同一提交，不填尚不存在的自指 SHA。
-- 当前实现：P1-T05-S01～S03宿主工程子项完成；S04已有精确查找、证明校验的独立定位、真实missing/reversed回归和有限首样本诊断。本次新增私有构造的只读 `CollectedStartEvidence`，在实际采集后检查原生Matroska时间资格，再以同一原生快照/全部普通A/V流和严格新revision采用 `ObservedFirstPresentation`。新reader拥有全新空索引，拒绝旧FrameKey；旧reader保留为显式历史对象。状态只表示采用首呈现参考，不证明全局最小时刻、完整时间线或可信tail。S04及父P1-T05保持IN_PROGRESS，分项见 §4.1。
+- 当前实现：P1-T05-S01～S03宿主工程子项完成；S04保留精确查找、独立证明定位、真实时间异常及受限首呈现参考采用。本轮新增 `verifyEndOfMedia`，把真实EOF的可靠完整解码索引与原生有限Matroska/唯一普通FFV1视频Block逐条对应，以显式正末BlockDuration确认选定视频排除末边界；通过私有事务补写最后record及原生证据。`boundaryAtOrAfter` 区分真实FrameKey与EndOfMedia，超过已验证尾端明确拒绝。共同原点/revision不升级，音频尾端和完整时间线未因此获证；S04及父P1-T05保持IN_PROGRESS，见§4.1。
 - P1～P8 实现/验证完成：0/40（0% 按任务数量）；P0 文档/过程完成 3/3。开始实施不等于任一软件任务完成或 AT 通过。
-- 实际验证宿主：Debian GNU/Linux 13 x86_64，GCC 14.2.0、CMake 4.5.1、Ninja 1.13.2；已补齐宿主 FFmpeg 7.1.5 / OpenCV 4.10 开发依赖并实际链接运行。未取得 Windows 11/MSVC/SDK/PowerShell 或 Windows vcpkg pin 的运行证据。环境、版本与命令见 [首批证据](evidence/2026-12-08-p1-bootstrap.md) 和 [依赖证据](evidence/2026-12-08-p1-dependencies.md)。
-- 下一步：继续P1-T05-S04，建立可信最终帧排除末边界及完整时间线审计规则，补充更广容器/编解码器的原生timing、priming/CodecDelay/尾端证据；采用的首呈现参考保持明确范围，未知时间不补造。Windows 11原生环境/固定vcpkg及长录像打开/索引/定位成本独立补证。继续按用户要求小增量提交推送并回读核验。
+- 实际验证宿主：Debian GNU/Linux 13 x86_64，GCC14.2.0、CMake4.5.1、FFmpeg7.1.5 / OpenCV4.10。2026-12-09恢复重置后的临时工作目录，18个固定宿主包大小/SHA匹配，独立55127bc Debug基线16/16；本轮Ninja实际为1.13.0.git.kitware.jobserver-pipe-1，历史1.13.2记录保留。未取得Windows11/MSVC/SDK/PowerShell或Windows vcpkg pin运行证据；环境恢复与新矩阵分别见[视频末边界证据](evidence/2026-12-09-p1-video-end.md)，依赖来源见[原依赖记录](evidence/2026-12-08-p1-dependencies.md)。
+- 下一步：继续P1-T05-S04，补完整时间线审计规则、更广容器/编解码器的原生时间及视频/音频尾端、priming/CodecDelay证据；现有首呈现参考和单视频末边界保持各自范围，未知时间不补造。有状态预览游标、Windows11原生/固定vcpkg及长录像打开/索引/定位成本独立补证。继续按用户要求小增量提交推送并回读核验。
 - 原始真实录像/模板：尚未指定，OP-01/02/03/08 保留；不阻止 P1/P2 合成工程工作。其他开放项见需求 §11。
-- 实际测试：本原点采用检查点完整媒体Debug/Release各16/16 CTest通过；ASan/UBSan通过14/14（core两项、media十二项，关闭bootstrap/依赖smoke），九条configure/build/ctest命令退出码全部为0。新增origin adoption8组86检查、timing policy8组276检查，旧start evidence12组1,156、locate9组491及其余既有检查在三配置回归；65份源码/构建输入在最终验证前后SHA256一致。核心独立配置仍为3项，既有新差值oracle各107,333项/0差异、旧72,000项证据保留，本增量没有重述为新oracle执行。LeakSanitizer保持关闭未验证，宿主第三方共享库未重新插桩。详见[原点采用证据](evidence/2026-12-08-p1-origin-adoption.md)；旧14/14、14/14、12/12保留于历史记录，完整AT状态保持需求矩阵，不把局部证据升级为全项PASS。
+- 实际测试：本视频末边界检查点完整媒体Debug/Release各17/17 CTest通过；ASan/UBSan通过15/15（core两项、media十三项，关闭bootstrap/依赖smoke），九条configure/build/ctest命令全部exit0。新增end boundary10组346检查及其余既有测试在三配置回归；69份源码/构建输入在最终验证前后SHA256一致。独立夹具Debug/Release各16实际输入、96帧、1,004项检查和917,280像素字节；另有21项原生结构探针，分别记录而不冒充生产解码覆盖。核心独立配置仍3项，既有时间oracle结果保留为历史，未声称本轮重跑。LeakSanitizer关闭未验证，宿主第三方共享库未重新插桩；[当前证据](evidence/2026-12-09-p1-video-end.md)及历史原点采用16/16、16/16、14/14记录并存，完整AT状态仍以需求矩阵为准。
 
 ## 2. 状态定义及维护规则
 
@@ -37,7 +37,7 @@
 | 阶段 | 任务数 | DONE | 阶段状态 | 说明 |
 |---|---:|---:|---|---|
 | P0 | 3 | 3 | DONE | 四份文档已冻结为 DF-01-2026-12-08，实现授权已记录 |
-| P1 | 6 | 0 | IN_PROGRESS | 16个工程子项为10 DONE、5 BLOCKED、1 IN_PROGRESS；新增带原生资格的首呈现参考采用，完整时间线审计/可信最终边界及Win11待补 |
+| P1 | 6 | 0 | IN_PROGRESS | 16个工程子项为10 DONE、5 BLOCKED、1 IN_PROGRESS；新增原生FFV1视频末边界及EOF ceil查询，完整时间线/更广尾端及Win11待补 |
 | P2 | 5 | 0 | NOT_STARTED | 未开始，按路线图依赖推进 |
 | P3 | 5 | 0 | NOT_STARTED | 未开始，按路线图依赖推进 |
 | P4 | 6 | 0 | NOT_STARTED | 未开始，按路线图依赖推进 |
@@ -56,10 +56,10 @@
 | P0-T02 | 登记 Windows 11 强制目标并建立路线图/进度台账 | DONE | 2026-12-08 | e3778477；DEC-15/NFR-01 与两文件；本次迁至 docs 并修正引用 |
 | P0-T03 | DF-01 文档基线冻结（仅用户确认） | DONE | 2026-12-08 | 用户明确冻结指令；DF-01-2026-12-08 及四份版本见详细设计 §16.1；本次冻结登记提交 |
 | P1-T01 | 盘点 Windows 11 开发环境与工具链 | BLOCKED | 2026-12-08 | 宿主盘点/环境采集脚本完成；缺可执行 Windows 11 渠道，见 §4.1 和首批证据 |
-| P1-T02 | 搭建最小 C++20 构建工程与依赖锁定 | IN_PROGRESS | 2026-12-08 | CMake/CTest/core及固定依赖清单完成；依赖检查点宿主Debug/Release各3/3含smoke通过，当前完整媒体配置16项结果见§1；Win11/固定vcpkg实际构建待补 |
+| P1-T02 | 搭建最小 C++20 构建工程与依赖锁定 | IN_PROGRESS | 2026-12-09 | CMake/CTest/core及固定依赖清单保留；重置环境恢复后独立旧版本Debug16/16，当前完整媒体配置17项结果见§1；Win11/固定vcpkg实际构建待补 |
 | P1-T03 | 公共类型、错误/Result、时间/ID/资源所有权 | IN_PROGRESS | 2026-12-08 | 公共core及精确时间差各6组单测、独立oracle和ASan/UBSan通过；核心配置3项；待Win11/MSVC同代码验证 |
 | P1-T04 | FFmpeg 探测、Unicode 只读路径、解码和帧转换 | IN_PROGRESS | 2026-12-08 | 探测/解码、元数据及[异常输入回归](evidence/2026-12-08-p1-media-robustness.md)在宿主通过；S01～S03完成，S04真实Win11待补；广泛尺寸/性能仍按后续专项验证 |
-| P1-T05 | 统一媒体原点、显示帧索引、seek 和 EOF 边界 | IN_PROGRESS | 2026-12-08 | S01～S03宿主增量完成；起点证据基线f81839b已同步。本次只读采集句柄、原生Matroska资格、ObservedFirstPresentation严格新revision及独立新reader/旧key拒绝通过[当前证据](evidence/2026-12-08-p1-origin-adoption.md)。完整时间线审计/可信最终边界及更广priming待补；S04继续IN_PROGRESS，S05 Win11阻塞 |
+| P1-T05 | 统一媒体原点、显示帧索引、seek 和 EOF 边界 | IN_PROGRESS | 2026-12-09 | 从已同步原点采用基线55127bc继续；真实EOF完整索引与原生FFV1 Block对应、显式末duration的可信视频排除末边界及EOF ceil查询通过[当前证据](evidence/2026-12-09-p1-video-end.md)。共同原点不升级，完整时间线、更广priming/音视频尾端待补；S04仍IN_PROGRESS，S05 Win11阻塞 |
 | P1-T06 | 基础媒体基准与性能遥测 | NOT_STARTED | 2026-12-08 | — |
 | P2-T01 | GameProfile schema、模板资产及校验 | NOT_STARTED | 2026-12-08 | — |
 | P2-T02 | 源坐标、模板/搜索 ROI、尺度和空间映射 | NOT_STARTED | 2026-12-08 | — |
@@ -116,7 +116,7 @@
 | P1-T05-S01 | DONE | 完整差值只舍入一次，core Debug/Release各3/3，新6组858检查；新Fraction oracle各107,333项/0差异、旧72,000项回归、core ASan/UBSan2/2；[证据](evidence/2026-12-08-p1-time-difference.md) |
 | P1-T05-S02 | DONE | 全普通A/V与容器起点候选、Provisional/Unknown状态/修订、绑定身份的有预算定长页索引；raw证据/时间异常/相邻半开边界/失败原子性；timeline8组147检查及完整回归通过，[证据](evidence/2026-12-08-p1-media-indexed.md) |
 | P1-T05-S03 | DONE | 顺序reader+索引、源快照和逐前缀FrameKey/epoch核对的独立从头重放；CFR/VFR/B帧、重复/负PTS、显式多流、预算/取消/冲突十组755检查；Debug/Release11/11、ASan/UBSan9/9，[证据](evidence/2026-12-08-p1-media-indexed.md) |
-| P1-T05-S04 | IN_PROGRESS | 精确定位/真实时间异常/有限起点诊断保留；新增opaque真实采集、原生时间资格、ObservedFirstPresentation新revision采用与新reader空索引，旧key拒绝且历史对象明确保留。Debug/Release16/16、ASan/UBSan14/14，origin8组86、timing8组276；[原点采用证据](evidence/2026-12-08-p1-origin-adoption.md)。无globalVerified或tail升级，完整审计、更广priming/延迟及最终边界待补 |
+| P1-T05-S04 | IN_PROGRESS | 既有定位/起点/Observed参考采用保留；新增唯一普通FFV1/有限Matroska的显式末BlockDuration审计、private最后end提交及FrameKey/EndOfMedia ceil查询。Debug/Release17/17、ASan/UBSan15/15，新增10组346；[视频末边界证据](evidence/2026-12-09-p1-video-end.md)。不证明音频尾端或globalVerified，完整审计及更广容器/编解码器范围待补 |
 | P1-T05-S05 | BLOCKED | 缺真实Windows11原生渠道，且S04未完成 |
 
 当前子项为10/16 DONE、5/16 BLOCKED、1/16 IN_PROGRESS；这些工程子项不改变43项稳定父任务和P1～P8的0/40完成统计，也不关闭Windows11平台门禁。
@@ -178,6 +178,16 @@
 
 本增量最终Debug/Release各16/16、ASan/UBSan14/14（core2+media12，bootstrap/smoke关闭）通过，九条configure/build/ctest命令全部exit0；65份源码/构建输入前后SHA256一致。origin adoption8组86、timing policy8组276、旧start evidence12组1,156及locate9组491检查均在三配置通过，其他既有测试回归。初次新增测试的FILE deleter属性警告和MP4/YUV420夹具尺寸配置错误已在测试侧修正，未关闭严格警告或降低正式门槛，最终矩阵重新验证。LeakSanitizer关闭未验证，第三方共享库未重新插桩；没有Win11运行证据。S04仍IN_PROGRESS，16子项10 DONE/5 BLOCKED/1 IN_PROGRESS、43父任务及P1～P8的0/40口径不变；四份冻结规范及完整AT/OP状态不变。实现版本为包含本条记录、源码和[原点采用证据](evidence/2026-12-08-p1-origin-adoption.md)/[机器记录](evidence/2026-12-08-p1-origin-adoption.json)的同一提交，原始日志在`artifacts/validation/decoded-origin/final/`。
 
+视频末边界增量（2026-12-09，P1-T05-S04）：从远端已核对的 [55127bc](https://github.com/ncut-d1z/auto-cut-game-video/commit/55127bc4ffcc483643d6635f521c13728c1b1707) 恢复重置后的临时工作目录。固定18个宿主依赖包大小/SHA通过，独立旧版本源码快照Debug 16/16通过；CMake4.5.1、GCC14.2及媒体库版本延续，本轮Ninja实际为1.13.0.git.kitware.jobserver-pipe-1，区别于此前1.13.2。环境恢复不冒充新实现验证。
+
+新增显式 `verifyEndOfMedia`：真实demux EOF与decoder drain、Complete非空索引、可靠严格有序original PTS、单format epoch及全部replay proof为前提；新只读InputSession复核同源/revision、native snapshot及inventory。唯一普通FFV1视频的有限Matroska原生Block必须unlaced、无引用依赖且clock合格，其序号/数量/精确起点逐条与解码索引对应。末Block显式正duration及sum须受范围检查，早先显式duration跨下一起点则拒绝；DefaultDuration、Info.Duration、FPS及FFmpeg duration hints不作为尾证据。成功私有事务补写最后record.endExclusive和带原始TrackNumber/位置的证据；分配与所有源/取消检查在提交前，失败保持已有历史元数据。
+
+`boundaryAtOrAfter` 以raw时间做精确ceil，返回真实FrameKey或EndOfMedia；等于lastStart仍是最后帧，(lastStart,verifiedEnd]映射EOF，超尾返回InvalidArgument，不静默裁剪；未知尾仍TimestampUnreliable。旧frameAtOrAfter维持仅帧查询。公开DTO副本不能安装证据，消费时仍须复核snapshot/revision；新revision需重新完整解码与审计。共同原点/revision不因末边界审计升级，音频尾端未证明。
+
+真实末帧1200ms+显式75ms确认1275ms，与40ms提示推测1240ms区分；缺失/零显式duration时FFmpeg实际仍给40ms，生产保持未知。纳秒精确值、lacing115ticks被分成57/58、uint64最大duration映射int64最大、早先duration重叠、倒序/绝对负值和Timestamp后置导致实际全0PTS的推荐顺序偏离压力例均有记录。独立fixture Debug/Release各16实际输入、96帧、1,004项检查、917,280像素字节，另有21项native结构探针；这些与生产检查数量分列。初次target构建只因新测试range-loop-construct警告失败，const auto&修正后targeted十组346通过，未关闭Werror，也不记成旧生产源码红绿对比。
+
+本增量最终Debug/Release各17/17、ASan/UBSan15/15（core2+media13，bootstrap/smoke关闭）通过，九条configure/build/ctest命令全exit0；69份源码/构建输入前后SHA256一致。末边界10组346及所有既有测试在三配置回归。LeakSanitizer关闭未验证，第三方共享库未重新插桩，无Win11运行证据；S04仍IN_PROGRESS，16子项10 DONE/5 BLOCKED/1 IN_PROGRESS、43父/P1～P8的0/40口径不变。四份冻结规范及完整AT/OP状态不变。实现版本为包含本条记录、源码和[视频末边界证据](evidence/2026-12-09-p1-video-end.md)/[机器记录](evidence/2026-12-09-p1-video-end.json)的同一提交，原始最终日志在`artifacts/validation/video-end/final/`。
+
 后续每次会话/任务追加一条实际记录（以下为空模板，不是已执行结果）：
 
 | 字段 | 记录内容 |
@@ -193,8 +203,8 @@
 
 ## 7. 本轮交接结论
 
-P0文档冻结/迁移已完成；P1-T04的宿主探测、受限CPU顺序解码、扩展元数据及明确范围的损坏输入回归完成。P1-T05的精确时间差、索引、独立定位、真实missing/reversed回归和首样本诊断保留；本次补上原生时间资格、只读采集句柄、严格新revision的首呈现参考采用及独立新reader。已同步基线为f81839b，本原点采用检查点以当前Git及同提交证据定位；后续继续逐增量及时同步并回读。
+P0文档冻结/迁移已完成；P1-T04宿主探测、受限CPU顺序解码、元数据及损坏输入回归保留。P1-T05已有精确时间差、索引、独立定位、真实时间异常、首样本诊断和Observed参考采用；本次补上受限原生FFV1视频末边界审计及带EOF标签的精确ceil查询。已同步基线为55127bc，本视频末边界检查点由当前Git及同提交证据定位；后续仍逐增量及时同步并回读。
 
-下一步继续P1-T05-S04：建立可信最终帧排除末边界和完整时间线审计规则，补更广容器/编解码器的原生timing、priming、CodecDelay与尾端证据。元数据入口仍只产生Provisional/Unknown；新 `ObservedFirstPresentation` 只记录已采用的首呈现参考，不能作为globalVerified或导出许可。公开诊断DTO、Complete索引及局部定位都不补造最终边界。原始Timestamp与O保持精度，duration/平均FPS不充当缺失时间；从头回放保留为定位正确性基准。当前owner需显式安装新reader，旧FrameKey不可直接用于其新revision。
+下一步继续P1-T05-S04：补完整时间线审计及更广容器/编解码器的原生时间、priming、CodecDelay和音视频尾端证据。有状态预览游标与长录像成本仍需独立实现/测量。元数据入口保持Provisional/Unknown，ObservedFirstPresentation只表示采用首呈现参考；新视频尾端证据也不授予globalVerified、音频尾端或导出资格。普通Complete EOF、公开DTO及duration/FPS提示不能绕过显式审计。raw Timestamp与O保持精度，从头回放仍为定位基准；当前owner安装新revision后须重建索引并重新审计尾端。
 
 无需重做冻结或再次询问开工。Windows11原生/固定vcpkg、长录像打开/索引/定位成本及广泛格式/尺寸仍需实际证据；工程子项为10/16 DONE、5/16 BLOCKED、1/16 IN_PROGRESS，P1～P8父任务仍为0/40，不代表完整剪辑软件已完成。

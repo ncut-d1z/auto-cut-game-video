@@ -1,12 +1,14 @@
 # Synthetic media integration tests
 
-Most playable fixtures are authored with the FFmpeg C API. The native-timing
-fixtures directly author finite EBML/PCM structures and validate them through
-independent raw inspection and FFmpeg C API demux/decode. These tests do not
+Most playable fixtures are authored with the FFmpeg C API. The PCM native-timing
+fixtures directly author finite EBML/PCM structures. The video-end fixtures
+encode FFV1 payloads with the C API and author finite EBML around those unchanged
+payloads. Independent raw inspection and FFmpeg C API demux/decode validate both
+authoring paths. These tests do not
 invoke `ffmpeg.exe`, download media, or read the user's recordings. Each CTest
 integration run creates an isolated temporary directory and removes only that
-directory on exit. The separate adversarial-timeline inspector deliberately
-preserves its new output directory and observation log for review.
+directory on exit. The separate adversarial-timeline and video-end inspectors deliberately
+preserve their new output directories and observation logs for review.
 The separate container-bounds unit program authors minimal byte structures
 directly. Those structures are not complete playable recordings and are never
 presented as codec/decode evidence.
@@ -40,6 +42,11 @@ presented as codec/decode evidence.
 | Matroska / exact DiscardPadding | Signed ±375,000 ns, exactly 18 samples at 48 kHz, with millisecond and nanosecond TimestampScale | Leading padding yields 48,018/48,000 seconds; trailing padding does not shift the first sample; raw fields and PCM bytes survive |
 | Matroska / oversized integer skip stress | Signed ±268,435,456,000,000 ns, corresponding to 3×2^32 samples | FFmpeg's 32-bit skip fields truncate to zero; qualification refuses the input. Padding exceeds its Block, so this is an unsupported structural stress case, not playable priming evidence |
 | Matroska / first frame later than a subsequent frame | Unchanged FFV1 pictures begin at 1000 ms, with a later picture at 900 ms | Adoption retains an observed-first reference of 1000 ms; −100 ms relative time and the real index anomaly remain, without a global-minimum or final-boundary claim |
+| Matroska / FFV1 / explicit video end | Six unchanged lossless pictures; raw TrackNumber 9, final PTS 1200 ms, explicit final BlockDuration 75 ms, distinct 40 ms DefaultDuration and 1240 ms Info.Duration hint | Raw inspection and direct C API decode preserve the declarations and pixels; production confirms 1275 ms only after complete EOF/index-to-Block correspondence |
+| Matroska / FFV1 / missing or zero final duration | Same six pictures with absent or zero final BlockDuration and a 40 ms DefaultDuration | Actual FFmpeg still exposes a positive 40 ms final duration; production keeps the tail unknown |
+| Matroska / FFV1 / VFR and nanosecond tail | Authored irregular starts and explicit integer duration under millisecond or nanosecond clocks, including a one-nanosecond independent case | Exact raw timing survives without FPS interpolation or millisecond rounding; registered integration and independent matrices retain their distinct inputs/counts |
+| Matroska / FFV1 / ambiguous tail timing | Last two pictures laced into a 115-tick Block; oversized uint64 duration; earlier explicit duration overlaps the next start | Direct observations retain all pictures, including 57/58 split durations and uint64-max to int64-max exposure; production refuses one-Block/one-frame ambiguity, range overflow and unexplained overlap |
+| Matroska / FFV1 / Cluster Timestamp after Blocks | Timestamp deliberately follows Block elements, deviating from the recommended layout order; coded pictures remain unchanged | The host demux/decoder actually exposes zero PTS for every frame; native prepass can resolve the stored timestamp, but production correspondence cannot qualify this timing |
 
 The generator defines each frame's timestamps and pixels before encoding.
 Expected stream ticks account only for the muxer's time-base choice; they are
@@ -142,7 +149,9 @@ additional reliability status and issue flags record anomalies. An interior
 half-open interval ends only at the immediately following reliable, strictly
 later display start. Missing or unreliable frames are not bridged. A normal
 drained EOF marks the scan `Complete`, while the final frame's end remains
-unknown; a duration hint is not promoted to a trusted final boundary.
+unknown; a duration hint is not promoted to a trusted final boundary. The
+separate opt-in native video-end audit described below may subsequently install
+a verified final end within its supported scope.
 `Cancelled` and `Failed` retain distinct incomplete-prefix states.
 
 Replay opens a separate sequential session and decodes from the beginning. It
@@ -287,7 +296,66 @@ eligibility. A real later 900 ms frame remains earlier than the adopted 1000 ms
 reference: its −100 ms relative time, reversed index status and rejected reliable
 time lookup survive. Absolute negative playback timing stays unqualified under
 this native policy while the diagnostic API preserves its raw negative PTS.
-EOF still leaves the final frame's exclusion time unknown.
+This origin-adoption path leaves the final frame's exclusion time unknown;
+the separate video-end audit does not upgrade the origin state.
+
+## Explicit video-end evidence and boundary lookup
+
+`IndexedVideoReader::verifyEndOfMedia` is an explicit audit after actual demux
+EOF and decoder drain. It requires a complete nonempty index, strictly ordered
+reliable original PTS, one format epoch and a replay proof for every frame. A
+fresh read-only InputSession must match the captured source, revision, native
+identity/size/mtime and ordinary A/V inventory. The initial scope is one ordinary
+FFV1 video in finite Matroska, qualified native clocks, unlaced Blocks and no
+reference/dependency declarations. Raw Block ordinals, count and exact starts
+are matched against the complete decoded index.
+
+The final Block must contain an explicit positive BlockDuration with a duration
+and exact end representable in signed 64-bit ticks. Earlier explicit durations
+cannot extend beyond the next frame start; unexplained overlap remains unknown.
+DefaultDuration, Info.Duration, average FPS and packet/frame duration hints do
+not authorize the final boundary. A private transaction fills only the last
+record's end and `verifiedVideoEnd`, retaining raw TrackNumber, Block offset,
+last start, duration and evidence basis. Potentially allocating result creation
+precedes the commit; all source and cancellation checks finish before fixed-value
+assignment. Failed or cancelled verification preserves prior historical metadata,
+and repeated calls revalidate the source instead of bypassing checks with a cache.
+
+`boundaryAtOrAfter` returns `variant<FrameKey,EndOfMedia>` under the same complete,
+reliable-index requirements as the frame-only lookup. Raw rational request times
+are compared exactly without applying O. An exact last-frame start returns that
+frame. `(lastStart, verifiedEnd]` returns the one-past-last EOF tag, while a later
+request is `InvalidArgument` with no implicit clipping. Missing final evidence
+remains `TimestampUnreliable`. Before-first requests retain the existing ceil
+behavior. `frameAtOrAfter` stays a frame-only query even after tail verification.
+
+The public EndOfMedia/VideoEndEvidence DTO cannot install or replace evidence.
+A copied DTO can be edited without changing the index; consuming saved boundaries
+still requires source/revision validation. A new origin revision starts with an
+empty index and must independently decode and audit its tail. This operation
+does not change O, its reliability state, the timeline revision or FrameKeys. It
+certifies only the selected video's supported final boundary, not audio tails,
+complete timeline semantics, export eligibility or a stateful seek cursor.
+
+`end_boundary_fixture.cpp` uses authored six-frame FFV1 pixels/payloads and
+explicit raw EBML timing. The default positive case distinguishes a 1275 ms
+explicit end from a 1240 ms duration hint. Missing/zero explicit duration still
+produces 40 ms from the host FFmpeg; the test first observes that fallback and
+then verifies refusal. Other actual files preserve nanosecond timing, laced
+57/58-tick duration division, oversized duration exposure, earlier-frame overlap,
+reversed/negative timestamps and the late-Cluster-Timestamp layout stress case.
+The latter departs from recommended element order and exposes all-zero PTS on
+the tested demuxer; it is not presented as a verified playback layout.
+
+The standalone `tests/tools/end_boundary_inspector.cpp` links fixture code and
+direct FFmpeg APIs without calling the production reader/index/native scanner.
+Independent Debug and Release runs each checked 16 actual inputs, 96 decoded
+frames, 1,004 assertions and 917,280 exact BGR pixel bytes, with unchanged coded
+payloads and source files. A separate set of 21 native declaration probes uses
+minimal structures; those probes are not playable video evidence. The registered
+production program has its own ten groups/346 checks. Commands, raw observations
+and source/log hashes are retained in the
+[video-end record](../../docs/evidence/2026-12-09-p1-video-end.md).
 
 ## Test programs
 
@@ -372,9 +440,19 @@ EOF still leaves the final frame's exclusion time unknown.
   finite boundary errors, cancellation, header-budget exhaustion and borrowed
   FILE-position restoration against independent raw and FFmpeg observations.
 
+- `end_boundary_tests.cpp` checks explicit final duration and native provenance;
+  exact ceil frame/EOF distinction; VFR and nanosecond arithmetic; positive
+  inferred-duration refusal; lacing, duration overflow and earlier overlap;
+  late Cluster Timestamp, reversed/negative raw timing; incomplete/failed scans
+  and cancellation; changed sources with or without prior evidence; new-revision
+  isolation and public DTO copy isolation; unsupported codecs/multiple video
+  tracks; borrowed FILE position and visitor/cancellation error propagation.
+
 ### Targeted verification snapshot
 
-The targeted Linux GCC Debug harness runs on 2026-12-08 produced these results:
+The final Linux GCC matrix on 2026-12-09 retained the following program counts
+and added the video-end program; the earlier counts also remain recorded in
+their historical checkpoints:
 
 | Program | Groups passed | Runtime checks |
 |---|---:|---:|
@@ -385,8 +463,21 @@ The targeted Linux GCC Debug harness runs on 2026-12-08 produced these results:
 | `start_evidence_tests.cpp` | 12 | 1,156 |
 | `origin_adoption_tests.cpp` | 8 | 86 |
 | `timing_policy_tests.cpp` | 8 | 276 |
+| `end_boundary_tests.cpp` | 10 | 346 |
 
-The origin-adoption integration run passed Debug CTest **16/16**, Release CTest
+The video-end integration run passed Debug CTest **17/17**, Release CTest
+**17/17**, and ASan/UBSan CTest **15/15** (two core and thirteen media programs;
+bootstrap and dependency smoke disabled for sanitizer). All nine final
+configure/build/ctest commands exited zero and 69 source/build inputs remained
+unchanged. The new ten-group/346-check program and all existing regressions
+passed in all three configurations. The initial targeted build encountered a
+range-loop-construct warning in the new test; using `const auto&` fixed the test
+without disabling Werror. This was not a regression comparison against old
+production code. LeakSanitizer was disabled, and third-party shared libraries
+were not reinstrumented. The complete result is in the
+[video-end evidence](../../docs/evidence/2026-12-09-p1-video-end.md).
+
+The previous origin-adoption integration run passed Debug CTest **16/16**, Release CTest
 **16/16**, and ASan/UBSan CTest **14/14** (two core and twelve media programs, with
 bootstrap and dependency-smoke programs disabled for that sanitizer run).
 All nine configure/build/ctest commands exited zero; 65 source/build inputs were
@@ -405,7 +496,15 @@ programs also exercise the real FFmpeg libraries.
 They use runtime checks in Debug and Release. Local Linux results remain
 supplemental evidence; Windows Unicode paths and native sharing still require
 an actual Windows 11 run. A stateful preview cursor, complete timeline auditing,
-broader native-clock and audio priming/CodecDelay/tail evidence, trusted
-final-frame boundaries and long-recording seek performance remain further work.
+broader native-clock and audio priming/CodecDelay/tail evidence, video-end
+qualification beyond the current finite FFV1 scope, and long-recording seek
+performance remain further work.
 P1-T05-S04 remains `IN_PROGRESS`; the project's engineering subtask count remains
 10 DONE, 5 BLOCKED and 1 IN_PROGRESS, without promoting complete AT/OP acceptance.
+
+The 2026-12-09 host restoration recovered commit `55127bc` from Git and
+verified its isolated Debug baseline at 16/16 before the new implementation
+matrix. The fixed 18-package dependency manifest still matches; GCC 14.2,
+CMake 4.5.1 and the FFmpeg/OpenCV versions are retained. The restored Ninja is
+1.13.0.git.kitware.jobserver-pipe-1 rather than the historical 1.13.2. Restoration
+results and new implementation results are separate evidence.

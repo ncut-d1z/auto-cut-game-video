@@ -1,0 +1,30 @@
+[
+  {
+    "step": "build",
+    "args": [
+      "cmake",
+      "--build",
+      "--preset",
+      "portable-dev-media-debug",
+      "--target",
+      "acgv_media_end_boundary_tests",
+      "--parallel",
+      "2"
+    ],
+    "exit_code": 0,
+    "log": "artifacts/validation/video-end/integration-02/build.log"
+  },
+  {
+    "step": "ctest",
+    "args": [
+      "ctest",
+      "--preset",
+      "portable-dev-media-debug",
+      "--verbose",
+      "-R",
+      "^media.end_boundary$"
+    ],
+    "exit_code": 0,
+    "log": "artifacts/validation/video-end/integration-02/ctest.log"
+  }
+]

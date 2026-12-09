@@ -16,6 +16,7 @@ extern "C" {
 #include <new>
 #include <optional>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 
 namespace acgv::media {
@@ -188,6 +189,112 @@ Result<std::unique_ptr<IndexedVideoReader>> IndexedVideoReader::open(
 
 const MediaInfo& IndexedVideoReader::info() const noexcept { return impl_->information; }
 const FrameIndexStore& IndexedVideoReader::index() const noexcept { return *impl_->index; }
+
+Result<EndOfMedia> IndexedVideoReader::verifyEndOfMedia(std::stop_token stop) {
+    try {
+        if (stop.stop_requested()) return makeError(ErrorCode::Cancelled, "Final video-boundary verification was cancelled.");
+        if (const auto status = detail::verifySourceSnapshot(impl_->information); errorIf(status)) return *errorIf(status);
+        const auto& index = *impl_->index;
+        if (!impl_->eof || impl_->terminalError || impl_->eof->decodedFrames != index.count()
+            || !index.canReplayLocally() || index.hasTimestampIssues()) {
+            return makeError(ErrorCode::TimestampUnreliable,
+                "A final video boundary requires true EOF and a complete ordered original-PTS index with one format epoch and replay proofs.");
+        }
+        const StreamInfo* selected = nullptr;
+        std::uint64_t videos = 0;
+        std::uint64_t audios = 0;
+        for (const auto& stream : impl_->information.streams) {
+            if (stream.type == MediaType::Video && !stream.attachedPicture) {
+                ++videos;
+                if (stream.index == index.streamIndex()) selected = &stream;
+            }
+            if (stream.type == MediaType::Audio) ++audios;
+        }
+        if (videos != 1 || selected == nullptr || selected->codecId != AV_CODEC_ID_FFV1) {
+            return makeError(ErrorCode::Unsupported,
+                "Native final video-boundary verification currently requires exactly one ordinary FFV1 video stream.");
+        }
+        auto opened = detail::InputSession::open(impl_->source, impl_->options, stop);
+        if (const auto* error = errorIf(opened)) return *error;
+        auto input = std::get<std::unique_ptr<detail::InputSession>>(std::move(opened));
+        auto metadata = input->metadata();
+        if (const auto* error = errorIf(metadata)) return *error;
+        const auto& observed = std::get<MediaInfo>(metadata);
+        if (!identicalSnapshot(impl_->information, observed)
+            || observed.defaultVideoStream != impl_->information.defaultVideoStream
+            || !sameOrdinaryInventory(impl_->information, observed)) {
+            return replayConflict(impl_->source.sourceId, "The source snapshot or stream inventory changed during final-boundary verification.");
+        }
+        FrameIndex matched = 0;
+        std::optional<detail::MatroskaVideoBlockTiming> lastBlock;
+        const detail::MatroskaVideoBlockVisitor visitor = [&](const detail::MatroskaVideoBlockTiming& block) -> Status {
+            if (stop.stop_requested()) return makeError(ErrorCode::Cancelled, "Matching native video blocks was cancelled.");
+            if (!block.unlaced || block.ordinal != matched || matched >= index.count()) {
+                return makeError(ErrorCode::TimestampUnreliable,
+                    "Native video Blocks do not have a one-to-one ordered correspondence with the decoded index.");
+            }
+            if (lastBlock && lastBlock->explicitDuration) {
+                const auto duration = *lastBlock->explicitDuration;
+                if (duration.ticks < 0) return makeError(ErrorCode::TimestampUnreliable,
+                    "A previous native video Block has an invalid explicit duration.");
+                const auto previousEnd = subtractTimestamps(lastBlock->start,
+                    Timestamp{-duration.ticks, duration.timeBase}, block.start.timeBase, Rounding::Exact);
+                if (const auto* error = errorIf(previousEnd)) return *error;
+                const auto order = compareTimestamps(std::get<Timestamp>(previousEnd), block.start);
+                if (const auto* error = errorIf(order)) return *error;
+                if (std::get<std::strong_ordering>(order) > 0) return makeError(ErrorCode::TimestampUnreliable,
+                    "A previous explicit BlockDuration overlaps the next video start; its presentation semantics are unverified.");
+            }
+            const auto indexed = index.record(matched);
+            if (const auto* error = errorIf(indexed)) return *error;
+            const auto& frame = std::get<FrameIndexRecord>(indexed);
+            if (frame.timeStatus != IndexedTimeStatus::Reliable || frame.issues != FrameTimeIssue::None
+                || !frame.originalPts || frame.timestampQuality != TimestampQuality::Original || !frame.replayProof) {
+                return makeError(ErrorCode::TimestampUnreliable, "A decoded frame lacks the original timestamp and proof required by its native Block.");
+            }
+            const auto compared = compareTimestamps(Timestamp{*frame.originalPts, frame.timeBase}, block.start);
+            if (const auto* error = errorIf(compared)) return *error;
+            if (std::get<std::strong_ordering>(compared) != 0) {
+                return makeError(ErrorCode::TimestampUnreliable, "A native video Block start differs from the original decoded frame timestamp.");
+            }
+            lastBlock = block;
+            ++matched;
+            return success();
+        };
+        auto inspected = input->videoTail(visitor);
+        if (const auto* error = errorIf(inspected)) return *error;
+        const auto& report = std::get<detail::MatroskaVideoTailReport>(inspected);
+        if (!report.qualified || !report.timing.complete || !report.timing.videoClockExact
+            || report.timing.ordinaryVideoTracks != videos || report.timing.ordinaryAudioTracks != audios
+            || report.videoBlockCount != index.count() || matched != index.count()
+            || !lastBlock || !report.lastStart || !report.lastExplicitDuration || !report.endExclusive
+            || !report.lastBlockOffset || !lastBlock->explicitDuration) {
+            return makeError(ErrorCode::TimestampUnreliable,
+                "The final video boundary lacks complete native timing evidence: " + report.reason);
+        }
+        if (*report.lastStart != lastBlock->start || *report.lastExplicitDuration != *lastBlock->explicitDuration
+            || *report.lastBlockOffset != lastBlock->physicalBlockOffset) {
+            return makeError(ErrorCode::Conflict, "Native final Block evidence changed during verification.");
+        }
+        const VideoEndEvidence evidence{*report.endExclusive, *report.lastStart, *report.lastExplicitDuration,
+            *report.lastBlockOffset, lastBlock->trackNumber};
+        // Allocate the returned identity before committing any index metadata.
+        // The commit and subsequent return move are nonthrowing fixed/move work.
+        static_assert(std::is_nothrow_move_constructible_v<EndOfMedia>);
+        Result<EndOfMedia> result{EndOfMedia{impl_->source.sourceId, index.streamIndex(),
+            impl_->source.timelineRevision, index.count(), evidence}};
+        if (const auto status = input->checkState(); errorIf(status)) return *errorIf(status);
+        if (const auto status = detail::verifySourceSnapshot(impl_->information); errorIf(status)) return *errorIf(status);
+        if (stop.stop_requested()) return makeError(ErrorCode::Cancelled, "Final video-boundary verification was cancelled.");
+        const auto committed = impl_->index->acceptVerifiedVideoEnd(evidence);
+        if (const auto* error = errorIf(committed)) return *error;
+        return result;
+    } catch (const std::bad_alloc&) {
+        return makeError(ErrorCode::ResourceExhausted, "Allocation failed while verifying the final video boundary.");
+    } catch (const std::exception&) {
+        return makeError(ErrorCode::InternalError, "Unexpected exception during final video-boundary verification.");
+    }
+}
 
 Result<std::unique_ptr<IndexedVideoReader>> IndexedVideoReader::reopenWithDecodedOrigin(
     const CollectedStartEvidence& evidence, TimelineRevision nextRevision,

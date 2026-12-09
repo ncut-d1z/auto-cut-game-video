@@ -1,0 +1,116 @@
+{
+  "sourceCommit": "55127bc4ffcc483643d6635f521c13728c1b1707",
+  "scope": "Supplemental Debian 13 host restoration; not Windows acceptance",
+  "environmentScript": "artifacts/validation/host-restoration/environment.sh",
+  "osRelease": "PRETTY_NAME=\"Debian GNU/Linux 13 (trixie)\"\nNAME=\"Debian GNU/Linux\"\nVERSION_ID=\"13\"\nVERSION=\"13 (trixie)\"\nVERSION_CODENAME=trixie\nDEBIAN_VERSION_FULL=13.7\nID=debian\nHOME_URL=\"https://www.debian.org/\"\nSUPPORT_URL=\"https://www.debian.org/support\"\nBUG_REPORT_URL=\"https://bugs.debian.org/\"\n",
+  "versions": {
+    "cmake": "cmake version 4.5.1",
+    "ctest": "ctest version 4.5.1",
+    "ninja": "1.13.0.git.kitware.jobserver-pipe-1",
+    "g++": "g++ (Debian 14.2.0-19) 14.2.0",
+    "ffmpeg-libraries": [
+      "61.7.103",
+      "61.19.101",
+      "59.39.100",
+      "8.3.100",
+      "5.3.100"
+    ]
+  },
+  "binarySha256": {
+    "artifacts/build-tools/python/cmake/data/bin/cmake": "17dcf15d92e03ba4f5f642997ee960319b09276e4c58578f49c1fbea67462005",
+    "artifacts/build-tools/python/cmake/data/bin/ctest": "9e78a28738435e346af73b1884aee06bafbd87316be528f9b677929af0ac3e07",
+    "artifacts/build-tools/python/bin/ninja": "696f9628a79d9ce50314cf9556d7cd1a1d1ec52b8fd52828f6f9db1719565b67"
+  },
+  "packagePreparation": {
+    "args": [
+      "python3",
+      "scripts/prepare_debian13_host_dependencies.py"
+    ],
+    "exit_code": 0,
+    "seconds": 57.86178210700001,
+    "log": "artifacts/validation/host-restoration/prepare.log"
+  },
+  "toolsInstallation": {
+    "args": [
+      "python3",
+      "-m",
+      "pip",
+      "install",
+      "--target",
+      "/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/build-tools/python",
+      "cmake==4.5.1",
+      "ninja==1.13.0"
+    ],
+    "exit_code": 0,
+    "seconds": 14.069082346999977,
+    "log": "artifacts/validation/host-restoration/tools-install.log"
+  },
+  "dependencyReport": "artifacts/host-dependencies/prepared.json",
+  "note": "Ninja 1.13.0.git.kitware.jobserver-pipe-1 in restored host differs from historical Ninja 1.13.2; CMake/GCC/FFmpeg/OpenCV versions match historical baseline.",
+  "baseline": {
+    "sourceCommit": "55127bc4ffcc483643d6635f521c13728c1b1707",
+    "sourceInputCount": 65,
+    "sourceStable": true,
+    "ctestPassed": 16,
+    "ctestTotal": 16,
+    "failed": 0,
+    "skipped": 0,
+    "commands": [
+      {
+        "step": "configure",
+        "args": [
+          "cmake",
+          "-S",
+          "/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/validation/host-restoration/baseline-source",
+          "-B",
+          "/workspace/scratch/57bac93d7062/auto-cut-game-video/build/restore-baseline-debug",
+          "-G",
+          "Ninja",
+          "-DACGV_PORTABLE_DEV=ON",
+          "-DACGV_BUILD_MEDIA=ON",
+          "-DACGV_BUILD_DEPENDENCY_SMOKE=ON",
+          "-DACGV_BUILD_BOOTSTRAP=ON",
+          "-DACGV_WARNINGS_AS_ERRORS=ON",
+          "-DBUILD_TESTING=ON",
+          "-DVCPKG_MANIFEST_MODE=OFF",
+          "-DCMAKE_BUILD_TYPE=Debug",
+          "-DOpenCV_DIR=/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu/cmake/opencv4"
+        ],
+        "exit_code": 0,
+        "seconds": 0.5218562080000311,
+        "log": "artifacts/validation/host-restoration/baseline-debug-configure.log"
+      },
+      {
+        "step": "build",
+        "args": [
+          "cmake",
+          "--build",
+          "/workspace/scratch/57bac93d7062/auto-cut-game-video/build/restore-baseline-debug",
+          "--parallel",
+          "2"
+        ],
+        "exit_code": 0,
+        "seconds": 34.294642358999965,
+        "log": "artifacts/validation/host-restoration/baseline-debug-build.log"
+      },
+      {
+        "step": "ctest",
+        "args": [
+          "ctest",
+          "--test-dir",
+          "/workspace/scratch/57bac93d7062/auto-cut-game-video/build/restore-baseline-debug",
+          "--verbose",
+          "--output-on-failure"
+        ],
+        "exit_code": 0,
+        "seconds": 2.0384782519999476,
+        "log": "artifacts/validation/host-restoration/baseline-debug-ctest.log"
+      }
+    ],
+    "logsSha256": {
+      "artifacts/validation/host-restoration/baseline-debug-configure.log": "79b57c6e885dbebfe9d916d32d988932f5af78de3bb179aa5778ce54ae14d5cd",
+      "artifacts/validation/host-restoration/baseline-debug-build.log": "d4d274357c865179714a9bde9b1bcd87426457dc485525f33c53a3ff70ea894a",
+      "artifacts/validation/host-restoration/baseline-debug-ctest.log": "8565383efee5c756bc53171220715e4a02d8647f617becb9f94f922e07164935"
+    }
+  }
+}

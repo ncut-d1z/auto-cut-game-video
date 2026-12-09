@@ -108,8 +108,9 @@ struct FrameIndexRecord {
     IndexedTimeStatus timeStatus{IndexedTimeStatus::Missing};
     FrameTimeIssue issues{FrameTimeIssue::None};
     std::optional<Timestamp> reliableStart{};
-    // Only the immediately following reliable, strictly later display start
-    // can fill this half-open end. No interval is bridged across missing PTS.
+    // The immediately following reliable, strictly later display start fills
+    // this half-open end. Only a separate verified native-tail audit may fill
+    // the final frame's end. No interval is bridged across missing PTS.
     std::optional<Timestamp> endExclusive{};
     std::optional<Timestamp> durationHint{};
     std::uint64_t formatEpoch{0};
@@ -126,6 +127,31 @@ struct IndexBudget {
 };
 
 enum class IndexCompletion { Building, Complete, Cancelled, Failed };
+
+enum class VideoEndBasis { ExplicitMatroskaBlockDuration };
+
+// Fixed-value evidence for the selected video's final display boundary. Raw
+// source times are retained; this does not verify the common origin, audio
+// tails, every codec/container, or the remaining export prerequisites.
+struct VideoEndEvidence {
+    Timestamp endExclusive;
+    Timestamp lastFrameStart;
+    Timestamp explicitDuration;
+    std::uint64_t rawBlockOffset;
+    std::uint64_t rawTrackNumber;
+    VideoEndBasis basis{VideoEndBasis::ExplicitMatroskaBlockDuration};
+    bool operator==(const VideoEndEvidence&) const = default;
+};
+
+// A query result, not a token accepted by any evidence-adoption API. The index
+// is one past the last displayed frame, never a decodable FrameKey.
+struct EndOfMedia {
+    SourceId sourceId;
+    std::int32_t streamIndex;
+    TimelineRevision timelineRevision;
+    FrameIndex endExclusiveIndex;
+    VideoEndEvidence evidence;
+};
 
 // Single-worker append-only sequential metadata index. Pages own no pixels,
 // strings, or FFmpeg resources. Record queries return independent fixed values.
@@ -161,11 +187,17 @@ public:
     [[nodiscard]] std::uint64_t allocatedBytes() const noexcept;
     [[nodiscard]] IndexCompletion completion() const noexcept;
     [[nodiscard]] bool hasTimestampIssues() const noexcept;
+    [[nodiscard]] std::optional<VideoEndEvidence> verifiedVideoEnd() const noexcept;
     // A conservative prerequisite, not proof that any demuxer seek succeeds:
     // complete, strictly ordered original PTS, one format epoch, all digests.
     [[nodiscard]] bool canReplayLocally() const noexcept;
 
 private:
+    // Only the owning real reader may install independently collected native
+    // evidence after matching it against the entire completed decoded index.
+    // Public DTOs and finish()/duration hints cannot certify a final boundary.
+    [[nodiscard]] Status acceptVerifiedVideoEnd(const VideoEndEvidence& evidence);
+    friend class IndexedVideoReader;
     struct Impl;
     explicit FrameIndexStore(std::unique_ptr<Impl> implementation);
     std::unique_ptr<Impl> impl_;

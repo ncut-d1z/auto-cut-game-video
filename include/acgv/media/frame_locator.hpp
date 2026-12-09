@@ -1,6 +1,9 @@
 #pragma once
 
 #include "acgv/core/model.hpp"
+#include "acgv/media/timeline.hpp"
+
+#include <variant>
 
 namespace acgv::media {
 
@@ -22,6 +25,19 @@ class FrameIndexStore;
 // caller keeps the index's single-worker ownership. A returned key still needs
 // the normal source-snapshot validation when it is replayed.
 [[nodiscard]] Result<FrameKey> frameAtOrAfter(
+    const FrameIndexStore& index, Timestamp rawMediaTime);
+
+using FrameBoundary = std::variant<FrameKey, EndOfMedia>;
+
+// Exact ceil among actual frame starts plus the explicitly verified final
+// video boundary. Requests in (lastStart, verifiedEnd] return EndOfMedia;
+// requests beyond a known end are InvalidArgument, with no silent clamping.
+// Unknown final evidence retains TimestampUnreliable. Before-first behavior
+// and complete/ordered-index requirements match frameAtOrAfter. Raw source
+// time is used without applying any origin. Metadata queries do not reopen
+// the source; consuming a saved boundary still requires snapshot/revision
+// validation. This is not a frame retrieval or export-eligibility decision.
+[[nodiscard]] Result<FrameBoundary> boundaryAtOrAfter(
     const FrameIndexStore& index, Timestamp rawMediaTime);
 
 } // namespace acgv::media

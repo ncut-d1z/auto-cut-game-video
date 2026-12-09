@@ -1,0 +1,95 @@
+[
+  {
+    "args": [
+      "g++",
+      "-std=c++20",
+      "-Wall",
+      "-Wextra",
+      "-Wpedantic",
+      "-Wconversion",
+      "-Wsign-conversion",
+      "-Werror",
+      "-Iinclude",
+      "-Isrc/media",
+      "artifacts/validation/tail-native/probe.cpp",
+      "artifacts/validation/tail-native/legacy-baseline.cpp",
+      "-o",
+      "artifacts/validation/tail-native/legacy"
+    ],
+    "exit_code": 0
+  },
+  {
+    "args": [
+      "artifacts/validation/tail-native/legacy",
+      "artifacts/validation/tail-native/samples/positive.ebml",
+      "artifacts/validation/tail-native/samples/timestamp_after.ebml",
+      "artifacts/validation/tail-native/samples/nanosecond.ebml",
+      "artifacts/validation/tail-native/samples/scale_max.ebml",
+      "artifacts/validation/tail-native/samples/cluster_exact_max.ebml",
+      "artifacts/validation/tail-native/samples/missing_duration.ebml",
+      "artifacts/validation/tail-native/samples/zero_duration.ebml",
+      "artifacts/validation/tail-native/samples/wide_duration.ebml",
+      "artifacts/validation/tail-native/samples/sum_overflow.ebml",
+      "artifacts/validation/tail-native/samples/duplicate_duration.ebml",
+      "artifacts/validation/tail-native/samples/laced.ebml",
+      "artifacts/validation/tail-native/samples/reference.ebml",
+      "artifacts/validation/tail-native/samples/padding.ebml",
+      "artifacts/validation/tail-native/samples/multi_video.ebml",
+      "artifacts/validation/tail-native/samples/codec_delay.ebml",
+      "artifacts/validation/tail-native/samples/negative_absolute.ebml",
+      "artifacts/validation/tail-native/samples/reversed.ebml",
+      "artifacts/validation/tail-native/samples/cluster_rounded.ebml",
+      "artifacts/validation/tail-native/samples/invalid_scale.ebml",
+      "artifacts/validation/tail-native/samples/unknown_segment.ebml",
+      "artifacts/validation/tail-native/samples/finite_truncation.ebml"
+    ],
+    "exit_code": 0
+  },
+  {
+    "args": [
+      "g++",
+      "-std=c++20",
+      "-Wall",
+      "-Wextra",
+      "-Wpedantic",
+      "-Wconversion",
+      "-Wsign-conversion",
+      "-Werror",
+      "-Iinclude",
+      "-Isrc/media",
+      "-DWITH_TAIL",
+      "artifacts/validation/tail-native/probe.cpp",
+      "src/media/matroska_timing.cpp",
+      "-o",
+      "artifacts/validation/tail-native/current"
+    ],
+    "exit_code": 0
+  },
+  {
+    "args": [
+      "artifacts/validation/tail-native/current",
+      "artifacts/validation/tail-native/samples/positive.ebml",
+      "artifacts/validation/tail-native/samples/timestamp_after.ebml",
+      "artifacts/validation/tail-native/samples/nanosecond.ebml",
+      "artifacts/validation/tail-native/samples/scale_max.ebml",
+      "artifacts/validation/tail-native/samples/cluster_exact_max.ebml",
+      "artifacts/validation/tail-native/samples/missing_duration.ebml",
+      "artifacts/validation/tail-native/samples/zero_duration.ebml",
+      "artifacts/validation/tail-native/samples/wide_duration.ebml",
+      "artifacts/validation/tail-native/samples/sum_overflow.ebml",
+      "artifacts/validation/tail-native/samples/duplicate_duration.ebml",
+      "artifacts/validation/tail-native/samples/laced.ebml",
+      "artifacts/validation/tail-native/samples/reference.ebml",
+      "artifacts/validation/tail-native/samples/padding.ebml",
+      "artifacts/validation/tail-native/samples/multi_video.ebml",
+      "artifacts/validation/tail-native/samples/codec_delay.ebml",
+      "artifacts/validation/tail-native/samples/negative_absolute.ebml",
+      "artifacts/validation/tail-native/samples/reversed.ebml",
+      "artifacts/validation/tail-native/samples/cluster_rounded.ebml",
+      "artifacts/validation/tail-native/samples/invalid_scale.ebml",
+      "artifacts/validation/tail-native/samples/unknown_segment.ebml",
+      "artifacts/validation/tail-native/samples/finite_truncation.ebml"
+    ],
+    "exit_code": 0
+  }
+]

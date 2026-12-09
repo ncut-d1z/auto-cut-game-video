@@ -1,0 +1,52 @@
+[
+  {
+    "step": "configure",
+    "args": [
+      "cmake",
+      "-S",
+      "/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/validation/host-restoration/baseline-source",
+      "-B",
+      "/workspace/scratch/57bac93d7062/auto-cut-game-video/build/restore-baseline-debug",
+      "-G",
+      "Ninja",
+      "-DACGV_PORTABLE_DEV=ON",
+      "-DACGV_BUILD_MEDIA=ON",
+      "-DACGV_BUILD_DEPENDENCY_SMOKE=ON",
+      "-DACGV_BUILD_BOOTSTRAP=ON",
+      "-DACGV_WARNINGS_AS_ERRORS=ON",
+      "-DBUILD_TESTING=ON",
+      "-DVCPKG_MANIFEST_MODE=OFF",
+      "-DCMAKE_BUILD_TYPE=Debug",
+      "-DOpenCV_DIR=/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu/cmake/opencv4"
+    ],
+    "exit_code": 0,
+    "seconds": 0.5218562080000311,
+    "log": "artifacts/validation/host-restoration/baseline-debug-configure.log"
+  },
+  {
+    "step": "build",
+    "args": [
+      "cmake",
+      "--build",
+      "/workspace/scratch/57bac93d7062/auto-cut-game-video/build/restore-baseline-debug",
+      "--parallel",
+      "2"
+    ],
+    "exit_code": 0,
+    "seconds": 34.294642358999965,
+    "log": "artifacts/validation/host-restoration/baseline-debug-build.log"
+  },
+  {
+    "step": "ctest",
+    "args": [
+      "ctest",
+      "--test-dir",
+      "/workspace/scratch/57bac93d7062/auto-cut-game-video/build/restore-baseline-debug",
+      "--verbose",
+      "--output-on-failure"
+    ],
+    "exit_code": 0,
+    "seconds": 2.0384782519999476,
+    "log": "artifacts/validation/host-restoration/baseline-debug-ctest.log"
+  }
+]

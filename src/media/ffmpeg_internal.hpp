@@ -62,6 +62,8 @@ public:
     // Independent raw timing qualification on the owned read-only file.
     // The scanner restores stdio position and does not change AVIO state.
     [[nodiscard]] Result<MatroskaTimingReport> timingPolicy() const;
+    [[nodiscard]] Result<MatroskaVideoTailReport> videoTail(
+        const MatroskaVideoBlockVisitor& visitor) const;
 
 private:
     struct State;

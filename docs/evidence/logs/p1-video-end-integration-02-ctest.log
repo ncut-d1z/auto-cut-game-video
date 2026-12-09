@@ -1,0 +1,39 @@
+UpdateCTestConfiguration  from :/workspace/scratch/57bac93d7062/auto-cut-game-video/DartConfiguration.tcl
+Test project /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-debug
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 17
+    Start 17: media.end_boundary
+
+17: Test command: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-debug/acgv_media_end_boundary_tests
+17: Working Directory: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-debug
+17: Test timeout computed to be: 30
+17: [matroska,webm @ 0x5628de054980] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+17: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+17: [PASS] explicit final duration and native provenance
+17: [PASS] exact ceil distinguishes frame starts and verified EOF
+17: [PASS] VFR and nanosecond final durations remain exact
+17: [PASS] positive inferred duration never certifies EOF
+17: [PASS] ambiguous, overlapping and overflowing raw timing
+17: [PASS] incomplete, failed and cancelled scans
+17: [PASS] source change rejects cached and uncached evidence
+17: [PASS] new revision requires independent tail audit
+17: [PASS] unsupported codecs and multiple video tracks
+17: [PASS] borrowed FILE and callback failure isolation
+17: Media test groups: 10 passed, 0 failed; 346 checks.
+1/1 Test #17: media.end_boundary ...............   Passed    0.19 sec
+
+The following tests passed:
+	media.end_boundary
+
+100% tests passed out of 1
+
+Label Time Summary:
+integration    =   0.19 sec*proc (1 test)
+media          =   0.19 sec*proc (1 test)
+
+Total Test time (real) =   0.19 sec

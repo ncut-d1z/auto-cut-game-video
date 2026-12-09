@@ -1,0 +1,235 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-09",
+  "timezone": "Asia/Singapore",
+  "scope": "Native EBML structural parser probes only; deliberately no coded-video payload or product/media acceptance claim",
+  "base_commit": "55127bc4ffcc483643d6635f521c13728c1b1707",
+  "status": "PASS",
+  "summary": {
+    "structural_inputs": 21,
+    "tail_calls": 84,
+    "checks": 108,
+    "expected_native_qualified_inputs": 5,
+    "expected_native_unqualified_inputs": 15,
+    "expected_finite_extent_errors": 1,
+    "all_borrowed_positions_restored_to": 5,
+    "visitor_conflict_propagated": true,
+    "pre_and_mid_visitor_cancellation_propagated": true,
+    "legacy_old_new_reports_reasons_read_bytes_and_header_counts_identical": true
+  },
+  "original_commands_manifest": "docs/evidence/logs/p1-video-end-native-commands.json",
+  "original_command_count": 4,
+  "original_command_exit_codes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "original_legacy_cpp": {
+    "source": "git show 55127bc4ffcc483643d6635f521c13728c1b1707:src/media/matroska_timing.cpp",
+    "sha256": "25167bad03e9df3ea47540f79751df074866bec2023f2ca0e0e3b044ce352c4a"
+  },
+  "new_source_sha256": {
+    "src/media/matroska_timing.hpp": "d9672638e4a8e93bf3b71424b0e2542d90ba7163a8d2f36f9176735a0330c3ee",
+    "src/media/matroska_timing.cpp": "b42f6ab273e2db6318c8c62d7ad4bb2eb76ecb152706a0bdaf9f6e636016de76"
+  },
+  "new_source_hashes_still_match": true,
+  "legacy_build_log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "current_build_log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "inputs": [
+    {
+      "name": "positive.ebml",
+      "bytes": 108,
+      "sha256": "5756fe75240c2e7521c64ef4a353c466fe50e8276c1a8cb063aaf2c3d5512898",
+      "expected_qualified": true
+    },
+    {
+      "name": "timestamp_after.ebml",
+      "bytes": 108,
+      "sha256": "780de29dbfee25b73fd8eb3b28cb9650c42ade9db48f907cf2b7c9d700d6efc8",
+      "expected_qualified": true
+    },
+    {
+      "name": "nanosecond.ebml",
+      "bytes": 106,
+      "sha256": "12ec0eeada8f571c3977196751d355cf471091d0d02a9e522864af3593d9e08b",
+      "expected_qualified": true
+    },
+    {
+      "name": "scale_max.ebml",
+      "bytes": 109,
+      "sha256": "b002972f5e9abc23a11b73c666c9574d5e71ee2fbf54961b67ecf5a9a45a6fce",
+      "expected_qualified": true
+    },
+    {
+      "name": "cluster_exact_max.ebml",
+      "bytes": 113,
+      "sha256": "7080d9c347d4402af459cc5bd6a608cdb8eb607215d91ab6281748516168446b",
+      "expected_qualified": true
+    },
+    {
+      "name": "missing_duration.ebml",
+      "bytes": 105,
+      "sha256": "c09ac956141ba69232343639f2ca335c5f17b1ed8be3fd8d62c1ef26bedc01d7",
+      "expected_qualified": false
+    },
+    {
+      "name": "zero_duration.ebml",
+      "bytes": 108,
+      "sha256": "5f29cc1031307240048b9bba794e849fe4f85f64bdf101251105e3a9b4143d11",
+      "expected_qualified": false
+    },
+    {
+      "name": "wide_duration.ebml",
+      "bytes": 115,
+      "sha256": "b880b222ac14c877639667cf18106878c3f1eec9440c4b5b87bd0868385dc892",
+      "expected_qualified": false
+    },
+    {
+      "name": "sum_overflow.ebml",
+      "bytes": 115,
+      "sha256": "e40ccd18c94a11d3cedd8ef3124b8694f10016b10242d64132bb55cd541bfb32",
+      "expected_qualified": false
+    },
+    {
+      "name": "duplicate_duration.ebml",
+      "bytes": 111,
+      "sha256": "7a873cad1f6326e2619e224bed39bd3a777f9d272fd74d99447077035fdf5aea",
+      "expected_qualified": false
+    },
+    {
+      "name": "laced.ebml",
+      "bytes": 108,
+      "sha256": "5af3b15567fe7e677a46d169df684e7f052b2f6928aa2179bcc9ae7f01ad8fe1",
+      "expected_qualified": false
+    },
+    {
+      "name": "reference.ebml",
+      "bytes": 118,
+      "sha256": "5c43d0351e6f196d53baa05226837fc41a293b0e9fc3f2d97ce18d939522786e",
+      "expected_qualified": false
+    },
+    {
+      "name": "padding.ebml",
+      "bytes": 119,
+      "sha256": "d861b4922764e6bc0d7b76c9198715e8aa10aac9693aaff1ae6257931d81c087",
+      "expected_qualified": false
+    },
+    {
+      "name": "multi_video.ebml",
+      "bytes": 132,
+      "sha256": "c8cda39cbcc50eb90b8323c8fb19041a66a975d3f0519b3c77d332b8b2dd8934",
+      "expected_qualified": false
+    },
+    {
+      "name": "codec_delay.ebml",
+      "bytes": 112,
+      "sha256": "c497f53c3bb18292db6eaad457b8903b75170fbe74b4738665e3a50b0c93e8da",
+      "expected_qualified": false
+    },
+    {
+      "name": "negative_absolute.ebml",
+      "bytes": 107,
+      "sha256": "b6230581442bb7ea0a4b44e5c4d27600abd3261d105405751445ed165eb4bf93",
+      "expected_qualified": false
+    },
+    {
+      "name": "reversed.ebml",
+      "bytes": 108,
+      "sha256": "a4b9a493f200591044b4f738f33e3707d87fd6464361f703dc14df52b20a102d",
+      "expected_qualified": false
+    },
+    {
+      "name": "cluster_rounded.ebml",
+      "bytes": 113,
+      "sha256": "333ea5197a8e853514c94e7ef14ae817dafe97a4b543237e1dd4a94cd3ed690e",
+      "expected_qualified": false
+    },
+    {
+      "name": "invalid_scale.ebml",
+      "bytes": 106,
+      "sha256": "16c7636939e78d3c208933e4973d7e4e62529c4e12f8f11bd7c3ac6e34c66a65",
+      "expected_qualified": false
+    },
+    {
+      "name": "unknown_segment.ebml",
+      "bytes": 108,
+      "sha256": "ae585036b3f5cf32d56df73d00f7b5727564cff4b8ceebd4c9ec7c3f579c27cb",
+      "expected_qualified": false
+    },
+    {
+      "name": "finite_truncation.ebml",
+      "bytes": 107,
+      "sha256": "fabc466020f47d532d9ab72e33fcc3eb190d526c02da53b31f6aa176deb2200e",
+      "expected_qualified": "error"
+    }
+  ],
+  "archival_generator_reproduction": {
+    "reason": "Original authoring ran inline; the retained generator records that logic and was independently rerun during archival without changing original inputs.",
+    "args": [
+      "python3",
+      "artifacts/validation/tail-native/archive-generator.py",
+      "artifacts/validation/tail-native/archive-reproduced"
+    ],
+    "exit_code": 0,
+    "stdout": "{\"authored_structural_cases\": 21}\n",
+    "byte_identical_inputs": 21
+  },
+  "archives": [
+    {
+      "source": "artifacts/validation/tail-native/commands.json",
+      "archive": "docs/evidence/logs/p1-video-end-native-commands.json",
+      "bytes": 3895,
+      "sha256": "06f407b22c8b012810fcab916dcbe6b7110cc61e17dd9882c7df8c6327857772"
+    },
+    {
+      "source": "artifacts/validation/tail-native/manifest.json",
+      "archive": "docs/evidence/logs/p1-video-end-native-inputs.json",
+      "bytes": 2233,
+      "sha256": "79ae323b16857f49ef40a25365d715b1e761176d3231a384912b01778402256e"
+    },
+    {
+      "source": "artifacts/validation/tail-native/legacy-probe.log",
+      "archive": "docs/evidence/logs/p1-video-end-native-legacy-probe.log",
+      "bytes": 2358,
+      "sha256": "df7b5bf41b64c6764a0454d436be34a97dae869ad74f6c326d51aedc50bca032"
+    },
+    {
+      "source": "artifacts/validation/tail-native/current-probe.log",
+      "archive": "docs/evidence/logs/p1-video-end-native-current-probe.log",
+      "bytes": 13090,
+      "sha256": "548cad015c74e74adbad34123bb670c165f113f589e76cd93b4b31c43813168b"
+    },
+    {
+      "source": "artifacts/validation/tail-native/probe.cpp",
+      "archive": "docs/evidence/logs/p1-video-end-native-probe.cpp.txt",
+      "bytes": 2397,
+      "sha256": "919d58fe124360e6aa4b2ee610a1de93e380613d3326ca32bb6f2b6107b70d93"
+    },
+    {
+      "source": "artifacts/validation/tail-native/archive-generator.py",
+      "archive": "docs/evidence/logs/p1-video-end-native-generator.py.txt",
+      "bytes": 3678,
+      "sha256": "d95880a98b52446f297830ce99056ae9dccc269a6291948e0db3f2e3783b33b3"
+    }
+  ],
+  "reproduction": [
+    "Use the source revision whose two native parser SHA-256 values match new_source_sha256; compare the old implementation by extracting the explicit base_commit path.",
+    "Restore probe.cpp.txt as artifacts/validation/tail-native/probe.cpp and generator.py.txt as an executable Python script.",
+    "Generate into a fresh samples directory, then run the four recorded compiler/probe argument lists with paths adjusted as necessary; inspect both direct exit codes and logs.",
+    "The old build uses the current header declarations with the baseline CPP and never calls the new tail API; the new build adds WITH_TAIL.",
+    "Compare every L-prefixed output line exactly between old/new. T-prefixed mode 0 checks the manifest qualification; modes 1/2/3 cover pre-cancel, visitor Conflict, and visitor-requested cancellation. All paths check restored position 5."
+  ],
+  "limitations": [
+    "Inputs intentionally contain a dummy coded payload and are not decodable media. Raw parser qualification alone never certifies frame correspondence or a usable video end.",
+    "The timestamp_after structural positive proves native field parsing only. Real FFmpeg/decoder behavior is separately tested and may require rejecting adoption.",
+    "No Windows/MSVC, codec correctness, complete media timeline, audio tail or product acceptance is claimed.",
+    "Generated sample files, binaries and the redundant baseline CPP are not committed; the authoring source and source revision are retained."
+  ]
+}

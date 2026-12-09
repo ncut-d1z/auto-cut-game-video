@@ -1,0 +1,615 @@
+{
+  "schema_version": 1,
+  "status": "PASS",
+  "date": "2026-12-09",
+  "timezone": "Asia/Singapore",
+  "scope": "Independent authored FFV1/Matroska end-boundary fixtures; no production parser/collector/reader invoked",
+  "base_commit": "55127bc4ffcc483643d6635f521c13728c1b1707",
+  "execution_environment": {
+    "os": "Debian 13 x86_64",
+    "compiler": "GCC14.2 C++20 with -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror",
+    "ffmpeg_runtime": "7.1.6-0+deb13u1",
+    "third_party_headers": "System includes, matching project dependency treatment; project/fixture warning gates remain enabled."
+  },
+  "matrix": [
+    {
+      "name": "explicit-75ms",
+      "timestamp_scale_ns": 1000000,
+      "track_number": 9,
+      "raw_block_starts_ticks": [
+        1000,
+        1040,
+        1080,
+        1120,
+        1160,
+        1200
+      ],
+      "raw_block_picture_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "first_explicit_duration_ticks": null,
+      "final_explicit_duration_ticks": 75,
+      "default_duration_ns": 40000000,
+      "info_duration_ticks": 1240
+    },
+    {
+      "name": "vfr-explicit-75ms",
+      "timestamp_scale_ns": 1000000,
+      "track_number": 9,
+      "raw_block_starts_ticks": [
+        1000,
+        1017,
+        1089,
+        1091,
+        1157,
+        1200
+      ],
+      "raw_block_picture_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "first_explicit_duration_ticks": null,
+      "final_explicit_duration_ticks": 75,
+      "default_duration_ns": 40000000,
+      "info_duration_ticks": 1240
+    },
+    {
+      "name": "no-explicit-duration",
+      "timestamp_scale_ns": 1000000,
+      "track_number": 9,
+      "raw_block_starts_ticks": [
+        1000,
+        1040,
+        1080,
+        1120,
+        1160,
+        1200
+      ],
+      "raw_block_picture_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "first_explicit_duration_ticks": null,
+      "final_explicit_duration_ticks": null,
+      "default_duration_ns": 40000000,
+      "info_duration_ticks": 1240
+    },
+    {
+      "name": "zero-explicit-duration",
+      "timestamp_scale_ns": 1000000,
+      "track_number": 9,
+      "raw_block_starts_ticks": [
+        1000,
+        1040,
+        1080,
+        1120,
+        1160,
+        1200
+      ],
+      "raw_block_picture_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "first_explicit_duration_ticks": null,
+      "final_explicit_duration_ticks": 0,
+      "default_duration_ns": 40000000,
+      "info_duration_ticks": 1240
+    },
+    {
+      "name": "explicit-no-hints",
+      "timestamp_scale_ns": 1000000,
+      "track_number": 9,
+      "raw_block_starts_ticks": [
+        1000,
+        1040,
+        1080,
+        1120,
+        1160,
+        1200
+      ],
+      "raw_block_picture_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "first_explicit_duration_ticks": null,
+      "final_explicit_duration_ticks": 75,
+      "default_duration_ns": null,
+      "info_duration_ticks": null
+    },
+    {
+      "name": "missing-no-hints",
+      "timestamp_scale_ns": 1000000,
+      "track_number": 9,
+      "raw_block_starts_ticks": [
+        1000,
+        1040,
+        1080,
+        1120,
+        1160,
+        1200
+      ],
+      "raw_block_picture_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "first_explicit_duration_ticks": null,
+      "final_explicit_duration_ticks": null,
+      "default_duration_ns": null,
+      "info_duration_ticks": null
+    },
+    {
+      "name": "nanosecond-duration",
+      "timestamp_scale_ns": 1,
+      "track_number": 9,
+      "raw_block_starts_ticks": [
+        1000000000,
+        1040000000,
+        1080000000,
+        1120000000,
+        1160000000,
+        1200000000
+      ],
+      "raw_block_picture_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "first_explicit_duration_ticks": null,
+      "final_explicit_duration_ticks": 75000001,
+      "default_duration_ns": 40000000,
+      "info_duration_ticks": 1240000000
+    },
+    {
+      "name": "one-nanosecond-duration",
+      "timestamp_scale_ns": 1,
+      "track_number": 9,
+      "raw_block_starts_ticks": [
+        1000000000,
+        1040000000,
+        1080000000,
+        1120000000,
+        1160000000,
+        1200000000
+      ],
+      "raw_block_picture_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "first_explicit_duration_ticks": null,
+      "final_explicit_duration_ticks": 1,
+      "default_duration_ns": 40000000,
+      "info_duration_ticks": 1240000000
+    },
+    {
+      "name": "timestamp-after-block",
+      "timestamp_scale_ns": 1000000,
+      "track_number": 9,
+      "raw_block_starts_ticks": [
+        1000,
+        1040,
+        1080,
+        1120,
+        1160,
+        1200
+      ],
+      "raw_block_picture_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "first_explicit_duration_ticks": null,
+      "final_explicit_duration_ticks": 75,
+      "default_duration_ns": 40000000,
+      "info_duration_ticks": 1240
+    },
+    {
+      "name": "laced-last-two",
+      "timestamp_scale_ns": 1000000,
+      "track_number": 9,
+      "raw_block_starts_ticks": [
+        1000,
+        1040,
+        1080,
+        1120,
+        1160
+      ],
+      "raw_block_picture_counts": [
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "first_explicit_duration_ticks": null,
+      "final_explicit_duration_ticks": 115,
+      "default_duration_ns": 40000000,
+      "info_duration_ticks": 1240
+    },
+    {
+      "name": "int64-max-duration",
+      "timestamp_scale_ns": 1000000,
+      "track_number": 9,
+      "raw_block_starts_ticks": [
+        1000,
+        1040,
+        1080,
+        1120,
+        1160,
+        1200
+      ],
+      "raw_block_picture_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "first_explicit_duration_ticks": null,
+      "final_explicit_duration_ticks": 9223372036854775807,
+      "default_duration_ns": 40000000,
+      "info_duration_ticks": 1240
+    },
+    {
+      "name": "uint64-max-duration",
+      "timestamp_scale_ns": 1000000,
+      "track_number": 9,
+      "raw_block_starts_ticks": [
+        1000,
+        1040,
+        1080,
+        1120,
+        1160,
+        1200
+      ],
+      "raw_block_picture_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "first_explicit_duration_ticks": null,
+      "final_explicit_duration_ticks": 18446744073709551615,
+      "default_duration_ns": 40000000,
+      "info_duration_ticks": 1240
+    },
+    {
+      "name": "earlier-than-first",
+      "timestamp_scale_ns": 1000000,
+      "track_number": 9,
+      "raw_block_starts_ticks": [
+        1000,
+        1040,
+        900,
+        1120,
+        1160,
+        1200
+      ],
+      "raw_block_picture_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "first_explicit_duration_ticks": null,
+      "final_explicit_duration_ticks": 75,
+      "default_duration_ns": 40000000,
+      "info_duration_ticks": 1240
+    },
+    {
+      "name": "negative-absolute-start",
+      "timestamp_scale_ns": 1000000,
+      "track_number": 9,
+      "raw_block_starts_ticks": [
+        -40,
+        0,
+        40,
+        80,
+        120,
+        160
+      ],
+      "raw_block_picture_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "first_explicit_duration_ticks": null,
+      "final_explicit_duration_ticks": 75,
+      "default_duration_ns": 40000000,
+      "info_duration_ticks": 1240
+    },
+    {
+      "name": "misleading-duration-hints",
+      "timestamp_scale_ns": 1000000,
+      "track_number": 9,
+      "raw_block_starts_ticks": [
+        1000,
+        1040,
+        1080,
+        1120,
+        1160,
+        1200
+      ],
+      "raw_block_picture_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "first_explicit_duration_ticks": null,
+      "final_explicit_duration_ticks": 75,
+      "default_duration_ns": 999999999,
+      "info_duration_ticks": 999999999
+    },
+    {
+      "name": "earlier-explicit-duration-overlap",
+      "timestamp_scale_ns": 1000000,
+      "track_number": 9,
+      "raw_block_starts_ticks": [
+        1000,
+        1040,
+        1080,
+        1120,
+        1160,
+        1200
+      ],
+      "raw_block_picture_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "first_explicit_duration_ticks": 1000,
+      "final_explicit_duration_ticks": 75,
+      "default_duration_ns": 40000000,
+      "info_duration_ticks": 1240
+    }
+  ],
+  "summary": {
+    "debug": {
+      "type": "summary",
+      "status": "PASS",
+      "cases": 16,
+      "decoded_cases": 16,
+      "allowed_decode_errors": 0,
+      "checks": 1004,
+      "pixel_bytes_checked": 917280,
+      "decoded_frames": 96
+    },
+    "release": {
+      "type": "summary",
+      "status": "PASS",
+      "cases": 16,
+      "decoded_cases": 16,
+      "allowed_decode_errors": 0,
+      "checks": 1004,
+      "pixel_bytes_checked": 917280,
+      "decoded_frames": 96
+    }
+  },
+  "commands": [
+    {
+      "configuration": "debug",
+      "step": "compile",
+      "args": [
+        "g++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Wconversion",
+        "-Wsign-conversion",
+        "-Werror",
+        "-O0",
+        "-g",
+        "-isystem",
+        "/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu",
+        "-isystem",
+        "/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/usr/include/x86_64-linux-gnu",
+        "-Itests/media",
+        "tests/media/fixture.cpp",
+        "tests/media/end_boundary_fixture.cpp",
+        "tests/tools/end_boundary_inspector.cpp",
+        "-L/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu",
+        "-lavformat",
+        "-lavcodec",
+        "-lavutil",
+        "-o",
+        "/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/media-tests/end-boundary/inspector-debug"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/media-tests/end-boundary/debug-02-compile.log"
+    },
+    {
+      "configuration": "debug",
+      "step": "inspect",
+      "args": [
+        "/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/media-tests/end-boundary/inspector-debug",
+        "/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/media-tests/end-boundary/debug-02"
+      ],
+      "exit_code": 0,
+      "stdout": "artifacts/media-tests/end-boundary/debug-02.jsonl",
+      "stderr": "artifacts/media-tests/end-boundary/debug-02.stderr.log"
+    },
+    {
+      "configuration": "release",
+      "step": "compile",
+      "args": [
+        "g++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Wconversion",
+        "-Wsign-conversion",
+        "-Werror",
+        "-O3",
+        "-DNDEBUG",
+        "-isystem",
+        "/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu",
+        "-isystem",
+        "/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/usr/include/x86_64-linux-gnu",
+        "-Itests/media",
+        "tests/media/fixture.cpp",
+        "tests/media/end_boundary_fixture.cpp",
+        "tests/tools/end_boundary_inspector.cpp",
+        "-L/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu",
+        "-lavformat",
+        "-lavcodec",
+        "-lavutil",
+        "-o",
+        "/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/media-tests/end-boundary/inspector-release"
+      ],
+      "exit_code": 0,
+      "log": "artifacts/media-tests/end-boundary/release-02-compile.log"
+    },
+    {
+      "configuration": "release",
+      "step": "inspect",
+      "args": [
+        "/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/media-tests/end-boundary/inspector-release",
+        "/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/media-tests/end-boundary/release-02"
+      ],
+      "exit_code": 0,
+      "stdout": "artifacts/media-tests/end-boundary/release-02.jsonl",
+      "stderr": "artifacts/media-tests/end-boundary/release-02.stderr.log"
+    }
+  ],
+  "exit_code_provenance": "Observed original compiler and inspector execution results; archival does not rerun or rewrite them.",
+  "source_sha256": {
+    "tests/media/fixture.cpp": "bdccb365cb48d188a62d9fb1c0e694204d3ea9f2563392b87b9bfd584dd9bdfe",
+    "tests/media/fixture.hpp": "2e66b51402bb12357e50a9a3d85c5e6474958a652ab318898ecea35d80d27fca",
+    "tests/media/end_boundary_fixture.cpp": "9676b4e5ed16af803f0a3d4a83b1e6b5ea4c02801eb39392a4fa18ac5cde4db4",
+    "tests/media/end_boundary_fixture.hpp": "c5609619e6a4b9baee0be93cb4a50bb9a04c2a8784f4eb987880818511c66240",
+    "tests/tools/end_boundary_inspector.cpp": "d0fe0c9a4a9dea0f3781c79660b93795362df5bd5894c63b4e3caa8cb1175f39"
+  },
+  "source_stable_during_validation": true,
+  "source_matches_at_archive": true,
+  "independent_checker_source": "tests/tools/end_boundary_inspector.cpp",
+  "seed_payload_scope": "The raw EBML author copies complete all-key FFV1 packets from the existing deterministic fixture encoder; independent C API decode checks every one of six65x49 BGR images against expectedBgrByte.",
+  "observations": [
+    "Explicit final BlockDuration=75ms yields a 1275ms final exclusive end candidate from raw final start 1200ms, different from 40ms DefaultDuration and Info.Duration=1240ticks.",
+    "Absent or zero final BlockDuration both produce positive 40tick FFmpeg packet/frame durations on this host; raw evidence must distinguish them.",
+    "One-nanosecond and 75000001ns explicit durations preserve their exact direct FFmpeg observations.",
+    "Raw Timestamp-after-Block ordering retains author starts1000..1200, while the host FFmpeg outputs six original/best-effort zero PTS: native parsing alone cannot establish the decoded-frame mapping.",
+    "The last two pictures in one raw115tick Xiph-laced Block become packets at1160/1217 with durations57/58; picture bytes and all pixels remain intact.",
+    "UINT64_MAX explicit raw duration saturates to INT64_MAX in FFmpeg packet/frame duration; INT64_MAX plus final start also exceeds signed timestamp arithmetic.",
+    "An earlier explicit first duration1000ticks at start1000 extends past next start1040 and final candidate1275; its direct FFmpeg duration remains1000."
+  ],
+  "limitations": [
+    "Linux FFmpeg 7.1.5 observations, no Windows or product acceptance.",
+    "All decoded pictures are deliberately independently coded FFV1 keyframes; inter-frame references are outside the positive fixture scope.",
+    "Duration hints are not authoring truth for a final end; the inspector preserves both raw inputs and actual decoder outputs.",
+    "Timestamp-after-Block deliberately deviates from RFC9559 section4.5 recommendation (SHOULD place Timestamp first, or second after CRC); it preserves a finite raw structure but is not a positive decoded timing-mapping case on this host.",
+    "INT64_MAX/UINT64_MAX durations and contradictory earlier durations are unsupported timing negative inputs, not legitimate presentation ranges."
+  ],
+  "references": [
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9559.html#section-4.5",
+      "use": "Cluster Timestamp has a recommended first/second position; the after-Block input is explicitly an ordering stress case."
+    }
+  ],
+  "archives": [
+    {
+      "source": "artifacts/media-tests/end-boundary/debug-02.jsonl",
+      "archive": "docs/evidence/logs/p1-video-end-fixture-debug.jsonl",
+      "bytes": 27590,
+      "sha256": "89dff4c0f3296fa42d3d6304db24a2664829b136e6566f0e5df9a66d0a851ac7",
+      "byte_identical": true
+    },
+    {
+      "source": "artifacts/media-tests/end-boundary/debug-02.stderr.log",
+      "archive": "docs/evidence/logs/p1-video-end-fixture-debug.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "byte_identical": true
+    },
+    {
+      "source": "artifacts/media-tests/end-boundary/debug-02-compile.log",
+      "archive": "docs/evidence/logs/p1-video-end-fixture-debug-compile.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "byte_identical": true
+    },
+    {
+      "source": "artifacts/media-tests/end-boundary/release-02.jsonl",
+      "archive": "docs/evidence/logs/p1-video-end-fixture-release.jsonl",
+      "bytes": 27590,
+      "sha256": "89dff4c0f3296fa42d3d6304db24a2664829b136e6566f0e5df9a66d0a851ac7",
+      "byte_identical": true
+    },
+    {
+      "source": "artifacts/media-tests/end-boundary/release-02.stderr.log",
+      "archive": "docs/evidence/logs/p1-video-end-fixture-release.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "byte_identical": true
+    },
+    {
+      "source": "artifacts/media-tests/end-boundary/release-02-compile.log",
+      "archive": "docs/evidence/logs/p1-video-end-fixture-release-compile.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "byte_identical": true
+    }
+  ],
+  "archive_integrity": {
+    "copies": 6,
+    "all_bytes_equal": true,
+    "all_sha256_equal": true,
+    "debug_release_observation_logs_identical": true
+  },
+  "original_manifest": {
+    "path": "artifacts/media-tests/end-boundary/verification.json",
+    "bytes": 7951,
+    "sha256": "ba68b31514a9cfda7fee0f28f22bec444799195dd5ed1435dba4d724290fc565",
+    "rewritten": false
+  },
+  "scope_note": "This manifest records independent fixture correctness and direct FFmpeg observations, not the production end-boundary test counts or product acceptance. Six decoded FFV1 keyframes per case, including all negative timing cases, retained all pixels and payloads."
+}

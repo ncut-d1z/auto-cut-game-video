@@ -1,0 +1,86 @@
+[
+  {
+    "path": "artifacts/validation/tail-native/samples/positive.ebml",
+    "qualified": true
+  },
+  {
+    "path": "artifacts/validation/tail-native/samples/timestamp_after.ebml",
+    "qualified": true
+  },
+  {
+    "path": "artifacts/validation/tail-native/samples/nanosecond.ebml",
+    "qualified": true
+  },
+  {
+    "path": "artifacts/validation/tail-native/samples/scale_max.ebml",
+    "qualified": true
+  },
+  {
+    "path": "artifacts/validation/tail-native/samples/cluster_exact_max.ebml",
+    "qualified": true
+  },
+  {
+    "path": "artifacts/validation/tail-native/samples/missing_duration.ebml",
+    "qualified": false
+  },
+  {
+    "path": "artifacts/validation/tail-native/samples/zero_duration.ebml",
+    "qualified": false
+  },
+  {
+    "path": "artifacts/validation/tail-native/samples/wide_duration.ebml",
+    "qualified": false
+  },
+  {
+    "path": "artifacts/validation/tail-native/samples/sum_overflow.ebml",
+    "qualified": false
+  },
+  {
+    "path": "artifacts/validation/tail-native/samples/duplicate_duration.ebml",
+    "qualified": false
+  },
+  {
+    "path": "artifacts/validation/tail-native/samples/laced.ebml",
+    "qualified": false
+  },
+  {
+    "path": "artifacts/validation/tail-native/samples/reference.ebml",
+    "qualified": false
+  },
+  {
+    "path": "artifacts/validation/tail-native/samples/padding.ebml",
+    "qualified": false
+  },
+  {
+    "path": "artifacts/validation/tail-native/samples/multi_video.ebml",
+    "qualified": false
+  },
+  {
+    "path": "artifacts/validation/tail-native/samples/codec_delay.ebml",
+    "qualified": false
+  },
+  {
+    "path": "artifacts/validation/tail-native/samples/negative_absolute.ebml",
+    "qualified": false
+  },
+  {
+    "path": "artifacts/validation/tail-native/samples/reversed.ebml",
+    "qualified": false
+  },
+  {
+    "path": "artifacts/validation/tail-native/samples/cluster_rounded.ebml",
+    "qualified": false
+  },
+  {
+    "path": "artifacts/validation/tail-native/samples/invalid_scale.ebml",
+    "qualified": false
+  },
+  {
+    "path": "artifacts/validation/tail-native/samples/unknown_segment.ebml",
+    "qualified": false
+  },
+  {
+    "path": "artifacts/validation/tail-native/samples/finite_truncation.ebml",
+    "qualified": "error"
+  }
+]

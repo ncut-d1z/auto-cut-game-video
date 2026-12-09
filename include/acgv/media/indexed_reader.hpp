@@ -56,6 +56,17 @@ public:
     // budget failure is terminal; the accepted prefix remains queryable.
     [[nodiscard]] Result<ReadOutcome> readNext(std::stop_token stop = {});
 
+    // Explicit, independent native audit after true demux EOF and decoder
+    // drain. Initial scope: one ordinary FFV1 video in finite Matroska, a
+    // complete, ordered original-PTS index with one format epoch and replay
+    // proofs, one unlaced raw Block per decoded frame, and a positive explicit
+    // final BlockDuration. DefaultDuration, FPS and FFmpeg duration hints do not
+    // qualify. Source/revision/inventory and all raw starts must match.
+    // Success atomically fills only the last end and its provenance; origin,
+    // revision, frame identities and EOF state are unchanged. Failure preserves
+    // all previously accepted metadata. Repeated calls revalidate the source.
+    [[nodiscard]] Result<EndOfMedia> verifyEndOfMedia(std::stop_token stop = {});
+
     // Prepare a new independent reader/index with an adopted decoded-start
     // reference and a strictly newer revision. Collection must belong to this
     // exact source/revision. The old reader/index is unchanged on success and

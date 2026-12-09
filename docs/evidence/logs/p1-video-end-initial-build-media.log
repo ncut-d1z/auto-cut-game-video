@@ -1,0 +1,14 @@
+[1/14] Building CXX object CMakeFiles/acgv_core.dir/src/core/model.cpp.o
+[2/14] Building CXX object CMakeFiles/acgv_core.dir/src/core/time.cpp.o
+[3/14] Linking CXX static library libacgv_core.a
+[4/14] Building CXX object CMakeFiles/acgv_media.dir/src/media/container_bounds.cpp.o
+[5/14] Building CXX object CMakeFiles/acgv_media.dir/src/media/input.cpp.o
+[6/14] Building CXX object CMakeFiles/acgv_media.dir/src/media/metadata.cpp.o
+[7/14] Building CXX object CMakeFiles/acgv_media.dir/src/media/probe.cpp.o
+[8/14] Building CXX object CMakeFiles/acgv_media.dir/src/media/reader.cpp.o
+[9/14] Building CXX object CMakeFiles/acgv_media.dir/src/media/timeline.cpp.o
+[10/14] Building CXX object CMakeFiles/acgv_media.dir/src/media/frame_locator.cpp.o
+[11/14] Building CXX object CMakeFiles/acgv_media.dir/src/media/indexed_reader.cpp.o
+[12/14] Building CXX object CMakeFiles/acgv_media.dir/src/media/start_evidence.cpp.o
+[13/14] Building CXX object CMakeFiles/acgv_media.dir/src/media/matroska_timing.cpp.o
+[14/14] Linking CXX static library libacgv_media.a

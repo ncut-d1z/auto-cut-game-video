@@ -108,10 +108,19 @@ struct ClusterOffsets {
     std::int32_t minimumVideo{0};
 };
 
+struct BlockHeader {
+    std::int32_t relativeTimestamp{};
+    std::uint8_t flags{};
+};
+
 class Scanner {
 public:
     Scanner(std::FILE* file, std::uint64_t size, std::stop_token stop)
         : file_(file), size_(size), stop_(stop) {}
+
+    Scanner(std::FILE* file, std::uint64_t size, std::stop_token stop,
+        const MatroskaVideoBlockVisitor& visitor)
+        : file_(file), size_(size), stop_(stop), videoVisitor_(&visitor) {}
 
     MatroskaTimingReport run() {
         try {
@@ -126,7 +135,32 @@ public:
         return std::move(report_);
     }
 
+    MatroskaVideoTailReport runVideoTail() {
+        tail_.timing = run();
+        if (!tail_.timing.complete || !tail_.timing.videoClockExact) {
+            rejectTail(tail_.timing.reason.empty()
+                ? "The complete raw video timing declarations are not qualified."
+                : tail_.timing.reason.c_str());
+        }
+        if (tail_.timing.ordinaryVideoTracks != 1) {
+            rejectTail("Video tail qualification requires exactly one ordinary raw video track.");
+        }
+        if (tail_.videoBlockCount == 0) rejectTail("No raw video Block provides a tail candidate.");
+        if (!tail_.lastExplicitDuration || tail_.lastExplicitDuration->ticks <= 0) {
+            rejectTail("The last video Block lacks an explicit positive BlockDuration.");
+        }
+        tail_.qualified = tailExact_ && tail_.lastStart.has_value()
+            && tail_.lastExplicitDuration.has_value() && tail_.endExclusive.has_value();
+        if (!tail_.qualified) tail_.endExclusive.reset();
+        return std::move(tail_);
+    }
+
 private:
+    void rejectTail(const char* reason) {
+        tailExact_ = false;
+        if (tail_.reason.empty()) tail_.reason = reason;
+    }
+
     void remember(const char* reason) {
         if (report_.reason.empty()) report_.reason = reason;
     }
@@ -391,6 +425,7 @@ private:
                 const auto value = unsignedValue(child);
                 if (scale && *scale != value) rejectAll("Conflicting raw TimestampScale declarations are unqualified.");
                 if (!scale) scale = value;
+                if (videoVisitor_ != nullptr && scale == value) timestampScale_ = *scale;
                 if (value == 0 || value > static_cast<std::uint64_t>(std::numeric_limits<std::int32_t>::max())) {
                     rejectAll("Raw TimestampScale is outside the supported exact [1, INT32_MAX]-nanosecond range.");
                 }
@@ -401,7 +436,8 @@ private:
         }
     }
 
-    Track& blockTrack(const Element& block, bool simple, ClusterOffsets& offsets) {
+    Track& blockTrack(const Element& block, bool simple, ClusterOffsets& offsets,
+        BlockHeader* header = nullptr) {
         if (block.size() < 4) malformed("Matroska timing Block is too short", block.offset);
         std::array<std::uint8_t, 11> bytes{};
         const auto count = static_cast<std::size_t>(std::min<std::uint64_t>(bytes.size(), block.size()));
@@ -427,6 +463,7 @@ private:
         if (found->type == 1) offsets.minimumVideo = std::min(offsets.minimumVideo, timestamp);
         if (found->type == 2) offsets.minimumAudio = std::min(offsets.minimumAudio, timestamp);
         const auto flags = bytes[width + 2];
+        if (header != nullptr) *header = {timestamp, flags};
         if ((flags & (simple ? 0x70U : 0xf0U)) != 0) malformed("Matroska timing Block has reserved flag bits", block.data);
         if ((flags & 0x08U) != 0 || (simple && (flags & 0x01U) != 0)) {
             rejectTrack(*found, "Invisible or optionally discarded block presentation is outside raw timing qualification.");
@@ -434,15 +471,78 @@ private:
         return *found;
     }
 
-    void scanBlockGroup(const Element& group, ClusterOffsets& offsets) {
+    void visitVideoBlock(const Element& block, Track& track, const BlockHeader& header,
+        std::optional<std::uint64_t> clusterTimestamp, std::optional<std::uint64_t> duration) {
+        if (videoVisitor_ == nullptr || track.type != 1) return;
+        const auto ordinal = tail_.videoBlockCount++;
+        tail_.lastStart.reset();
+        tail_.lastExplicitDuration.reset();
+        tail_.lastBlockOffset = block.offset;
+        tail_.endExclusive.reset();
+        if ((header.flags & 0x06U) != 0) {
+            rejectTail("Laced video Blocks have no supported one-Block/one-frame tail correspondence.");
+        }
+        if (!tailExact_ || !videoExact_ || !track.clockExact || !clusterTimestamp) return;
+        if (*clusterTimestamp > (std::uint64_t{1} << 53U)) {
+            rejectTail("Raw Cluster timestamp exceeds the supported exact demuxer integer range.");
+            return;
+        }
+        const auto relative = static_cast<std::int64_t>(header.relativeTimestamp);
+        if (relative < 0 && *clusterTimestamp < static_cast<std::uint64_t>(-relative)) {
+            rejectTail("Negative absolute raw video Block timestamps have unverified presentation semantics.");
+            return;
+        }
+        // The <=2^53 cluster bound plus a signed 16-bit offset fits int64.
+        const auto start = static_cast<std::int64_t>(*clusterTimestamp) + relative;
+        if (previousVideoStart_ && start <= *previousVideoStart_) {
+            rejectTail("Raw video Block starts are not strictly increasing in physical order.");
+            return;
+        }
+        previousVideoStart_ = start;
+        constexpr std::uint64_t nanoseconds = 1'000'000'000;
+        const auto divisor = std::gcd(timestampScale_, nanoseconds);
+        const Rational timeBase{static_cast<std::int32_t>(timestampScale_ / divisor),
+            static_cast<std::int32_t>(nanoseconds / divisor)};
+        tail_.lastStart = Timestamp{start, timeBase};
+        if (duration) {
+            const auto maximum = static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max());
+            if (*duration == 0 || *duration > maximum || *duration > maximum - static_cast<std::uint64_t>(start)) {
+                rejectTail("An explicit video BlockDuration is zero or its timestamp sum exceeds signed 64-bit ticks.");
+                return;
+            }
+            const auto ticks = static_cast<std::int64_t>(*duration);
+            tail_.lastExplicitDuration = Timestamp{ticks, timeBase};
+            tail_.endExclusive = Timestamp{start + ticks, timeBase};
+        }
+        checkStop();
+        const MatroskaVideoBlockTiming observation{ordinal, track.number, block.offset,
+            *tail_.lastStart, tail_.lastExplicitDuration, true};
+        const auto result = (*videoVisitor_)(observation);
+        if (const auto* error = errorIf(result)) throw *error;
+        checkStop();
+    }
+
+    void scanBlockGroup(const Element& group, ClusterOffsets& offsets,
+        std::optional<std::uint64_t> clusterTimestamp = {}) {
         Track* track = nullptr;
+        std::optional<Element> block;
+        BlockHeader header;
         std::optional<SignedMagnitude> padding;
+        std::optional<std::uint64_t> duration;
+        bool ambiguousDuration = false;
+        bool references = false;
         bool unsupported = false;
         for (auto offset = group.data; offset < group.end;) {
             const auto child = element(offset, group.end);
             if (child.id == 0xa1U) {
                 if (track != nullptr) throw Unqualified{"A BlockGroup has multiple Blocks and no unambiguous timing binding."};
-                track = &blockTrack(child, false, offsets);
+                track = &blockTrack(child, false, offsets, &header);
+                block = child;
+            } else if (videoVisitor_ != nullptr && child.id == 0x9bU) {
+                if (duration) ambiguousDuration = true;
+                duration = unsignedValue(child);
+            } else if (videoVisitor_ != nullptr && (child.id == 0xfbU || child.id == 0xfdU)) {
+                references = true;
             } else if (child.id == 0x75a2U) {
                 const auto value = signedValue(child);
                 if (padding && *padding != value) throw Unqualified{"Conflicting raw DiscardPadding declarations are unqualified."};
@@ -454,10 +554,14 @@ private:
         }
         if (track == nullptr) throw Unqualified{"A BlockGroup lacks a Block for its raw timing declarations."};
         if (unsupported) rejectTrack(*track, "Block codec-state, additions, or legacy slicing semantics are unqualified.");
-        if (!padding || padding->magnitude == 0) return;
-        if (track->type == 1) {
+        if (track->type == 1 && (ambiguousDuration || references)) {
+            rejectTail(ambiguousDuration
+                ? "Repeated video BlockDuration declarations are outside unambiguous tail qualification."
+                : "Referenced video Blocks are outside the supported independent-frame tail qualification.");
+        }
+        if (padding && padding->magnitude != 0 && track->type == 1) {
             rejectTrack(*track, "Nonzero raw video DiscardPadding is outside presentation qualification.");
-        } else if (track->type == 2) {
+        } else if (padding && padding->magnitude != 0 && track->type == 2) {
             if (!track->pcmS16 || track->rate == 0) {
                 rejectTrack(*track, "Raw audio DiscardPadding has no supported exact PCM sample clock.");
             } else {
@@ -478,10 +582,28 @@ private:
                 }
             }
         }
+        if (block) visitVideoBlock(*block, *track, header, clusterTimestamp, duration);
     }
 
     void scanCluster(const Element& cluster) {
         std::optional<std::uint64_t> timestamp;
+        std::optional<std::uint64_t> videoTimestamp;
+        if (videoVisitor_ != nullptr) {
+            // Timestamp can legally follow its Blocks. Resolve it without
+            // retaining those Blocks; all extra reads use the same budgets.
+            for (auto offset = cluster.data; offset < cluster.end;) {
+                const auto child = element(offset, cluster.end);
+                if (child.id == 0xe7U) {
+                    const auto value = unsignedValue(child);
+                    if (videoTimestamp && *videoTimestamp != value) {
+                        rejectTail("Conflicting raw Cluster timestamps prevent video tail binding.");
+                    }
+                    if (!videoTimestamp) videoTimestamp = value;
+                }
+                offset = child.end;
+            }
+            if (!videoTimestamp) rejectTail("A Cluster lacks a raw timestamp for video tail binding.");
+        }
         ClusterOffsets offsets;
         for (auto offset = cluster.data; offset < cluster.end;) {
             const auto child = element(offset, cluster.end);
@@ -494,9 +616,11 @@ private:
                 // integer range; do not certify its rounded packet timestamp.
                 if (value > (std::uint64_t{1} << 53U)) rejectAll("Raw Cluster timestamp exceeds the supported exact demuxer integer range.");
             } else if (child.id == 0xa3U) {
-                static_cast<void>(blockTrack(child, true, offsets));
+                BlockHeader header;
+                auto& track = blockTrack(child, true, offsets, &header);
+                visitVideoBlock(child, track, header, videoTimestamp, {});
             } else if (child.id == 0xa0U) {
-                scanBlockGroup(child, offsets);
+                scanBlockGroup(child, offsets, videoTimestamp);
             }
             offset = child.end;
         }
@@ -546,6 +670,9 @@ private:
         }
         if (!info || !tracks || tracks_.empty()) throw Unqualified{"A complete raw Info and Tracks inventory is required for timing qualification."};
         std::sort(tracks_.begin(), tracks_.end(), [](const Track& lhs, const Track& rhs) { return lhs.number < rhs.number; });
+        if (videoVisitor_ != nullptr && report_.ordinaryVideoTracks != 1) {
+            rejectTail("Video tail qualification requires exactly one ordinary raw video track.");
+        }
         for (auto offset = segment.data; offset < segment.end;) {
             const auto child = element(offset, segment.end);
             if (child.id == 0x1f43b675U) scanCluster(child);
@@ -590,6 +717,11 @@ private:
     bool audioExact_{true};
     bool videoExact_{true};
     std::vector<Track> tracks_{};
+    const MatroskaVideoBlockVisitor* videoVisitor_{nullptr};
+    MatroskaVideoTailReport tail_{};
+    bool tailExact_{true};
+    std::uint64_t timestampScale_{1'000'000};
+    std::optional<std::int64_t> previousVideoStart_{};
 };
 
 } // namespace
@@ -618,6 +750,36 @@ Result<MatroskaTimingReport> inspectMatroskaTiming(
         }
     }();
     if (restore.restore() != 0) return makeError(ErrorCode::IoError, "Unable to restore the input position after raw timing inspection.");
+    return result;
+}
+
+Result<MatroskaVideoTailReport> inspectMatroskaVideoTail(
+    std::FILE* borrowedFile, std::uint64_t physicalSize,
+    const MatroskaVideoBlockVisitor& visitor, std::stop_token stop) {
+    if (borrowedFile == nullptr || !visitor) {
+        return makeError(ErrorCode::InvalidArgument, "A borrowed ordinary input file and visitor are required for video tail inspection.");
+    }
+    if (physicalSize > static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) {
+        MatroskaVideoTailReport report;
+        report.reason = "Source size exceeds the supported signed 64-bit video-tail inspection offsets.";
+        return report;
+    }
+    if (std::ferror(borrowedFile) != 0) return makeError(ErrorCode::IoError, "Input has an IO error before video tail inspection.");
+    const auto position = tellPosition(borrowedFile);
+    if (position < 0) return makeError(ErrorCode::IoError, "Unable to save the input position for video tail inspection.");
+    PositionGuard restore{borrowedFile, position};
+    auto result = [&]() -> Result<MatroskaVideoTailReport> {
+        try {
+            return Scanner{borrowedFile, physicalSize, stop, visitor}.runVideoTail();
+        } catch (const Error& error) {
+            return error;
+        } catch (const std::bad_alloc&) {
+            return makeError(ErrorCode::ResourceExhausted, "Allocation failed during Matroska video tail inspection.");
+        } catch (const std::exception&) {
+            return makeError(ErrorCode::InternalError, "Unexpected exception during Matroska video tail inspection.");
+        }
+    }();
+    if (restore.restore() != 0) return makeError(ErrorCode::IoError, "Unable to restore the input position after video tail inspection.");
     return result;
 }
 
