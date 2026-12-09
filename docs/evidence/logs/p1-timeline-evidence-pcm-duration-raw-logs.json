@@ -1,0 +1,245 @@
+{
+  "encoding": "utf-8; original bytes recovered by encoding each utf8 value, without newline changes",
+  "logs": [
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/absent-automatic.stderr.log",
+      "bytes": 180,
+      "sha256": "00f6ea5073e707026a7b60373c4e7591e9d85da38cc7531051bab8b18524d93f",
+      "utf8": "[matroska,webm @ 0x5558a5b2b2c0] Estimating duration from bitrate, this may be inaccurate\n[matroska,webm @ 0x5558a5b2b2c0] Estimating duration from bitrate, this may be inaccurate\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/absent-automatic.stdout.log",
+      "bytes": 500,
+      "sha256": "d4e1f74a1445cd3ebb9d1cc24b7be18c7beaf5d80aaab62b2e6f997bd6703176",
+      "utf8": "{\"pts\":1000,\"duration\":2,\"bytes\":192,\"timebase\":[1,1000],\"samples\":96,\"leading\":0,\"trailing\":0,\"drained\":1,\"pcm\":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195]}\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/absent-manual.stderr.log",
+      "bytes": 180,
+      "sha256": "76e04d5411dd75f2c300acd68ade61fb8507868a1613858fe99123d531a0c461",
+      "utf8": "[matroska,webm @ 0x563087b862c0] Estimating duration from bitrate, this may be inaccurate\n[matroska,webm @ 0x563087b862c0] Estimating duration from bitrate, this may be inaccurate\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/absent-manual.stdout.log",
+      "bytes": 500,
+      "sha256": "d4e1f74a1445cd3ebb9d1cc24b7be18c7beaf5d80aaab62b2e6f997bd6703176",
+      "utf8": "{\"pts\":1000,\"duration\":2,\"bytes\":192,\"timebase\":[1,1000],\"samples\":96,\"leading\":0,\"trailing\":0,\"drained\":1,\"pcm\":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195]}\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/build.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "utf8": ""
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/build.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "utf8": ""
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/exact-automatic.stderr.log",
+      "bytes": 180,
+      "sha256": "7fa7c2352d3b5fdeb0f5878289b99f9bf64049fe49052506dee97375df1a7fdd",
+      "utf8": "[matroska,webm @ 0x55d9267892c0] Estimating duration from bitrate, this may be inaccurate\n[matroska,webm @ 0x55d9267892c0] Estimating duration from bitrate, this may be inaccurate\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/exact-automatic.stdout.log",
+      "bytes": 500,
+      "sha256": "d4e1f74a1445cd3ebb9d1cc24b7be18c7beaf5d80aaab62b2e6f997bd6703176",
+      "utf8": "{\"pts\":1000,\"duration\":2,\"bytes\":192,\"timebase\":[1,1000],\"samples\":96,\"leading\":0,\"trailing\":0,\"drained\":1,\"pcm\":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195]}\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/exact-manual.stderr.log",
+      "bytes": 180,
+      "sha256": "0c49d8687cd8def5962313e660435683666e759b8f4a413f2faf536f61b4ab1a",
+      "utf8": "[matroska,webm @ 0x558a39d2f2c0] Estimating duration from bitrate, this may be inaccurate\n[matroska,webm @ 0x558a39d2f2c0] Estimating duration from bitrate, this may be inaccurate\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/exact-manual.stdout.log",
+      "bytes": 500,
+      "sha256": "d4e1f74a1445cd3ebb9d1cc24b7be18c7beaf5d80aaab62b2e6f997bd6703176",
+      "utf8": "{\"pts\":1000,\"duration\":2,\"bytes\":192,\"timebase\":[1,1000],\"samples\":96,\"leading\":0,\"trailing\":0,\"drained\":1,\"pcm\":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195]}\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/initial-build.stderr.log",
+      "bytes": 15786,
+      "sha256": "9fe2ab14b528b51f3a102ea65fc0ddd7d3cc7c379423e1ead44f00af46af1830",
+      "utf8": "In file included from /workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/avutil.h:301,\n                 from /workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavcodec/codec_par.h:26,\n                 from /workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavformat/avformat.h:312,\n                 from artifacts/validation/timeline-pcm-duration/probe.cpp:3:\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h: In function ‘uint8_t av_clip_uint8_c(int)’:\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:212:31: error: conversion from ‘int’ to ‘uint8_t’ {aka ‘unsigned char’} may change value [-Werror=conversion]\n  212 |     if (a&(~0xFF)) return (~a)>>31;\n      |                           ~~~~^~~~\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:213:27: error: conversion from ‘int’ to ‘uint8_t’ {aka ‘unsigned char’} may change value [-Werror=conversion]\n  213 |     else           return a;\n      |                           ^\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h: In function ‘int8_t av_clip_int8_c(int)’:\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:223:10: error: conversion to ‘unsigned int’ from ‘int’ may change the sign of the result [-Werror=sign-conversion]\n  223 |     if ((a+0x80U) & ~0xFF) return (a>>31) ^ 0x7F;\n      |          ^\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:223:21: error: unsigned conversion from ‘int’ to ‘unsigned int’ changes value from ‘-256’ to ‘4294967040’ [-Werror=sign-conversion]\n  223 |     if ((a+0x80U) & ~0xFF) return (a>>31) ^ 0x7F;\n      |                     ^~~~~\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:223:43: error: conversion from ‘int’ to ‘int8_t’ {aka ‘signed char’} may change value [-Werror=conversion]\n  223 |     if ((a+0x80U) & ~0xFF) return (a>>31) ^ 0x7F;\n      |                                   ~~~~~~~~^~~~~~\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:224:34: error: conversion from ‘int’ to ‘int8_t’ {aka ‘signed char’} may change value [-Werror=conversion]\n  224 |     else                  return a;\n      |                                  ^\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h: In function ‘uint16_t av_clip_uint16_c(int)’:\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:234:33: error: conversion from ‘int’ to ‘uint16_t’ {aka ‘short unsigned int’} may change value [-Werror=conversion]\n  234 |     if (a&(~0xFFFF)) return (~a)>>31;\n      |                             ~~~~^~~~\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:235:29: error: conversion from ‘int’ to ‘uint16_t’ {aka ‘short unsigned int’} may change value [-Werror=conversion]\n  235 |     else             return a;\n      |                             ^\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h: In function ‘int16_t av_clip_int16_c(int)’:\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:245:10: error: conversion to ‘unsigned int’ from ‘int’ may change the sign of the result [-Werror=sign-conversion]\n  245 |     if ((a+0x8000U) & ~0xFFFF) return (a>>31) ^ 0x7FFF;\n      |          ^\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:245:23: error: unsigned conversion from ‘int’ to ‘unsigned int’ changes value from ‘-65536’ to ‘4294901760’ [-Werror=sign-conversion]\n  245 |     if ((a+0x8000U) & ~0xFFFF) return (a>>31) ^ 0x7FFF;\n      |                       ^~~~~~~\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:245:47: error: conversion from ‘int’ to ‘int16_t’ {aka ‘short int’} may change value [-Werror=conversion]\n  245 |     if ((a+0x8000U) & ~0xFFFF) return (a>>31) ^ 0x7FFF;\n      |                                       ~~~~~~~~^~~~~~~~\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:246:38: error: conversion from ‘int’ to ‘int16_t’ {aka ‘short int’} may change value [-Werror=conversion]\n  246 |     else                      return a;\n      |                                      ^\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h: In function ‘int32_t av_clipl_int32_c(int64_t)’:\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:256:10: error: conversion to ‘long unsigned int’ from ‘int64_t’ {aka ‘long int’} may change the sign of the result [-Werror=sign-conversion]\n  256 |     if ((a+UINT64_C(0x80000000)) & ~UINT64_C(0xFFFFFFFF)) return (int32_t)((a>>63) ^ 0x7FFFFFFF);\n      |          ^\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h: In function ‘unsigned int av_clip_uintp2_c(int, int)’:\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:282:9: error: conversion to ‘unsigned int’ from ‘int’ may change the sign of the result [-Werror=sign-conversion]\n  282 |     if (a & ~((1U<<p) - 1)) return (~a) >> 31 & ((1U<<p) - 1);\n      |         ^\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:282:41: error: conversion to ‘unsigned int’ from ‘int’ may change the sign of the result [-Werror=sign-conversion]\n  282 |     if (a & ~((1U<<p) - 1)) return (~a) >> 31 & ((1U<<p) - 1);\n      |                                    ~~~~~^~~~~\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:283:37: error: conversion to ‘unsigned int’ from ‘int’ may change the sign of the result [-Werror=sign-conversion]\n  283 |     else                    return  a;\n      |                                     ^\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h: In function ‘int av_ceil_log2_c(int)’:\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:438:21: error: conversion to ‘unsigned int’ from ‘int’ may change the sign of the result [-Werror=sign-conversion]\n  438 |     return av_log2((x - 1U) << 1);\n      |                     ^\ncc1plus: all warnings being treated as errors\nIn file included from /workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/avutil.h:301,\n                 from /workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavcodec/avcodec.h:32,\n                 from tests/media/start_evidence_fixture.cpp:4:\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h: In function ‘uint8_t av_clip_uint8_c(int)’:\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:212:31: error: conversion from ‘int’ to ‘uint8_t’ {aka ‘unsigned char’} may change value [-Werror=conversion]\n  212 |     if (a&(~0xFF)) return (~a)>>31;\n      |                           ~~~~^~~~\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:213:27: error: conversion from ‘int’ to ‘uint8_t’ {aka ‘unsigned char’} may change value [-Werror=conversion]\n  213 |     else           return a;\n      |                           ^\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h: In function ‘int8_t av_clip_int8_c(int)’:\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:223:10: error: conversion to ‘unsigned int’ from ‘int’ may change the sign of the result [-Werror=sign-conversion]\n  223 |     if ((a+0x80U) & ~0xFF) return (a>>31) ^ 0x7F;\n      |          ^\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:223:21: error: unsigned conversion from ‘int’ to ‘unsigned int’ changes value from ‘-256’ to ‘4294967040’ [-Werror=sign-conversion]\n  223 |     if ((a+0x80U) & ~0xFF) return (a>>31) ^ 0x7F;\n      |                     ^~~~~\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:223:43: error: conversion from ‘int’ to ‘int8_t’ {aka ‘signed char’} may change value [-Werror=conversion]\n  223 |     if ((a+0x80U) & ~0xFF) return (a>>31) ^ 0x7F;\n      |                                   ~~~~~~~~^~~~~~\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:224:34: error: conversion from ‘int’ to ‘int8_t’ {aka ‘signed char’} may change value [-Werror=conversion]\n  224 |     else                  return a;\n      |                                  ^\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h: In function ‘uint16_t av_clip_uint16_c(int)’:\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:234:33: error: conversion from ‘int’ to ‘uint16_t’ {aka ‘short unsigned int’} may change value [-Werror=conversion]\n  234 |     if (a&(~0xFFFF)) return (~a)>>31;\n      |                             ~~~~^~~~\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:235:29: error: conversion from ‘int’ to ‘uint16_t’ {aka ‘short unsigned int’} may change value [-Werror=conversion]\n  235 |     else             return a;\n      |                             ^\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h: In function ‘int16_t av_clip_int16_c(int)’:\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:245:10: error: conversion to ‘unsigned int’ from ‘int’ may change the sign of the result [-Werror=sign-conversion]\n  245 |     if ((a+0x8000U) & ~0xFFFF) return (a>>31) ^ 0x7FFF;\n      |          ^\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:245:23: error: unsigned conversion from ‘int’ to ‘unsigned int’ changes value from ‘-65536’ to ‘4294901760’ [-Werror=sign-conversion]\n  245 |     if ((a+0x8000U) & ~0xFFFF) return (a>>31) ^ 0x7FFF;\n      |                       ^~~~~~~\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:245:47: error: conversion from ‘int’ to ‘int16_t’ {aka ‘short int’} may change value [-Werror=conversion]\n  245 |     if ((a+0x8000U) & ~0xFFFF) return (a>>31) ^ 0x7FFF;\n      |                                       ~~~~~~~~^~~~~~~~\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:246:38: error: conversion from ‘int’ to ‘int16_t’ {aka ‘short int’} may change value [-Werror=conversion]\n  246 |     else                      return a;\n      |                                      ^\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h: In function ‘int32_t av_clipl_int32_c(int64_t)’:\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:256:10: error: conversion to ‘long unsigned int’ from ‘int64_t’ {aka ‘long int’} may change the sign of the result [-Werror=sign-conversion]\n  256 |     if ((a+UINT64_C(0x80000000)) & ~UINT64_C(0xFFFFFFFF)) return (int32_t)((a>>63) ^ 0x7FFFFFFF);\n      |          ^\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h: In function ‘unsigned int av_clip_uintp2_c(int, int)’:\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:282:9: error: conversion to ‘unsigned int’ from ‘int’ may change the sign of the result [-Werror=sign-conversion]\n  282 |     if (a & ~((1U<<p) - 1)) return (~a) >> 31 & ((1U<<p) - 1);\n      |         ^\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:282:41: error: conversion to ‘unsigned int’ from ‘int’ may change the sign of the result [-Werror=sign-conversion]\n  282 |     if (a & ~((1U<<p) - 1)) return (~a) >> 31 & ((1U<<p) - 1);\n      |                                    ~~~~~^~~~~\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:283:37: error: conversion to ‘unsigned int’ from ‘int’ may change the sign of the result [-Werror=sign-conversion]\n  283 |     else                    return  a;\n      |                                     ^\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h: In function ‘int av_ceil_log2_c(int)’:\n/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu/libavutil/common.h:438:21: error: conversion to ‘unsigned int’ from ‘int’ may change the sign of the result [-Werror=sign-conversion]\n  438 |     return av_log2((x - 1U) << 1);\n      |                     ^\ncc1plus: all warnings being treated as errors\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/initial-build.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "utf8": ""
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/long-automatic.stderr.log",
+      "bytes": 180,
+      "sha256": "28ac8064e80e02b78593472991771e52fa4bed37e4234f98a857f6a6076887b5",
+      "utf8": "[matroska,webm @ 0x55f3ac3bd2c0] Estimating duration from bitrate, this may be inaccurate\n[matroska,webm @ 0x55f3ac3bd2c0] Estimating duration from bitrate, this may be inaccurate\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/long-automatic.stdout.log",
+      "bytes": 500,
+      "sha256": "722174694e7ae57a1467a6e964d2d9ae1a75a72c31988d6a70c2c629dd2f460f",
+      "utf8": "{\"pts\":1000,\"duration\":3,\"bytes\":192,\"timebase\":[1,1000],\"samples\":96,\"leading\":0,\"trailing\":0,\"drained\":1,\"pcm\":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195]}\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/long-manual.stderr.log",
+      "bytes": 180,
+      "sha256": "a2a06b79174fc510956470e3ac578c02ffac14bee87e4bc9d7531c901662c908",
+      "utf8": "[matroska,webm @ 0x55994ab442c0] Estimating duration from bitrate, this may be inaccurate\n[matroska,webm @ 0x55994ab442c0] Estimating duration from bitrate, this may be inaccurate\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/long-manual.stdout.log",
+      "bytes": 500,
+      "sha256": "722174694e7ae57a1467a6e964d2d9ae1a75a72c31988d6a70c2c629dd2f460f",
+      "utf8": "{\"pts\":1000,\"duration\":3,\"bytes\":192,\"timebase\":[1,1000],\"samples\":96,\"leading\":0,\"trailing\":0,\"drained\":1,\"pcm\":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195]}\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/padded-full-automatic.stderr.log",
+      "bytes": 180,
+      "sha256": "aacb05291de97fc435027f87bfdb85a5414866ec6576bfe9a8bce198e51e7068",
+      "utf8": "[matroska,webm @ 0x55af0909c2c0] Estimating duration from bitrate, this may be inaccurate\n[matroska,webm @ 0x55af0909c2c0] Estimating duration from bitrate, this may be inaccurate\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/padded-full-automatic.stdout.log",
+      "bytes": 446,
+      "sha256": "379f0bcc15d6421d7ff38b613fa0a5897b6ac4c6fb3a0b507135a172ebc7ae36",
+      "utf8": "{\"pts\":1000000000,\"duration\":2000000,\"bytes\":192,\"timebase\":[1,1000000000],\"samples\":78,\"leading\":0,\"trailing\":0,\"drained\":1,\"pcm\":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177]}\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/padded-full-manual.stderr.log",
+      "bytes": 180,
+      "sha256": "cf253846016142094cb13f3a26fcf2795ce6989daa476a9501a1405fe52de534",
+      "utf8": "[matroska,webm @ 0x55febdc812c0] Estimating duration from bitrate, this may be inaccurate\n[matroska,webm @ 0x55febdc812c0] Estimating duration from bitrate, this may be inaccurate\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/padded-full-manual.stdout.log",
+      "bytes": 483,
+      "sha256": "563e47e30d5cfcbcf8d45bbeada04945a517a1047824135818341047a4dffd32",
+      "utf8": "{\"pts\":1000000000,\"duration\":2000000,\"bytes\":192,\"timebase\":[1,1000000000],\"samples\":96,\"leading\":0,\"trailing\":18,\"drained\":1,\"pcm\":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/padded-seed-write-padded.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "utf8": ""
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/padded-seed-write-padded.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "utf8": ""
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/padded-trimmed-automatic.stderr.log",
+      "bytes": 180,
+      "sha256": "2fa08e2e2a72b12ccfc425960f772449f196613cc21033198ba7d27eccfa2767",
+      "utf8": "[matroska,webm @ 0x556d09d472c0] Estimating duration from bitrate, this may be inaccurate\n[matroska,webm @ 0x556d09d472c0] Estimating duration from bitrate, this may be inaccurate\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/padded-trimmed-automatic.stdout.log",
+      "bytes": 446,
+      "sha256": "1be4c40ad8707c61c10bd362d6dffaedefd5b2e32516ee7daadfb53f65326c88",
+      "utf8": "{\"pts\":1000000000,\"duration\":1625000,\"bytes\":192,\"timebase\":[1,1000000000],\"samples\":78,\"leading\":0,\"trailing\":0,\"drained\":1,\"pcm\":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177]}\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/padded-trimmed-manual.stderr.log",
+      "bytes": 180,
+      "sha256": "e2e937757a5940c8e3cbaa8e17b466176d62fa5228003b3eb2172be25f5410a6",
+      "utf8": "[matroska,webm @ 0x5630afea62c0] Estimating duration from bitrate, this may be inaccurate\n[matroska,webm @ 0x5630afea62c0] Estimating duration from bitrate, this may be inaccurate\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/padded-trimmed-manual.stdout.log",
+      "bytes": 483,
+      "sha256": "8634cb698dfac8b26c664f4e4e70f3d744294a71291a854f1076d6a0143d1e28",
+      "utf8": "{\"pts\":1000000000,\"duration\":1625000,\"bytes\":192,\"timebase\":[1,1000000000],\"samples\":96,\"leading\":0,\"trailing\":18,\"drained\":1,\"pcm\":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/plain-seed-write.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "utf8": ""
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/plain-seed-write.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "utf8": ""
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/short-automatic.stderr.log",
+      "bytes": 180,
+      "sha256": "43dcabf248b4eaec3f8295c07e8d3af9d1a4bc3d5c513dda633f026e5b4be32e",
+      "utf8": "[matroska,webm @ 0x559deff042c0] Estimating duration from bitrate, this may be inaccurate\n[matroska,webm @ 0x559deff042c0] Estimating duration from bitrate, this may be inaccurate\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/short-automatic.stdout.log",
+      "bytes": 500,
+      "sha256": "cf2a37a11ec247097f78fab78e417aa0d3ce873142b133549b711598ea3db2a6",
+      "utf8": "{\"pts\":1000,\"duration\":1,\"bytes\":192,\"timebase\":[1,1000],\"samples\":96,\"leading\":0,\"trailing\":0,\"drained\":1,\"pcm\":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195]}\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/short-manual.stderr.log",
+      "bytes": 180,
+      "sha256": "3e27a442a9b6c6702f06834451d03a91bc4ca8e7e92e7ccc9ba04a6481c32c4b",
+      "utf8": "[matroska,webm @ 0x5648849a92c0] Estimating duration from bitrate, this may be inaccurate\n[matroska,webm @ 0x5648849a92c0] Estimating duration from bitrate, this may be inaccurate\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/short-manual.stdout.log",
+      "bytes": 500,
+      "sha256": "cf2a37a11ec247097f78fab78e417aa0d3ce873142b133549b711598ea3db2a6",
+      "utf8": "{\"pts\":1000,\"duration\":1,\"bytes\":192,\"timebase\":[1,1000],\"samples\":96,\"leading\":0,\"trailing\":0,\"drained\":1,\"pcm\":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195]}\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/very-long-automatic.stderr.log",
+      "bytes": 180,
+      "sha256": "f8bde528eb348be2941c53e46f6c270df5ce95cb6c40f42117967f194373ba75",
+      "utf8": "[matroska,webm @ 0x56373a40f2c0] Estimating duration from bitrate, this may be inaccurate\n[matroska,webm @ 0x56373a40f2c0] Estimating duration from bitrate, this may be inaccurate\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/very-long-automatic.stdout.log",
+      "bytes": 503,
+      "sha256": "0540ad77782c98ec38657e12283b1191fd5953fbcf8c13baf46520cde1997798",
+      "utf8": "{\"pts\":1000,\"duration\":2000,\"bytes\":192,\"timebase\":[1,1000],\"samples\":96,\"leading\":0,\"trailing\":0,\"drained\":1,\"pcm\":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195]}\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/very-long-manual.stderr.log",
+      "bytes": 180,
+      "sha256": "5027721799cefb4c6f3ac2ca115c615ad6f8449c20a43000205c902c48cfa18e",
+      "utf8": "[matroska,webm @ 0x5615d1e032c0] Estimating duration from bitrate, this may be inaccurate\n[matroska,webm @ 0x5615d1e032c0] Estimating duration from bitrate, this may be inaccurate\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/very-long-manual.stdout.log",
+      "bytes": 503,
+      "sha256": "0540ad77782c98ec38657e12283b1191fd5953fbcf8c13baf46520cde1997798",
+      "utf8": "{\"pts\":1000,\"duration\":2000,\"bytes\":192,\"timebase\":[1,1000],\"samples\":96,\"leading\":0,\"trailing\":0,\"drained\":1,\"pcm\":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195]}\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/zero-automatic.stderr.log",
+      "bytes": 180,
+      "sha256": "e0a328f98c56685d946f3d3c0d80ff03b64b802767c6e43980ae220ab9cd1f25",
+      "utf8": "[matroska,webm @ 0x55c91c6772c0] Estimating duration from bitrate, this may be inaccurate\n[matroska,webm @ 0x55c91c6772c0] Estimating duration from bitrate, this may be inaccurate\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/zero-automatic.stdout.log",
+      "bytes": 500,
+      "sha256": "d4e1f74a1445cd3ebb9d1cc24b7be18c7beaf5d80aaab62b2e6f997bd6703176",
+      "utf8": "{\"pts\":1000,\"duration\":2,\"bytes\":192,\"timebase\":[1,1000],\"samples\":96,\"leading\":0,\"trailing\":0,\"drained\":1,\"pcm\":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195]}\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/zero-manual.stderr.log",
+      "bytes": 180,
+      "sha256": "3b24b0855957a720a5a1605403b4ea014933a7f56ad3ec8a6daa0690dd8b198c",
+      "utf8": "[matroska,webm @ 0x55890455a2c0] Estimating duration from bitrate, this may be inaccurate\n[matroska,webm @ 0x55890455a2c0] Estimating duration from bitrate, this may be inaccurate\n"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/zero-manual.stdout.log",
+      "bytes": 500,
+      "sha256": "d4e1f74a1445cd3ebb9d1cc24b7be18c7beaf5d80aaab62b2e6f997bd6703176",
+      "utf8": "{\"pts\":1000,\"duration\":2,\"bytes\":192,\"timebase\":[1,1000],\"samples\":96,\"leading\":0,\"trailing\":0,\"drained\":1,\"pcm\":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195]}\n"
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+[
+  {
+    "argv": [
+      "artifacts/validation/timeline-pcm-duration/probe",
+      "write",
+      "artifacts/validation/timeline-pcm-duration/samples/plain-seed.mkv"
+    ],
+    "exit": 0
+  },
+  {
+    "argv": [
+      "artifacts/validation/timeline-pcm-duration/probe",
+      "write-padded",
+      "artifacts/validation/timeline-pcm-duration/samples/padded-seed.mkv"
+    ],
+    "exit": 0
+  },
+  {
+    "argv": [
+      "artifacts/validation/timeline-pcm-duration/probe",
+      "manual",
+      "artifacts/validation/timeline-pcm-duration/samples/absent.mkv"
+    ],
+    "exit": 0
+  },
+  {
+    "argv": [
+      "artifacts/validation/timeline-pcm-duration/probe",
+      "automatic",
+      "artifacts/validation/timeline-pcm-duration/samples/absent.mkv"
+    ],
+    "exit": 0
+  },
+  {
+    "argv": [
+      "artifacts/validation/timeline-pcm-duration/probe",
+      "manual",
+      "artifacts/validation/timeline-pcm-duration/samples/zero.mkv"
+    ],
+    "exit": 0
+  },
+  {
+    "argv": [
+      "artifacts/validation/timeline-pcm-duration/probe",
+      "automatic",
+      "artifacts/validation/timeline-pcm-duration/samples/zero.mkv"
+    ],
+    "exit": 0
+  },
+  {
+    "argv": [
+      "artifacts/validation/timeline-pcm-duration/probe",
+      "manual",
+      "artifacts/validation/timeline-pcm-duration/samples/short.mkv"
+    ],
+    "exit": 0
+  },
+  {
+    "argv": [
+      "artifacts/validation/timeline-pcm-duration/probe",
+      "automatic",
+      "artifacts/validation/timeline-pcm-duration/samples/short.mkv"
+    ],
+    "exit": 0
+  },
+  {
+    "argv": [
+      "artifacts/validation/timeline-pcm-duration/probe",
+      "manual",
+      "artifacts/validation/timeline-pcm-duration/samples/exact.mkv"
+    ],
+    "exit": 0
+  },
+  {
+    "argv": [
+      "artifacts/validation/timeline-pcm-duration/probe",
+      "automatic",
+      "artifacts/validation/timeline-pcm-duration/samples/exact.mkv"
+    ],
+    "exit": 0
+  },
+  {
+    "argv": [
+      "artifacts/validation/timeline-pcm-duration/probe",
+      "manual",
+      "artifacts/validation/timeline-pcm-duration/samples/long.mkv"
+    ],
+    "exit": 0
+  },
+  {
+    "argv": [
+      "artifacts/validation/timeline-pcm-duration/probe",
+      "automatic",
+      "artifacts/validation/timeline-pcm-duration/samples/long.mkv"
+    ],
+    "exit": 0
+  },
+  {
+    "argv": [
+      "artifacts/validation/timeline-pcm-duration/probe",
+      "manual",
+      "artifacts/validation/timeline-pcm-duration/samples/very-long.mkv"
+    ],
+    "exit": 0
+  },
+  {
+    "argv": [
+      "artifacts/validation/timeline-pcm-duration/probe",
+      "automatic",
+      "artifacts/validation/timeline-pcm-duration/samples/very-long.mkv"
+    ],
+    "exit": 0
+  },
+  {
+    "argv": [
+      "artifacts/validation/timeline-pcm-duration/probe",
+      "manual",
+      "artifacts/validation/timeline-pcm-duration/samples/padded-full.mkv"
+    ],
+    "exit": 0
+  },
+  {
+    "argv": [
+      "artifacts/validation/timeline-pcm-duration/probe",
+      "automatic",
+      "artifacts/validation/timeline-pcm-duration/samples/padded-full.mkv"
+    ],
+    "exit": 0
+  },
+  {
+    "argv": [
+      "artifacts/validation/timeline-pcm-duration/probe",
+      "manual",
+      "artifacts/validation/timeline-pcm-duration/samples/padded-trimmed.mkv"
+    ],
+    "exit": 0
+  },
+  {
+    "argv": [
+      "artifacts/validation/timeline-pcm-duration/probe",
+      "automatic",
+      "artifacts/validation/timeline-pcm-duration/samples/padded-trimmed.mkv"
+    ],
+    "exit": 0
+  }
+]

@@ -1,0 +1,38 @@
+#include "start_evidence_fixture.hpp"
+extern "C" {
+#include <libavformat/avformat.h>
+}
+#include <filesystem>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+int main(int argc, char** argv) {
+    if (argc != 3) return 2;
+    const std::string mode = argv[1];
+    const std::filesystem::path path = argv[2];
+    if (mode == "write" || mode == "write-padded") {
+        acgv::testmedia::PcmStartSpec spec;
+        spec.packetCount = 1;
+        if (mode == "write-padded") spec.trailingSkips = {18};
+        acgv::testmedia::writePcmStartFixture(path, spec);
+        return 0;
+    }
+    const auto inspected = acgv::testmedia::inspectPcmStartFixture(path, mode == "manual");
+    AVFormatContext* format = nullptr;
+    if (avformat_open_input(&format, argv[2], nullptr, nullptr) < 0 || avformat_find_stream_info(format, nullptr) < 0) return 3;
+    AVPacket* packet = av_packet_alloc();
+    if (!packet) return 4;
+    if (av_read_frame(format, packet) < 0 || inspected.frames.size() != 1 || !inspected.drainedEof) return 5;
+    const auto& frame = inspected.frames[0];
+    std::cout << "{\"pts\":" << packet->pts << ",\"duration\":" << packet->duration
+        << ",\"bytes\":" << packet->size << ",\"timebase\":[" << inspected.timeBaseNum << ',' << inspected.timeBaseDen << ']'
+        << ",\"samples\":" << frame.samples.size() << ",\"leading\":" << frame.leadingSkip
+        << ",\"trailing\":" << frame.trailingSkip << ",\"drained\":" << inspected.drainedEof << ",\"pcm\":[";
+    for (std::size_t i = 0; i < frame.samples.size(); ++i) {
+        if (i != 0) std::cout << ',';
+        std::cout << frame.samples[i];
+    }
+    std::cout << "]}\n";
+    av_packet_free(&packet);
+    avformat_close_input(&format);
+}

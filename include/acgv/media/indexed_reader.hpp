@@ -77,6 +77,13 @@ public:
         const CollectedStartEvidence& evidence, TimelineRevision nextRevision,
         IndexBudget indexBudget = {}, std::stop_token stop = {}) const;
 
+    // The full audit may adopt VerifiedPresentationMinimum. Reopening still
+    // creates a new revision and empty index; no tail, order or old keys are
+    // inherited, and the original reader remains unchanged.
+    [[nodiscard]] Result<std::unique_ptr<IndexedVideoReader>> reopenWithAuditedOrigin(
+        const CollectedTimelineEvidence& evidence, TimelineRevision nextRevision,
+        IndexBudget indexBudget = {}, std::stop_token stop = {}) const;
+
     // Correctness baseline: reopen the same source and replay from the start.
     // Every replayed prefix key/format epoch must agree with the accepted index.
     // This leaves the sequential session and index unchanged and can replay

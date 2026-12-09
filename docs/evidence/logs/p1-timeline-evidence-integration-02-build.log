@@ -1,0 +1,7 @@
+[1/7] Building CXX object CMakeFiles/acgv_media.dir/src/media/timeline.cpp.o
+[2/7] Building CXX object CMakeFiles/acgv_media.dir/src/media/indexed_reader.cpp.o
+[3/7] Building CXX object CMakeFiles/acgv_media.dir/src/media/timeline_evidence.cpp.o
+[4/7] Linking CXX static library libacgv_media.a
+[5/7] Building CXX object CMakeFiles/acgv_media_timeline_evidence_tests.dir/tests/media/timeline_audit_fixture.cpp.o
+[6/7] Building CXX object CMakeFiles/acgv_media_timeline_evidence_tests.dir/tests/media/timeline_evidence_tests.cpp.o
+[7/7] Linking CXX executable acgv_media_timeline_evidence_tests

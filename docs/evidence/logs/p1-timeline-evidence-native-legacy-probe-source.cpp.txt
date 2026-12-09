@@ -1,0 +1,52 @@
+#include "matroska_timing.hpp"
+#include <cstdio>
+#include <filesystem>
+#include <iostream>
+#include <memory>
+#include <stop_token>
+#include <string>
+#include <variant>
+using namespace acgv;
+using namespace acgv::media::detail;
+struct Close { void operator()(std::FILE* f) const noexcept { if (f) std::fclose(f); } };
+int main(int argc,char** argv) {
+ for(int n=1;n<argc;++n) {
+  const std::string path=argv[n];
+  std::unique_ptr<std::FILE,Close> f{std::fopen(path.c_str(),"rb")};
+  if(!f || std::fseek(f.get(),5,SEEK_SET)!=0)return 2;
+  const auto size=std::filesystem::file_size(path);
+  const auto result=inspectMatroskaTiming(f.get(),size);
+  std::cout << "L|" << path << "|";
+  if(const auto* e=errorIf(result))std::cout << "error|" << static_cast<int>(e->code) << "|" << e->message;
+  else {
+   const auto& r=std::get<MatroskaTimingReport>(result);
+   std::cout << r.complete << '|' << r.videoClockExact << '|' << r.audioClockExact << '|' << r.budgetExhausted << '|' << r.inspectedHeaders << '|' << r.inspectedBytes << '|' << r.ordinaryVideoTracks << '|' << r.ordinaryAudioTracks << '|' << r.reason;
+  }
+  std::cout << "|pos=" << std::ftell(f.get()) << '\n';
+#ifdef WITH_TAIL
+  for(int mode=0;mode<4;++mode) {
+   std::stop_source stop;
+   if(mode==1)stop.request_stop();
+   std::uint64_t visits=0;
+   const auto visited=[&](const MatroskaVideoBlockTiming& b)->Status {
+    if(b.ordinal!=visits || b.trackNumber!=9 || !b.unlaced)return makeError(ErrorCode::InternalError,"Unexpected callback observation");
+    ++visits;
+    if(mode==2)return makeError(ErrorCode::Conflict,"visitor sentinel");
+    if(mode==3)stop.request_stop();
+    return success();
+   };
+   const auto tail=inspectMatroskaVideoTail(f.get(),size,visited,stop.get_token());
+   std::cout << "T|" << path << '|' << mode << '|' << visits << '|';
+   if(const auto* e=errorIf(tail))std::cout << "error|" << static_cast<int>(e->code) << '|' << e->message;
+   else {
+    const auto& r=std::get<MatroskaVideoTailReport>(tail);
+    std::cout << r.qualified << '|' << r.videoBlockCount << '|' << r.timing.complete << '|' << r.reason;
+    if(r.endExclusive)std::cout << "|end=" << r.endExclusive->ticks << '*' << r.endExclusive->timeBase.num << '/' << r.endExclusive->timeBase.den;
+   }
+   std::cout << "|pos=" << std::ftell(f.get()) << '\n';
+   if(std::ftell(f.get())!=5)return 3;
+  }
+#endif
+  if(std::ftell(f.get())!=5)return 3;
+ }
+}

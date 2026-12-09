@@ -94,6 +94,7 @@ struct Track {
     bool clockExact{true};
     bool pcmS16{false};
     std::uint32_t rate{};
+    std::int32_t channels{};
     const char* reason{nullptr};
 };
 
@@ -101,6 +102,7 @@ struct AudioFields {
     std::optional<double> inputRate{};
     std::optional<double> outputRate{};
     std::optional<std::uint64_t> bitDepth{};
+    std::optional<std::uint64_t> channels{};
 };
 
 struct ClusterOffsets {
@@ -111,6 +113,7 @@ struct ClusterOffsets {
 struct BlockHeader {
     std::int32_t relativeTimestamp{};
     std::uint8_t flags{};
+    std::uint8_t headerBytes{};
 };
 
 class Scanner {
@@ -121,6 +124,10 @@ public:
     Scanner(std::FILE* file, std::uint64_t size, std::stop_token stop,
         const MatroskaVideoBlockVisitor& visitor)
         : file_(file), size_(size), stop_(stop), videoVisitor_(&visitor) {}
+
+    Scanner(std::FILE* file, std::uint64_t size, std::stop_token stop,
+        const MatroskaTimelineVisitor& visitor)
+        : file_(file), size_(size), stop_(stop), timelineVisitor_(&visitor) {}
 
     MatroskaTimingReport run() {
         try {
@@ -155,7 +162,26 @@ public:
         return std::move(tail_);
     }
 
+    MatroskaTimelineReport runTimeline() {
+        timeline_.timing = run();
+        const auto& timing = timeline_.timing;
+        if (!timing.complete || timing.budgetExhausted
+            || (timing.ordinaryVideoTracks != 0 && !timing.videoClockExact)
+            || (timing.ordinaryAudioTracks != 0 && !timing.audioClockExact)) {
+            rejectTimeline(timing.reason.empty()
+                ? "The complete ordinary audio/video timing declarations are not qualified."
+                : timing.reason.c_str());
+        }
+        timeline_.qualified = timelineExact_;
+        return std::move(timeline_);
+    }
+
 private:
+    void rejectTimeline(const char* reason) {
+        timelineExact_ = false;
+        if (timeline_.reason.empty()) timeline_.reason = reason;
+    }
+
     void rejectTail(const char* reason) {
         tailExact_ = false;
         if (tail_.reason.empty()) tail_.reason = reason;
@@ -311,6 +337,9 @@ private:
             if (child.id == 0xb5U) setField(fields.inputRate, floatValue(child), track);
             if (child.id == 0x78b5U) setField(fields.outputRate, floatValue(child), track);
             if (child.id == 0x6264U) setField(fields.bitDepth, unsignedValue(child), track);
+            if (timelineVisitor_ != nullptr && child.id == 0x9fU) {
+                setField(fields.channels, unsignedValue(child), track);
+            }
             offset = child.end;
         }
     }
@@ -395,6 +424,14 @@ private:
                 track.pcmS16 = true;
                 track.rate = static_cast<std::uint32_t>(inputRate);
             }
+            if (timelineVisitor_ != nullptr) {
+                const auto channels = fields.channels.value_or(1);
+                if (channels == 0 || channels > static_cast<std::uint64_t>(std::numeric_limits<std::int32_t>::max())) {
+                    rejectTrack(track, "Raw PCM Channels is outside the positive supported integer range.");
+                } else {
+                    track.channels = static_cast<std::int32_t>(channels);
+                }
+            }
             if (!track.clockExact) {
                 audioExact_ = false;
                 remember(track.reason);
@@ -425,7 +462,7 @@ private:
                 const auto value = unsignedValue(child);
                 if (scale && *scale != value) rejectAll("Conflicting raw TimestampScale declarations are unqualified.");
                 if (!scale) scale = value;
-                if (videoVisitor_ != nullptr && scale == value) timestampScale_ = *scale;
+                if ((videoVisitor_ != nullptr || timelineVisitor_ != nullptr) && scale == value) timestampScale_ = *scale;
                 if (value == 0 || value > static_cast<std::uint64_t>(std::numeric_limits<std::int32_t>::max())) {
                     rejectAll("Raw TimestampScale is outside the supported exact [1, INT32_MAX]-nanosecond range.");
                 }
@@ -463,7 +500,7 @@ private:
         if (found->type == 1) offsets.minimumVideo = std::min(offsets.minimumVideo, timestamp);
         if (found->type == 2) offsets.minimumAudio = std::min(offsets.minimumAudio, timestamp);
         const auto flags = bytes[width + 2];
-        if (header != nullptr) *header = {timestamp, flags};
+        if (header != nullptr) *header = {timestamp, flags, static_cast<std::uint8_t>(width + 3)};
         if ((flags & (simple ? 0x70U : 0xf0U)) != 0) malformed("Matroska timing Block has reserved flag bits", block.data);
         if ((flags & 0x08U) != 0 || (simple && (flags & 0x01U) != 0)) {
             rejectTrack(*found, "Invisible or optionally discarded block presentation is outside raw timing qualification.");
@@ -522,6 +559,64 @@ private:
         checkStop();
     }
 
+    void visitTimelineBlock(const Element& block, const Track& track, const BlockHeader& header,
+        std::optional<std::uint64_t> clusterTimestamp, std::optional<std::uint64_t> duration,
+        std::optional<SignedMagnitude> padding = {}) {
+        if (timelineVisitor_ == nullptr || (track.type != 1 && track.type != 2)) return;
+        const auto ordinal = timeline_.blockCount++;
+        if ((header.flags & 0x06U) != 0) {
+            rejectTimeline("Laced Blocks are outside the one-Block/one-packet whole-timeline correspondence.");
+        }
+        const bool classExact = track.type == 1 ? videoExact_ : audioExact_;
+        if (!timelineExact_ || !classExact || !track.clockExact || !clusterTimestamp) return;
+        if (*clusterTimestamp > (std::uint64_t{1} << 53U)) {
+            rejectTimeline("Raw Cluster timestamp exceeds the supported exact demuxer integer range.");
+            return;
+        }
+        const auto relative = static_cast<std::int64_t>(header.relativeTimestamp);
+        if (relative < 0 && *clusterTimestamp < static_cast<std::uint64_t>(-relative)) {
+            rejectTimeline("Negative absolute raw Block timestamps have unverified presentation semantics.");
+            return;
+        }
+        const auto start = static_cast<std::int64_t>(*clusterTimestamp) + relative;
+        constexpr std::uint64_t nanoseconds = 1'000'000'000;
+        const auto divisor = std::gcd(timestampScale_, nanoseconds);
+        const Rational timeBase{static_cast<std::int32_t>(timestampScale_ / divisor),
+            static_cast<std::int32_t>(nanoseconds / divisor)};
+        MatroskaTimelineBlock observation;
+        observation.ordinal = ordinal;
+        observation.trackNumber = track.number;
+        observation.type = track.type == 1 ? MatroskaTimelineTrackType::Video : MatroskaTimelineTrackType::Audio;
+        observation.physicalBlockOffset = block.offset;
+        observation.packetPosition = block.data;
+        observation.payloadBytes = block.size() - header.headerBytes;
+        observation.start = Timestamp{start, timeBase};
+        if (duration) {
+            if (*duration > static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) {
+                rejectTimeline("An explicit BlockDuration exceeds the supported signed 64-bit time representation.");
+                return;
+            }
+            observation.explicitDuration = Timestamp{static_cast<std::int64_t>(*duration), timeBase};
+        }
+        if (track.type == 2) {
+            observation.sampleRate = static_cast<std::int32_t>(track.rate);
+            observation.channels = track.channels;
+            if (padding && padding->magnitude != 0) {
+                // scanBlockGroup has already required exact, uint32-safe
+                // conversion on this same TrackNumber and sample rate.
+                const auto rateDivisor = std::gcd(nanoseconds, static_cast<std::uint64_t>(track.rate));
+                const auto samples = (padding->magnitude / (nanoseconds / rateDivisor))
+                    * (static_cast<std::uint64_t>(track.rate) / rateDivisor);
+                if (padding->negative) observation.leadingDiscardSamples = static_cast<std::uint32_t>(samples);
+                else observation.trailingDiscardSamples = static_cast<std::uint32_t>(samples);
+            }
+        }
+        checkStop();
+        const auto result = (*timelineVisitor_)(observation);
+        if (const auto* error = errorIf(result)) throw *error;
+        checkStop();
+    }
+
     void scanBlockGroup(const Element& group, ClusterOffsets& offsets,
         std::optional<std::uint64_t> clusterTimestamp = {}) {
         Track* track = nullptr;
@@ -531,6 +626,7 @@ private:
         std::optional<std::uint64_t> duration;
         bool ambiguousDuration = false;
         bool references = false;
+        bool virtualReferences = false;
         bool unsupported = false;
         for (auto offset = group.data; offset < group.end;) {
             const auto child = element(offset, group.end);
@@ -538,11 +634,12 @@ private:
                 if (track != nullptr) throw Unqualified{"A BlockGroup has multiple Blocks and no unambiguous timing binding."};
                 track = &blockTrack(child, false, offsets, &header);
                 block = child;
-            } else if (videoVisitor_ != nullptr && child.id == 0x9bU) {
+            } else if ((videoVisitor_ != nullptr || timelineVisitor_ != nullptr) && child.id == 0x9bU) {
                 if (duration) ambiguousDuration = true;
                 duration = unsignedValue(child);
-            } else if (videoVisitor_ != nullptr && (child.id == 0xfbU || child.id == 0xfdU)) {
+            } else if ((videoVisitor_ != nullptr || timelineVisitor_ != nullptr) && (child.id == 0xfbU || child.id == 0xfdU)) {
                 references = true;
+                if (child.id == 0xfdU) virtualReferences = true;
             } else if (child.id == 0x75a2U) {
                 const auto value = signedValue(child);
                 if (padding && *padding != value) throw Unqualified{"Conflicting raw DiscardPadding declarations are unqualified."};
@@ -558,6 +655,12 @@ private:
             rejectTail(ambiguousDuration
                 ? "Repeated video BlockDuration declarations are outside unambiguous tail qualification."
                 : "Referenced video Blocks are outside the supported independent-frame tail qualification.");
+        }
+        if (timelineVisitor_ != nullptr && (track->type == 1 || track->type == 2)
+            && (ambiguousDuration || virtualReferences)) {
+            rejectTimeline(ambiguousDuration
+                ? "Repeated BlockDuration declarations are outside unambiguous whole-timeline qualification."
+                : "Virtual Block references have unsupported whole-timeline presentation semantics.");
         }
         if (padding && padding->magnitude != 0 && track->type == 1) {
             rejectTrack(*track, "Nonzero raw video DiscardPadding is outside presentation qualification.");
@@ -582,13 +685,16 @@ private:
                 }
             }
         }
-        if (block) visitVideoBlock(*block, *track, header, clusterTimestamp, duration);
+        if (block) {
+            visitVideoBlock(*block, *track, header, clusterTimestamp, duration);
+            visitTimelineBlock(*block, *track, header, clusterTimestamp, duration, padding);
+        }
     }
 
     void scanCluster(const Element& cluster) {
         std::optional<std::uint64_t> timestamp;
         std::optional<std::uint64_t> videoTimestamp;
-        if (videoVisitor_ != nullptr) {
+        if (videoVisitor_ != nullptr || timelineVisitor_ != nullptr) {
             // Timestamp can legally follow its Blocks. Resolve it without
             // retaining those Blocks; all extra reads use the same budgets.
             for (auto offset = cluster.data; offset < cluster.end;) {
@@ -597,12 +703,20 @@ private:
                     const auto value = unsignedValue(child);
                     if (videoTimestamp && *videoTimestamp != value) {
                         rejectTail("Conflicting raw Cluster timestamps prevent video tail binding.");
+                        if (timelineVisitor_ != nullptr) {
+                            rejectTimeline("Conflicting raw Cluster timestamps prevent whole-timeline binding.");
+                        }
                     }
                     if (!videoTimestamp) videoTimestamp = value;
                 }
                 offset = child.end;
             }
-            if (!videoTimestamp) rejectTail("A Cluster lacks a raw timestamp for video tail binding.");
+            if (!videoTimestamp) {
+                rejectTail("A Cluster lacks a raw timestamp for video tail binding.");
+                if (timelineVisitor_ != nullptr) {
+                    rejectTimeline("A Cluster lacks a raw timestamp for whole-timeline binding.");
+                }
+            }
         }
         ClusterOffsets offsets;
         for (auto offset = cluster.data; offset < cluster.end;) {
@@ -619,6 +733,7 @@ private:
                 BlockHeader header;
                 auto& track = blockTrack(child, true, offsets, &header);
                 visitVideoBlock(child, track, header, videoTimestamp, {});
+                visitTimelineBlock(child, track, header, videoTimestamp, {});
             } else if (child.id == 0xa0U) {
                 scanBlockGroup(child, offsets, videoTimestamp);
             }
@@ -722,6 +837,9 @@ private:
     bool tailExact_{true};
     std::uint64_t timestampScale_{1'000'000};
     std::optional<std::int64_t> previousVideoStart_{};
+    const MatroskaTimelineVisitor* timelineVisitor_{nullptr};
+    MatroskaTimelineReport timeline_{};
+    bool timelineExact_{true};
 };
 
 } // namespace
@@ -780,6 +898,36 @@ Result<MatroskaVideoTailReport> inspectMatroskaVideoTail(
         }
     }();
     if (restore.restore() != 0) return makeError(ErrorCode::IoError, "Unable to restore the input position after video tail inspection.");
+    return result;
+}
+
+Result<MatroskaTimelineReport> inspectMatroskaTimeline(
+    std::FILE* borrowedFile, std::uint64_t physicalSize,
+    const MatroskaTimelineVisitor& visitor, std::stop_token stop) {
+    if (borrowedFile == nullptr || !visitor) {
+        return makeError(ErrorCode::InvalidArgument, "A borrowed ordinary input file and visitor are required for whole-timeline inspection.");
+    }
+    if (physicalSize > static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) {
+        MatroskaTimelineReport report;
+        report.reason = "Source size exceeds the supported signed 64-bit whole-timeline inspection offsets.";
+        return report;
+    }
+    if (std::ferror(borrowedFile) != 0) return makeError(ErrorCode::IoError, "Input has an IO error before whole-timeline inspection.");
+    const auto position = tellPosition(borrowedFile);
+    if (position < 0) return makeError(ErrorCode::IoError, "Unable to save the input position for whole-timeline inspection.");
+    PositionGuard restore{borrowedFile, position};
+    auto result = [&]() -> Result<MatroskaTimelineReport> {
+        try {
+            return Scanner{borrowedFile, physicalSize, stop, visitor}.runTimeline();
+        } catch (const Error& error) {
+            return error;
+        } catch (const std::bad_alloc&) {
+            return makeError(ErrorCode::ResourceExhausted, "Allocation failed during Matroska whole-timeline inspection.");
+        } catch (const std::exception&) {
+            return makeError(ErrorCode::InternalError, "Unexpected exception during Matroska whole-timeline inspection.");
+        }
+    }();
+    if (restore.restore() != 0) return makeError(ErrorCode::IoError, "Unable to restore the input position after whole-timeline inspection.");
     return result;
 }
 

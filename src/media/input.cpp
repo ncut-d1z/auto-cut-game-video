@@ -542,4 +542,14 @@ Result<MatroskaVideoTailReport> InputSession::videoTail(const MatroskaVideoBlock
     return inspected;
 }
 
+Result<MatroskaTimelineReport> InputSession::timelineBlocks(const MatroskaTimelineVisitor& visitor) const {
+    if (const auto status = checkState(); errorIf(status)) return *errorIf(status);
+    if (!state_->containerBounds || state_->containerBounds->kind != ContainerKind::MatroskaWebM) {
+        return makeError(ErrorCode::Unsupported, "Complete native presentation evidence currently requires Matroska.");
+    }
+    auto inspected = inspectMatroskaTimeline(state_->file.get(), state_->initial.size, visitor, state_->stop);
+    if (const auto status = checkState(); errorIf(status)) return *errorIf(status);
+    return inspected;
+}
+
 } // namespace acgv::media::detail

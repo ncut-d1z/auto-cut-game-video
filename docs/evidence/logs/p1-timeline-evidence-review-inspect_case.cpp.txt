@@ -1,0 +1,24 @@
+#include "timeline_audit_fixture.hpp"
+#include <iostream>
+
+int main() {
+    using namespace acgv::testmedia;
+    TimelineAuditSpec specification;
+    specification.videoPtsTicks = {1000, 1000, 900, 1120, 1160, 1200};
+    specification.audio[0].ptsTicks = {1000, 1200, 1100, 900};
+    specification.audio[0].discardPaddingNs = {0, 375000, 0, 0};
+    specification.audio[1].ptsTicks = {1500, 1502, 1504, 1506};
+    const auto fixture = writeTimelineAuditFixture("artifacts/validation/timeline-review/combined-case.mkv", specification);
+    const auto raw = inspectTimelineAuditContainer(fixture.path);
+    const auto direct = inspectTimelineAuditFfmpeg(fixture);
+    for (const auto& stream : direct.streams) {
+        std::cout << "stream=" << stream.streamIndex << " base=" << stream.timeBaseNum << '/' << stream.timeBaseDen << " pts=";
+        for (const auto& frame : stream.frames) {
+            if (frame.pts) std::cout << *frame.pts;
+            else std::cout << "missing";
+            std::cout << ',';
+        }
+        std::cout << '\n';
+    }
+    for (const auto& block : raw.blocks) std::cout << "raw=" << block.trackNumber << ':' << block.startTicks << '\n';
+}

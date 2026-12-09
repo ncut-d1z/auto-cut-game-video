@@ -1,0 +1,16 @@
+[1/16] Building CXX object CMakeFiles/acgv_media.dir/src/media/timeline_evidence.cpp.o
+[2/16] Linking CXX static library libacgv_media.a
+[3/16] Linking CXX executable acgv_media_probe_tests
+[4/16] Linking CXX executable acgv_media_decode_tests
+[5/16] Linking CXX executable acgv_media_metadata_tests
+[6/16] Linking CXX executable acgv_media_robustness_tests
+[7/16] Linking CXX executable acgv_media_container_bounds_tests
+[8/16] Linking CXX executable acgv_media_timeline_tests
+[9/16] Linking CXX executable acgv_media_indexed_reader_tests
+[10/16] Linking CXX executable acgv_media_frame_locator_tests
+[11/16] Linking CXX executable acgv_media_locate_tests
+[12/16] Linking CXX executable acgv_media_start_evidence_tests
+[13/16] Linking CXX executable acgv_media_timing_policy_tests
+[14/16] Linking CXX executable acgv_media_origin_adoption_tests
+[15/16] Linking CXX executable acgv_media_end_boundary_tests
+[16/16] Linking CXX executable acgv_media_timeline_evidence_tests

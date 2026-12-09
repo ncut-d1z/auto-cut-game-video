@@ -1,13 +1,15 @@
 # Synthetic media integration tests
 
 Most playable fixtures are authored with the FFmpeg C API. The PCM native-timing
-fixtures directly author finite EBML/PCM structures. The video-end fixtures
+fixtures directly author finite EBML/PCM structures. The video-end and complete
+presentation-audit fixtures
 encode FFV1 payloads with the C API and author finite EBML around those unchanged
 payloads. Independent raw inspection and FFmpeg C API demux/decode validate both
 authoring paths. These tests do not
 invoke `ffmpeg.exe`, download media, or read the user's recordings. Each CTest
 integration run creates an isolated temporary directory and removes only that
-directory on exit. The separate adversarial-timeline and video-end inspectors deliberately
+directory on exit. The separate adversarial-timeline, video-end and complete
+presentation-audit inspectors deliberately
 preserve their new output directories and observation logs for review.
 The separate container-bounds unit program authors minimal byte structures
 directly. Those structures are not complete playable recordings and are never
@@ -47,6 +49,10 @@ presented as codec/decode evidence.
 | Matroska / FFV1 / VFR and nanosecond tail | Authored irregular starts and explicit integer duration under millisecond or nanosecond clocks, including a one-nanosecond independent case | Exact raw timing survives without FPS interpolation or millisecond rounding; registered integration and independent matrices retain their distinct inputs/counts |
 | Matroska / FFV1 / ambiguous tail timing | Last two pictures laced into a 115-tick Block; oversized uint64 duration; earlier explicit duration overlaps the next start | Direct observations retain all pictures, including 57/58 split durations and uint64-max to int64-max exposure; production refuses one-Block/one-frame ambiguity, range overflow and unexplained overlap |
 | Matroska / FFV1 / Cluster Timestamp after Blocks | Timestamp deliberately follows Block elements, deviating from the recommended layout order; coded pictures remain unchanged | The host demux/decoder actually exposes zero PTS for every frame; native prepass can resolve the stored timestamp, but production correspondence cannot qualify this timing |
+| Matroska / FFV1 + two PCM tracks / complete presentation audit | Raw TrackNumbers 9, 17 and 31; six video pictures plus two four-Block mono 48 kHz/96-sample audio streams with distinct offsets | Independent raw/packet physical binding, original frame times, all pixels/samples and true per-stream drain; video selection cannot exclude another stream from the common minimum |
+| Matroska / later-earlier and repeated full-sequence times | Unchanged payloads with later video/audio starts at 900 ms, duplicate starts, and an audio maximum valid end before the last physical Block | Full-scan minimum remains distinct from first observation; raw order issues remain visible, and maximum PCM end is computed over every valid sample interval |
+| Matroska / complete PCM discard and whole-Block duration | Exact ±375,000 ns (18 samples), whole ±2 ms (96 samples), empty track and explicit 1/2/3 ms BlockDuration | All three duration declarations still decode 96 samples; only 2 ms agrees with the complete Block, including later-discarded samples; valid endpoints use exact sample offsets |
+| Matroska / mixed A/V Timestamp-after-BlockGroup pressure | Same original A/V timing and unchanged payloads, with Timestamp after each BlockGroup | Actual video PTS are 0, 75, 150, 225, 300, 0 ms and both audio streams are zero; this differs from the earlier SimpleBlock pressure fixture and cannot qualify raw/decoded correspondence |
 
 The generator defines each frame's timestamps and pixels before encoding.
 Expected stream ticks account only for the muxer's time-base choice; they are
@@ -357,6 +363,89 @@ production program has its own ten groups/346 checks. Commands, raw observations
 and source/log hashes are retained in the
 [video-end record](../../docs/evidence/2026-12-09-p1-video-end.md).
 
+## Complete presentation-audit contracts
+
+`collectTimelineEvidenceSnapshot` provides a separate immutable
+`CollectedTimelineEvidence` handle for a complete scan of all ordinary A/V
+streams. Its current supported scope is finite Matroska with FFV1 video and
+unlaced PCM S16LE, qualified zero-delay clocks and exact within-Block discard
+semantics. No public report/DTO can construct that handle. The collector stores
+native Block records in bounded fixed-size pages before starting independent
+per-stream decoder scans; its native callback never reenters the borrowed FILE
+through FFmpeg's AVIO cache.
+
+Native packet position, actual TrackNumber, media type, payload extent, exact
+raw PTS and discard operands must match each accepted packet. Each decoded
+frame must then match exactly one such Block with consistent original and
+best-effort PTS and time base. All ordinary streams must reach true demux EOF
+and decoder drain, and every stored ordinary Block must have a decoded match.
+An empty stream is established by complete EOF rather than metadata duration.
+The selected video does not narrow this all-stream inventory.
+
+The report keeps first presentation and minimum presentation separately. Only
+when every stream is `Complete` or `EmptyAtEof`, with at least one valid
+presentation, can it expose `commonMinimum`. Duplicate/reversed times remain
+explicit issues; knowing the minimum does not make the timeline monotonic or
+authorize time lookup, video-tail adoption or export. Missing/contradictory time,
+unverified semantics and exhausted work budgets remain inspectable unresolved
+reports. Source changes, cancellation, I/O, malformed input and actual decode
+failures stay structured errors.
+
+For PCM, a valid interval is
+`[rawPTS + leading/rate, rawPTS + (decodedSamples - trailing)/rate)`.
+The collector validates native, packet and manual-decoder skip fields, then
+computes both endpoints exactly. Entirely discarded Blocks contribute no
+presentation. `maximumAudioEnd` is the maximum of all valid exclusive ends,
+which need not belong to the last physical Block. If an explicit PCM
+BlockDuration exists, it must equal the complete decoded sample duration,
+including samples subsequently discarded. A 96-sample/48-kHz Block therefore
+requires 2 ms: contradictory 1/3 ms declarations stay unresolved even though
+the decoder still returns all 96 samples. General priming, nonzero CodecDelay,
+other codecs/containers, lacing and unverified initial padding remain outside
+this scope.
+
+`TimelineOrigin::revisedFromTimelineEvidence` rechecks source identity,
+revision, complete ordinary-stream inventory and exact per-stream operands,
+and can create `VerifiedPresentationMinimum` with basis
+`CompletePresentations`. It requires a strictly newer revision even when the
+numerical minimum is unchanged. `reopenWithAuditedOrigin` creates an independent
+reader and empty index; old keys and verified tails are not inherited. Existing
+historical objects remain unchanged. This state proves a minimum under the
+stated evidence policy, not ordering, end-of-video or export eligibility.
+
+Default native record limits are 1,000,000 Blocks and 64 MiB of explicitly
+allocated pages, including capacity and links. The report permits up to 32
+ordinary streams. Per-stream from-head scans share aggregate limits of
+1,000,000 admitted packets, 4 GiB admitted payload bytes and 1,000,000 decoded
+frames; other streams' packets count again in each independent scan. One
+unadmitted packet/frame may be received to distinguish exact-capacity EOF from
+exhaustion. A 256 MiB native-frame observation limit is checked after receive.
+Probe work, native scanner limits, allocator overhead, report strings and
+FFmpeg internal allocations are separately scoped; these limits do not bound
+total I/O or process RSS.
+
+`timeline_audit_fixture.cpp` reuses six complete all-key FFV1 coded pictures,
+authors exact mono PCM markers, and wraps those unchanged payloads in finite
+EBML with unusual TrackNumbers and one Block per Cluster. The standalone
+`tests/tools/timeline_audit_inspector.cpp` independently walks the stored bytes
+and uses direct FFmpeg APIs, without the production parser/collector/reader.
+Final Debug and Release runs each checked 15 inputs, 198 decoded frames, 2,566
+assertions, 859,950 BGR bytes and 10,368 PCM samples. Both compile/run pairs
+exited zero with nine fixture/inspector inputs unchanged. A separate Python
+`Fraction` oracle made 136 exact checks across both configurations with zero
+differences. These independent counts are separate from registered production
+CTest coverage. Final logs, command/source hashes and the exact arithmetic
+script are in the [fixture archive map](../../docs/evidence/logs/p1-timeline-evidence-fixture-archives.json).
+
+The Timestamp-after-BlockGroup pressure file has raw times that differ from
+actual demux/decoded times; it is not a supported playback layout. Its observed
+video sequence is `[0,75,150,225,300,0]`, while both PCM streams are zero. The
+earlier video-end SimpleBlock fixture instead exposed all-zero video PTS; the
+two observations are kept distinct. Positive exact-padding inputs establish
+950.375 ms (`7603/8000` s) and 957.625 ms (`7661/8000` s) endpoints. In the
+reversed audio example, the maximum valid end is 1201.625 ms (`9613/8000` s),
+even though the final physical Block ends at 902 ms.
+
 ## Test programs
 
 - `probe_tests.cpp` checks regular video selection and metadata, MP4/MKV,
@@ -447,11 +536,17 @@ and source/log hashes are retained in the
   and cancellation; changed sources with or without prior evidence; new-revision
   isolation and public DTO copy isolation; unsupported codecs/multiple video
   tracks; borrowed FILE position and visitor/cancellation error propagation.
+- `timeline_evidence_tests.cpp` exercises complete all-stream native/packet/frame
+  correspondence, later minima and retained ordering issues, exact PCM valid
+  intervals and whole-Block duration consistency, actual empty/all-discarded
+  streams, missing video-tail duration, immutable collection/adoption/reopening,
+  strict revision/source isolation, exact work limits and unsupported/unknown
+  inputs. Independent fixture observations establish the source facts first.
 
 ### Targeted verification snapshot
 
-The final Linux GCC matrix on 2026-12-09 retained the following program counts
-and added the video-end program; the earlier counts also remain recorded in
+The complete-presentation Linux GCC matrix on 2026-12-09 retained the following
+program counts and added the timeline-evidence program; earlier counts remain in
 their historical checkpoints:
 
 | Program | Groups passed | Runtime checks |
@@ -464,8 +559,20 @@ their historical checkpoints:
 | `origin_adoption_tests.cpp` | 8 | 86 |
 | `timing_policy_tests.cpp` | 8 | 276 |
 | `end_boundary_tests.cpp` | 10 | 346 |
+| `timeline_evidence_tests.cpp` | 10 | 346 |
 
-The video-end integration run passed Debug CTest **17/17**, Release CTest
+The current complete-presentation run passed Debug CTest **18/18**, Release
+CTest **18/18**, and ASan/UBSan CTest **16/16** (two core and fourteen media
+programs; bootstrap and dependency smoke disabled for sanitizer). All nine final
+configure/build/ctest commands exited zero and 75 source/build inputs remained
+unchanged. The new timeline-evidence program passed ten groups/346 checks in
+all three configurations, with all earlier programs regressed. Its count happens
+to equal the separate video-end program's ten/346; these are distinct tests.
+LeakSanitizer was disabled and third-party shared libraries were not
+reinstrumented. The [complete-presentation evidence](../../docs/evidence/2026-12-09-p1-timeline-evidence.md)
+retains the actual commands, logs, source snapshot and scoped conclusions.
+
+The previous video-end integration run passed Debug CTest **17/17**, Release CTest
 **17/17**, and ASan/UBSan CTest **15/15** (two core and thirteen media programs;
 bootstrap and dependency smoke disabled for sanitizer). All nine final
 configure/build/ctest commands exited zero and 69 source/build inputs remained
@@ -495,12 +602,15 @@ All registered media CTest programs link the actual `acgv_media` implementation;
 programs also exercise the real FFmpeg libraries.
 They use runtime checks in Debug and Release. Local Linux results remain
 supplemental evidence; Windows Unicode paths and native sharing still require
-an actual Windows 11 run. A stateful preview cursor, complete timeline auditing,
-broader native-clock and audio priming/CodecDelay/tail evidence, video-end
+an actual Windows 11 run. A stateful preview cursor, presentation auditing
+beyond the stated finite Matroska FFV1/PCM scope, broader native-clock and audio
+priming/CodecDelay/tail evidence, video-end
 qualification beyond the current finite FFV1 scope, and long-recording seek
 performance remain further work.
-P1-T05-S04 remains `IN_PROGRESS`; the project's engineering subtask count remains
-10 DONE, 5 BLOCKED and 1 IN_PROGRESS, without promoting complete AT/OP acceptance.
+P1-T05-S04 is now `DONE` for its scoped host engineering contract; the project's
+engineering subtask count is 11 DONE and 5 BLOCKED. The parent task and Windows
+11 platform gate still require actual native evidence. Unsupported combinations
+remain explicit, and no complete AT/OP acceptance is promoted.
 
 The 2026-12-09 host restoration recovered commit `55127bc` from Git and
 verified its isolated Debug baseline at 16/16 before the new implementation

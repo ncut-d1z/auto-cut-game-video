@@ -11,10 +11,11 @@
 
 namespace acgv::media {
 
-enum class OriginState { Unknown, Provisional, ObservedFirstPresentation };
-enum class OriginBasis { ContainerStart, StreamStart, DecodedFirstPresentations };
+enum class OriginState { Unknown, Provisional, ObservedFirstPresentation, VerifiedPresentationMinimum };
+enum class OriginBasis { ContainerStart, StreamStart, DecodedFirstPresentations, CompletePresentations };
 
 class CollectedStartEvidence;
+class CollectedTimelineEvidence;
 
 // All ordinary audio/video streams participate, independent of selected/export
 // tracks. ObservedFirstPresentation only adopts actual FFmpeg-decoded start
@@ -38,6 +39,14 @@ public:
     // origin unchanged; successful adoption does not rewrite an existing index.
     [[nodiscard]] Result<TimelineOrigin> revisedFromDecodedStarts(
         const CollectedStartEvidence& evidence, TimelineRevision nextRevision,
+        std::stop_token stop = {}) const;
+
+    // Complete raw/decoded evidence for every ordinary A/V stream can establish
+    // the minimum presentation time. This state does not certify monotonic
+    // ordering, video tail boundaries or export eligibility. The same native
+    // binding and strictly newer revision rules apply as above.
+    [[nodiscard]] Result<TimelineOrigin> revisedFromTimelineEvidence(
+        const CollectedTimelineEvidence& evidence, TimelineRevision nextRevision,
         std::stop_token stop = {}) const;
 
     [[nodiscard]] const SourceId& sourceId() const noexcept { return sourceId_; }

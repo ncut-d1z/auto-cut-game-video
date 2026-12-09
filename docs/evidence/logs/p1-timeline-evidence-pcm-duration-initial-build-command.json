@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "g++",
+    "-std=c++20",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-Wconversion",
+    "-Wsign-conversion",
+    "-Werror",
+    "-Itests/media",
+    "artifacts/validation/timeline-pcm-duration/probe.cpp",
+    "tests/media/start_evidence_fixture.cpp",
+    "-o",
+    "artifacts/validation/timeline-pcm-duration/probe",
+    "-I/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu",
+    "-L/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu",
+    "-lavformat",
+    "-lavcodec",
+    "-lavutil"
+  ],
+  "exit": 1
+}

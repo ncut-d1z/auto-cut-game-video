@@ -1,6 +1,6 @@
 # 构建与 P1 验证
 
-本文件记录 P1 工程的操作方法。目标产品是 Windows 11 原生 C++ 应用；当前可构建公共核心、诊断入口和显式启用的本地只读媒体探测、CPU顺序解码、有预算元数据索引、精确时间查找、带证明校验的独立定位、有限音视频起点证据、受限原点采用及显式视频末边界审计模块。`acgv_bootstrap` 只提供版本与核心自检，尚不提供 Win32 GUI 或分析/导出工作流。
+本文件记录 P1 工程的操作方法。目标产品是 Windows 11 原生 C++ 应用；当前可构建公共核心、诊断入口和显式启用的本地只读媒体探测、CPU顺序解码、有预算元数据索引、精确时间查找、带证明校验的独立定位、有限音视频起点证据、受限原点采用、显式视频末边界审计及全部普通音视频呈现时间审计模块。`acgv_bootstrap` 只提供版本与核心自检，尚不提供 Win32 GUI 或分析/导出工作流。
 
 完整的 P1-T02 还需要 FFmpeg/OpenCV 依赖 smoke、实际 Windows 11 的 Debug/Release 构建及运行证据。构建脚本存在、主机单元测试通过或依赖版本已写入清单，都不能单独使该任务完成。任务和实际结果见 [ROADMAP.md](ROADMAP.md)、[PROGRESS.md](PROGRESS.md)。
 
@@ -68,7 +68,7 @@ cmake --build --preset win11-x64-media-release
 ctest --preset win11-x64-media-release
 ```
 
-媒体 preset 打开 `ACGV_BUILD_DEPENDENCY_SMOKE` 与 `ACGV_BUILD_MEDIA`，启用 vcpkg `media-smoke` feature 和 `x64-windows` triplet，增加依赖 smoke、`acgv_media`、实际媒体夹具及十三项媒体 CTest：`media.probe`、`media.decode`、`media.metadata`、`media.robustness`、`media.container_bounds`、`media.timeline`、`media.indexed_reader`、`media.frame_locator`、`media.locate`、`media.start_evidence`、`media.origin_adoption`、`media.timing_policy`、`media.end_boundary`。加上三项核心/启动检查和依赖 smoke，完整配置共17项。只想使用 FFmpeg 媒体模块时可单独设置 `ACGV_BUILD_MEDIA=ON`、`ACGV_BUILD_DEPENDENCY_SMOKE=OFF`，不查找 OpenCV。库 smoke 与媒体集成仍需分别运行；原生 presets 尚待实际 Win11 验证。
+媒体 preset 打开 `ACGV_BUILD_DEPENDENCY_SMOKE` 与 `ACGV_BUILD_MEDIA`，启用 vcpkg `media-smoke` feature 和 `x64-windows` triplet，增加依赖 smoke、`acgv_media`、实际媒体夹具及十四项媒体 CTest：`media.probe`、`media.decode`、`media.metadata`、`media.robustness`、`media.container_bounds`、`media.timeline`、`media.indexed_reader`、`media.frame_locator`、`media.locate`、`media.start_evidence`、`media.origin_adoption`、`media.timing_policy`、`media.end_boundary`、`media.timeline_evidence`。加上三项核心/启动检查和依赖 smoke，完整配置共18项。只想使用 FFmpeg 媒体模块时可单独设置 `ACGV_BUILD_MEDIA=ON`、`ACGV_BUILD_DEPENDENCY_SMOKE=OFF`，不查找 OpenCV。库 smoke 与媒体集成仍需分别运行；原生 presets 尚待实际 Win11 验证。
 
 ## 5. 非 Windows 主机的补充开发检查
 
@@ -97,7 +97,7 @@ cmake --build --preset portable-dev-media-debug --parallel 2
 ctest --preset portable-dev-media-debug --verbose
 ```
 
-Release 换用对应 preset。当前完整媒体配置为17项，新增 `media.end_boundary`；无媒体依赖的核心配置仍为3项。本视频末边界增量完整Debug/Release各17/17通过，ASan/UBSan为15/15（core两项、media十三项，关闭bootstrap与依赖smoke），九条configure/build/ctest命令退出码均为0；69份源码/构建输入在最终验证前后保持一致。新增末边界十组346检查及其余既有测试均回归。Sanitizer使用 `ASAN_OPTIONS=detect_leaks=0`，未做LeakSanitizer，宿主第三方共享库未重新插桩；完整命令与结果见[视频末边界证据](evidence/2026-12-09-p1-video-end.md)。此前原点采用16/16、16/16、14/14见[历史证据](evidence/2026-12-08-p1-origin-adoption.md)，起点证据14/14、14/14、12/12及定位检查点13/13、13/13、11/11分别保留在[起点记录](evidence/2026-12-08-p1-media-start-evidence.md)和[定位记录](evidence/2026-12-08-p1-media-locate.md)。大部分可解码媒体夹具由C API生成，部分再按规范重组容器而保持编码/PCM载荷；原生时间夹具直接编写有限EBML/PCM，末边界夹具使用C API编码FFV1载荷再直接编写有限EBML。独立原始字段检查和C API解复用/解码验证作者真值。容器单元测试另用手工明确字节结构，原始录像不是测试输入；覆盖限制见[测试说明](../tests/media/README.md)。
+Release 换用对应 preset。当前完整媒体配置注册18项，新增 `media.timeline_evidence`；无媒体依赖的核心配置仍为3项。本轮完整呈现审计检查点Debug/Release各18/18通过，ASan/UBSan为16/16（core两项、media十四项，关闭bootstrap与依赖smoke），九条configure/build/ctest命令全部exit0；75份源码/构建输入前后SHA一致。新 `media.timeline_evidence` 十组346检查与全部既有项目在三配置通过，旧 `media.end_boundary` 自身也为十组346，二者是不同测试程序。完整记录见[呈现审计证据](evidence/2026-12-09-p1-timeline-evidence.md)。上一视频末边界增量完整Debug/Release各17/17通过，ASan/UBSan为15/15（core两项、media十三项，关闭bootstrap与依赖smoke），九条configure/build/ctest命令退出码均为0；69份源码/构建输入在最终验证前后保持一致。新增末边界十组346检查及其余既有测试均回归。Sanitizer使用 `ASAN_OPTIONS=detect_leaks=0`，未做LeakSanitizer，宿主第三方共享库未重新插桩；完整命令与结果见[视频末边界证据](evidence/2026-12-09-p1-video-end.md)。此前原点采用16/16、16/16、14/14见[历史证据](evidence/2026-12-08-p1-origin-adoption.md)，起点证据14/14、14/14、12/12及定位检查点13/13、13/13、11/11分别保留在[起点记录](evidence/2026-12-08-p1-media-start-evidence.md)和[定位记录](evidence/2026-12-08-p1-media-locate.md)。大部分可解码媒体夹具由C API生成，部分再按规范重组容器而保持编码/PCM载荷；原生时间夹具直接编写有限EBML/PCM，末边界夹具使用C API编码FFV1载荷再直接编写有限EBML。独立原始字段检查和C API解复用/解码验证作者真值。容器单元测试另用手工明确字节结构，原始录像不是测试输入；覆盖限制见[测试说明](../tests/media/README.md)。
 
 当前每次媒体打开会执行有界的容器声明/块头扫描；它读取头部并跳过不透明编码载荷，扫描成本随所检查元素数量增长。固定上限为1,048,576次头检查、1,048,576字节lacing头、4,096条轨道编号和64MiB重复Tracks比较位置（每位置读取两个副本）。超过任一上限返回ResourceExhausted。此为P1明确限制，尚未验证长录像打开耗时或设备自适应预算，不能从小夹具推导性能结论。
 
@@ -115,7 +115,7 @@ ctest --preset portable-dev-media-debug -R '^media\.(timeline|indexed_reader)$' 
 
 `IndexedVideoReader` 在索引接受后才返回帧，预算/取消/读取失败保持已接受前缀并进入相应终态。`replayFrame` 另开只读会话，从头逐帧核对接受过的FrameKey、format epoch和像素/格式证明，重放前后检查源快照；不改变顺序会话和已接受记录。整个对象及const查询/重放均采用单worker约定。元数据查询使用常量空间页定位hint支持前向访问；从头重放继续作为正确性基准，独立局部定位见下一节，长录像性能仍待验证。
 
-本检查点的真实媒体覆盖重复/负 PTS、显式多视频选流，以及保持编码载荷的 missing/reversed PTS。后两种异常由独立 C API 解复用/CPU解码核对 original/best-effort PTS 与像素真值，再进入生产索引、精确查找及定位回退；并非把纯元数据测试当成实际媒体覆盖。有限首样本诊断见 §5.3，带原生资格检查的首呈现参考采用见 §5.4；完整时间线审计仍待补；受限视频最终时间的独立审计见§5.5。
+本检查点的真实媒体覆盖重复/负 PTS、显式多视频选流，以及保持编码载荷的 missing/reversed PTS。后两种异常由独立 C API 解复用/CPU解码核对 original/best-effort PTS 与像素真值，再进入生产索引、精确查找及定位回退；并非把纯元数据测试当成实际媒体覆盖。有限首样本诊断见 §5.3，带原生资格检查的首呈现参考采用见 §5.4；受限全部普通音视频呈现审计见§5.6，视频最终时间的独立审计见§5.5。
 
 ### 5.2 精确时间查找与独立局部定位
 
@@ -170,7 +170,7 @@ ctest --preset portable-dev-media-debug -R '^media\.(origin_adoption|timing_poli
 
 新reader从显示索引0重新开始，以同一原始画面生成新revision的FrameKey；旧key在新reader中返回 `Conflict`。旧reader及其索引在替换成功或失败时都保持原状，显式保留的历史对象仍能作为历史会话使用；不存在全进程自动撤销。真实后续900ms帧早于采用的1000ms首帧参考，仍保留−100ms相对时间、逆序告警并拒绝可靠时间查找；绝对负播放时间在当前原生采用策略中保持未知。`ObservedFirstPresentation` 不等于全局最小时间、完整时间线审计或导出许可；这个入口本身不认证EOF尾端，视频末边界由§5.5独立审计。
 
-原点采用八组86检查、原生时间资格八组276检查在Debug/Release/ASan三配置一致通过，既有起点证据与定位检查完整回归。P1-T05-S04仍为 `IN_PROGRESS`；[本检查点证据](evidence/2026-12-08-p1-origin-adoption.md)记录完整命令、输入快照与限制。
+原点采用八组86检查、原生时间资格八组276检查在Debug/Release/ASan三配置一致通过，既有起点证据与定位检查完整回归。该原点采用检查点的S04为 `IN_PROGRESS`；当前S04宿主工程结论及更强的完整呈现证据见§5.6。[历史证据](evidence/2026-12-08-p1-origin-adoption.md)保留其完整命令、输入快照与限制。
 
 ### 5.5 显式视频末边界和 ceil 边界查询
 
@@ -196,7 +196,27 @@ ctest --preset portable-dev-media-debug -R '^media\.end_boundary$' --verbose
 . artifacts/validation/host-restoration/environment.sh
 ```
 
-末边界目前只属于选定视频。音频结束时间、一般priming/CodecDelay、其他容器/编解码器、完整时间线审计和Windows11运行仍待补；S04保持IN_PROGRESS。
+末边界接口只认证选定视频。受限PCM全部有效样本的最大排除末时间由§5.6独立采集；一般priming/CodecDelay、其他容器/编解码器和Windows11运行仍需补证。任务状态由PROGRESS维护。
+
+### 5.6 全部普通音视频呈现审计与共同最小原点
+
+```sh
+ctest --preset portable-dev-media-debug -R '^media\.timeline_evidence$' --verbose
+```
+
+`collectTimelineEvidenceSnapshot` 针对有限Matroska中的全部普通FFV1视频和unlaced PCM_S16LE音轨建立私有构造的只读 `CollectedTimelineEvidence`。采集先保存有预算的原生Block记录，再逐流独立从头解码；原生扫描回调不会通过AVIO重入借用的FILE。逐包核对物理位置、真实TrackNumber绑定、类型、载荷大小、精确原生PTS及skip信息，逐帧继续核对original/best-effort PTS、时基和一Block一帧关系。所有普通流均须达到真实demux EOF及decoder drain，全部原生Block都须有解码对应；选定视频或音轨不会缩小检查集合。
+
+报告区分 `Complete`、`EmptyAtEof`、`Unknown`、`Unsupported` 和 `BudgetExhausted`。只有完整审计且至少一流有有效呈现才给出 `commonMinimum`，因此后续900ms帧/样本可把首呈现1000ms的候选修正为900ms。重复或逆序仍记录时间异常；得到最小值不代表时间线单调，也不授予可靠定位、视频尾端或导出资格。缺PTS、原生/解码时间矛盾、源变化及真实错误不会由FPS或其他提示补造成功。
+
+PCM用原生精确整数DiscardPadding与decoder manual-skip字段交叉核对。有效样本区间为 `[rawPTS + leading/rate, rawPTS + (decodedSamples - trailing)/rate)`，两端精确运算；全部丢弃的Block不贡献起止点。报告的 `maximumAudioEnd` 是全部有效样本排除末时间的最大值，可能来自较早物理Block。可选显式BlockDuration必须等于完整解码样本时长（包含后来丢弃的样本）；96samples/48kHz对应2ms，1ms/3ms声明即使仍解出96samples也不能取得资格。非零CodecDelay/initial padding/preroll、lacing或未验证容器/codec语义保持未知或不支持。
+
+`TimelineOrigin::revisedFromTimelineEvidence` 复核同源、原生快照、完整流集合及逐流最小操作数，以严格更高revision生成 `VerifiedPresentationMinimum` / `CompletePresentations` 原点。`IndexedVideoReader::reopenWithAuditedOrigin` 准备独立reader及空索引；调用方安装新对象后重建索引，旧key和旧尾证据不继承。历史对象保持原状，公开报告副本不能制造或改写采集证据。
+
+默认最多32条普通流、1,000,000条原生Block记录、64MiB定长记录页；页预算包括页容量和链指针，不含分配器开销、报告字符串或FFmpeg内部内存。显式逐流扫描累计最多1,000,000个包、4GiB接纳的压缩字节及1,000,000个解码帧；跨流重复读取计入累计量。为区分刚好用满容量和真实EOF，可额外接收一个未接纳的包/帧后报告耗尽。单AVFrame在receive后检查256MiB缓冲限制。初始probe、原生扫描自己的头/字节预算另计，这些均不是总I/O或RSS上限。
+
+独立新夹具保留六张完整FFV1图像和最多两条带样本标记的PCM轨，覆盖偏移、后续更早、重复、18样本前后丢弃、全丢弃、空轨、最大尾端不在最后物理Block、纳秒时基及显式PCM duration矛盾。Debug/Release独立工具各15个实际输入、198个解码帧、2,566项检查、859,950个BGR字节及10,368个PCM样本全部匹配，四条compile/run命令exit0；九份相关源码前后SHA一致。另用Python Fraction对两配置做136项精确值核对、0差异，均与生产CTest数量分列。新Timestamp后置BlockGroup压力例实际视频PTS为 `[0,75,150,225,300,0]`、两音轨均0；它不属于支持布局。原始记录和哈希见[独立夹具归档](evidence/logs/p1-timeline-evidence-fixture-archives.json)。
+
+生产 `media.timeline_evidence` 为十组346检查，完整Debug/Release各18/18、ASan/UBSan16/16三配置通过，九条命令退出0，75份源码/构建输入保持一致；实际命令和限制见[呈现审计证据](evidence/2026-12-09-p1-timeline-evidence.md)。S04宿主工程子项已DONE，当前11/16工程子项DONE、5/16BLOCKED；父任务和Windows11平台门禁仍待真实原生证据。此结论保留已声明的显式Unsupported/Unknown范围，不等于广泛格式、音频播放、精确导出或完整软件验收。
 
 ## 6. 记录与故障定位
 

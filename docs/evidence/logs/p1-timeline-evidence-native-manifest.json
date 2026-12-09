@@ -1,0 +1,328 @@
+[
+  {
+    "path": "artifacts/validation/timeline-native/samples/positive.ebml",
+    "qualified": true,
+    "error": false,
+    "kind": "video",
+    "sha256": "5756fe75240c2e7521c64ef4a353c466fe50e8276c1a8cb063aaf2c3d5512898"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/timestamp_after.ebml",
+    "qualified": true,
+    "error": false,
+    "kind": "video",
+    "sha256": "780de29dbfee25b73fd8eb3b28cb9650c42ade9db48f907cf2b7c9d700d6efc8"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/nanosecond.ebml",
+    "qualified": true,
+    "error": false,
+    "kind": "video",
+    "sha256": "12ec0eeada8f571c3977196751d355cf471091d0d02a9e522864af3593d9e08b"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/scale_max.ebml",
+    "qualified": true,
+    "error": false,
+    "kind": "video",
+    "sha256": "b002972f5e9abc23a11b73c666c9574d5e71ee2fbf54961b67ecf5a9a45a6fce"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/cluster_exact_max.ebml",
+    "qualified": true,
+    "error": false,
+    "kind": "video",
+    "sha256": "7080d9c347d4402af459cc5bd6a608cdb8eb607215d91ab6281748516168446b"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/missing_duration.ebml",
+    "qualified": true,
+    "error": false,
+    "kind": "video",
+    "sha256": "c09ac956141ba69232343639f2ca335c5f17b1ed8be3fd8d62c1ef26bedc01d7"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/zero_duration.ebml",
+    "qualified": true,
+    "error": false,
+    "kind": "video",
+    "sha256": "5f29cc1031307240048b9bba794e849fe4f85f64bdf101251105e3a9b4143d11"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/wide_duration.ebml",
+    "qualified": false,
+    "error": false,
+    "kind": "video",
+    "sha256": "b880b222ac14c877639667cf18106878c3f1eec9440c4b5b87bd0868385dc892"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/sum_overflow.ebml",
+    "qualified": true,
+    "error": false,
+    "kind": "video",
+    "sha256": "e40ccd18c94a11d3cedd8ef3124b8694f10016b10242d64132bb55cd541bfb32"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/duplicate_duration.ebml",
+    "qualified": false,
+    "error": false,
+    "kind": "video",
+    "sha256": "7a873cad1f6326e2619e224bed39bd3a777f9d272fd74d99447077035fdf5aea"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/laced.ebml",
+    "qualified": false,
+    "error": false,
+    "kind": "video",
+    "sha256": "5af3b15567fe7e677a46d169df684e7f052b2f6928aa2179bcc9ae7f01ad8fe1"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/reference.ebml",
+    "qualified": true,
+    "error": false,
+    "kind": "video",
+    "sha256": "5c43d0351e6f196d53baa05226837fc41a293b0e9fc3f2d97ce18d939522786e"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/padding.ebml",
+    "qualified": false,
+    "error": false,
+    "kind": "video",
+    "sha256": "d861b4922764e6bc0d7b76c9198715e8aa10aac9693aaff1ae6257931d81c087"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/multi_video.ebml",
+    "qualified": true,
+    "error": false,
+    "kind": "video",
+    "sha256": "c8cda39cbcc50eb90b8323c8fb19041a66a975d3f0519b3c77d332b8b2dd8934"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/codec_delay.ebml",
+    "qualified": false,
+    "error": false,
+    "kind": "video",
+    "sha256": "c497f53c3bb18292db6eaad457b8903b75170fbe74b4738665e3a50b0c93e8da"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/negative_absolute.ebml",
+    "qualified": false,
+    "error": false,
+    "kind": "video",
+    "sha256": "b6230581442bb7ea0a4b44e5c4d27600abd3261d105405751445ed165eb4bf93"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/reversed.ebml",
+    "qualified": true,
+    "error": false,
+    "kind": "video",
+    "sha256": "a4b9a493f200591044b4f738f33e3707d87fd6464361f703dc14df52b20a102d"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/cluster_rounded.ebml",
+    "qualified": false,
+    "error": false,
+    "kind": "video",
+    "sha256": "333ea5197a8e853514c94e7ef14ae817dafe97a4b543237e1dd4a94cd3ed690e"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/invalid_scale.ebml",
+    "qualified": false,
+    "error": false,
+    "kind": "video",
+    "sha256": "16c7636939e78d3c208933e4973d7e4e62529c4e12f8f11bd7c3ac6e34c66a65"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/unknown_segment.ebml",
+    "qualified": false,
+    "error": false,
+    "kind": "video",
+    "sha256": "ae585036b3f5cf32d56df73d00f7b5727564cff4b8ceebd4c9ec7c3f579c27cb"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/finite_truncation.ebml",
+    "qualified": false,
+    "error": true,
+    "kind": "video",
+    "sha256": "fabc466020f47d532d9ab72e33fcc3eb190d526c02da53b31f6aa176deb2200e"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/pcm_plain.ebml",
+    "qualified": true,
+    "error": false,
+    "kind": "audio",
+    "kwargs": {},
+    "sha256": "f175cff15ae60bfdc58e4d183746afaf133de505df23177d31a41197adad8380"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/pcm_default_channels.ebml",
+    "qualified": true,
+    "error": false,
+    "kind": "audio",
+    "kwargs": {
+      "channels": null
+    },
+    "sha256": "68d9341806064e7538632e1d16939fe3d45035baf9fa9dbb9646a8c98e02bfed"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/pcm_stereo.ebml",
+    "qualified": true,
+    "error": false,
+    "kind": "audio",
+    "kwargs": {
+      "channels": 2
+    },
+    "sha256": "789a07ff5b3087c38eaeceaade965a0a0238c3ca9fc933947bc3b58d0bf480a1"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/pcm_leading18.ebml",
+    "qualified": true,
+    "error": false,
+    "kind": "audio",
+    "kwargs": {
+      "padding": -375000
+    },
+    "sha256": "6def762fdc5e82d0e6777abc2af9a57453f56c63aaa9cf4e08beacc194260a51"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/pcm_trailing18.ebml",
+    "qualified": true,
+    "error": false,
+    "kind": "audio",
+    "kwargs": {
+      "padding": 375000
+    },
+    "sha256": "56ba4db7d64850d2c9d1aba22b6744cbdb2fbb30a6fa5c3f8d4561b66757c60e"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/pcm_two_rates.ebml",
+    "qualified": true,
+    "error": false,
+    "kind": "audio",
+    "kwargs": {
+      "padding": -375000,
+      "extra": true
+    },
+    "sha256": "c3d8b4ff34d4252e4e578e7d2287206e500c9f85156d0512d3496515694ac0e3"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/pcm_empty.ebml",
+    "qualified": true,
+    "error": false,
+    "kind": "audio",
+    "kwargs": {
+      "empty": true
+    },
+    "sha256": "e66181fe1b3f5297ef0ffe432bbdc570b9aeb4347957206ea9c7bae48e770e77"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/pcm_late_timestamp.ebml",
+    "qualified": true,
+    "error": false,
+    "kind": "audio",
+    "kwargs": {
+      "late": true
+    },
+    "sha256": "be0194623a8fba5dcaee1bb6ccf1847e5cbc52adc11348885ff00d527298487d"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/pcm_duplicate.ebml",
+    "qualified": true,
+    "error": false,
+    "kind": "audio",
+    "kwargs": {
+      "second": 0
+    },
+    "sha256": "24b9ad7d5754f1a487202efc0899a8e6b4f63df43a61462c95c266b4ccce4a63"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/pcm_reversed.ebml",
+    "qualified": true,
+    "error": false,
+    "kind": "audio",
+    "kwargs": {
+      "second": -2
+    },
+    "sha256": "41cdec296355ff4b4d374fa5168c404d9879be632fbeef87a2d9008cba4ef2ea"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/pcm_channels_zero.ebml",
+    "qualified": false,
+    "error": false,
+    "kind": "audio",
+    "kwargs": {
+      "channels": 0
+    },
+    "sha256": "7ed1b04882fddd8088f7a07669422b0d56f93a7df8aecb42095a5d2823543031"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/pcm_channels_large.ebml",
+    "qualified": false,
+    "error": false,
+    "kind": "audio",
+    "kwargs": {
+      "channels": 2147483648
+    },
+    "sha256": "966727dcd2c2a9f4ebac734dcb3cd5731c8e4e291ef01c42aba8a9b3b9ebd347"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/pcm_channels_conflict.ebml",
+    "qualified": false,
+    "error": false,
+    "kind": "audio",
+    "kwargs": {
+      "channel_repeat": 2
+    },
+    "sha256": "c629b41f7eef031a8c16b06883725bacc0c8e8a9d97bbab2c7662fb276b04686"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/pcm_fractional_padding.ebml",
+    "qualified": false,
+    "error": false,
+    "kind": "audio",
+    "kwargs": {
+      "padding": 1
+    },
+    "sha256": "59ce57e90e46d6bd050665b72b571b0df2b136ac1e0c4f702eda2b34b2546252"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/pcm_large_padding.ebml",
+    "qualified": false,
+    "error": false,
+    "kind": "audio",
+    "kwargs": {
+      "padding": 268435456000000
+    },
+    "sha256": "ebc1bc08e948daeb25dcbd9329f637456f3302ce275d71518fcb6701f49e3f89"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/pcm_laced.ebml",
+    "qualified": false,
+    "error": false,
+    "kind": "audio",
+    "kwargs": {
+      "laced": true
+    },
+    "sha256": "0475facf59df0d7e2fcd9689e137d09491743dd3f58dc44806870dca6f4d2588"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/pcm_delay.ebml",
+    "qualified": false,
+    "error": false,
+    "kind": "audio",
+    "kwargs": {
+      "delay": 1
+    },
+    "sha256": "8866daf6e3e1b1fde7a0f9c032a1e141e84b87cfabb5a1dab47e16282992a184"
+  },
+  {
+    "path": "artifacts/validation/timeline-native/samples/pcm_reference_virtual.ebml",
+    "qualified": false,
+    "error": false,
+    "kind": "audio",
+    "kwargs": {
+      "ref": true
+    },
+    "sha256": "fc5f20b7a6dd1d5ca1116bcf9f3595137962e31289c5875864c324134e0ceb29"
+  }
+]

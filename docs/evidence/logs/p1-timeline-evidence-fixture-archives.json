@@ -1,0 +1,88 @@
+{
+  "base": "67437c450c6bceb5fd29be58b72e2bc824f4c339",
+  "purpose": "Independent timeline fixture authoring, raw inspection, direct C API decode and Fraction verification; production results tracked separately.",
+  "source_inputs": {
+    "tests/media/timeline_audit_fixture.hpp": "6989738291ac704597f70f2f647cb7b2a64737437448d14de7edac5a7dcbd857",
+    "tests/media/timeline_audit_fixture.cpp": "986903ccdf4e2236107b43f0343a05e1d10dba810d13ac22c8c702fe9054e52a",
+    "tests/tools/timeline_audit_inspector.cpp": "0479ff374c63065731ec3d797d67569738c3bd366584d4828e34e848ff48e6a0",
+    "tests/media/end_boundary_fixture.hpp": "c5609619e6a4b9baee0be93cb4a50bb9a04c2a8784f4eb987880818511c66240",
+    "tests/media/end_boundary_fixture.cpp": "9676b4e5ed16af803f0a3d4a83b1e6b5ea4c02801eb39392a4fa18ac5cde4db4",
+    "tests/media/start_evidence_fixture.hpp": "c9f5ca10de6fdd4b2b8ac8886eb2803eb5d724899ae2416195eeb8219506b4d9",
+    "tests/media/start_evidence_fixture.cpp": "484a946af489266f86a6a3b21cb1b15315d3f10b18889a6b1a635aee98d743ce",
+    "tests/media/fixture.hpp": "2e66b51402bb12357e50a9a3d85c5e6474958a652ab318898ecea35d80d27fca",
+    "tests/media/fixture.cpp": "bdccb365cb48d188a62d9fb1c0e694204d3ea9f2563392b87b9bfd584dd9bdfe"
+  },
+  "copies": [
+    {
+      "source": "artifacts/media-tests/timeline-audit/debug-compile-05.log",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-fixture-debug-build.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "byte_identical": true
+    },
+    {
+      "source": "artifacts/media-tests/timeline-audit/release-compile-05.log",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-fixture-release-build.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "byte_identical": true
+    },
+    {
+      "source": "artifacts/media-tests/timeline-audit/debug-05.jsonl",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-fixture-debug.jsonl",
+      "bytes": 26903,
+      "sha256": "876d95daeabdd85cadffe6e1705efd9191222bb1b1eecc4e9d77b6ed1bcd8842",
+      "byte_identical": true
+    },
+    {
+      "source": "artifacts/media-tests/timeline-audit/release-05.jsonl",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-fixture-release.jsonl",
+      "bytes": 26903,
+      "sha256": "876d95daeabdd85cadffe6e1705efd9191222bb1b1eecc4e9d77b6ed1bcd8842",
+      "byte_identical": true
+    },
+    {
+      "source": "artifacts/media-tests/timeline-audit/debug-05.stderr.log",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-fixture-stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "byte_identical": true
+    },
+    {
+      "source": "artifacts/media-tests/timeline-audit/release-05.stderr.log",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-fixture-stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "byte_identical": true
+    },
+    {
+      "source": "artifacts/media-tests/timeline-audit/fraction_oracle.py",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-fixture-oracle.py.txt",
+      "bytes": 4921,
+      "sha256": "16e7c126ca1db142caf6c870814eef28ade8cb05108a1156c72395d407e4fd1b",
+      "byte_identical": true
+    },
+    {
+      "source": "artifacts/media-tests/timeline-audit/fraction-oracle.json",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-fixture-oracle.json",
+      "bytes": 37915,
+      "sha256": "662a33b2a695d8d07765158ad4cd1bbfce216f8ed9eb9b708ec052fdfe5b29ca",
+      "byte_identical": true
+    },
+    {
+      "source": "artifacts/media-tests/timeline-audit/fraction-oracle.log",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-fixture-oracle.log",
+      "bytes": 83,
+      "sha256": "46b630c45929b4da5cb23e8902639c905b3084a126d16c47ad62e26202b76b3d",
+      "byte_identical": true
+    },
+    {
+      "source": "artifacts/media-tests/timeline-audit/verification.json",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-fixture-verification.json",
+      "bytes": 30705,
+      "sha256": "38cf26a338ab68eb5057cb8fdc80ce2a09406b76c823b36b9e2f694c22354553",
+      "byte_identical": true
+    }
+  ],
+  "note": "Both final stderr streams are byte-identical empty files and share one archive. Historical attempts and exploratory probes are retained locally and hashed by verification.json."
+}

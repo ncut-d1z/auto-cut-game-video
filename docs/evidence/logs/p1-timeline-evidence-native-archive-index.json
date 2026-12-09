@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "base_commit": "67437c450c6bceb5fd29be58b72e2bc824f4c339",
+  "artifacts": [
+    {
+      "source": "artifacts/validation/timeline-native/probe.cpp",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-native-probe-source.cpp.txt",
+      "bytes": 3149,
+      "sha256": "d55cb9489b621ff2f13d5b57b64c1a5a91a6078cedd0c9103e8231d0d8f81ff2"
+    },
+    {
+      "source": "artifacts/validation/timeline-native/verify.py",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-native-verifier-source.py.txt",
+      "bytes": 8647,
+      "sha256": "6c8aec031ebd43237f7068f78fe00b6109751622c0aaffc3b507d7c424152dfe"
+    },
+    {
+      "source": "artifacts/validation/timeline-native/commands.json",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-native-commands.json",
+      "bytes": 8389,
+      "sha256": "03c45dcd2aa3f412e344b5736d85c13a8eb9587a27d86140a88ff300a75861e9"
+    },
+    {
+      "source": "artifacts/validation/timeline-native/verification.json",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-native-verification.json",
+      "bytes": 810,
+      "sha256": "985267d7e993fadb9874134ad41800d3fffeed877d254e8e1c8088f0cbf01e7b"
+    },
+    {
+      "source": "artifacts/validation/timeline-native/raw-logs.json",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-native-raw-logs.json",
+      "bytes": 79711,
+      "sha256": "400c66dc432acd04b305c63c7ef8029891b15373b606d1dc5d33747b461b623b"
+    },
+    {
+      "source": "artifacts/validation/timeline-native/manifest.json",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-native-manifest.json",
+      "bytes": 9929,
+      "sha256": "eaa064247f28838b287f1b52c9deb35c0def22370e21f8cd86475b2735298c87"
+    },
+    {
+      "source": "artifacts/validation/timeline-native/baseline.cpp",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-native-baseline-source.cpp.txt",
+      "bytes": 37613,
+      "sha256": "b42f6ab273e2db6318c8c62d7ad4bb2eb76ecb152706a0bdaf9f6e636016de76"
+    },
+    {
+      "source": "artifacts/validation/tail-native/probe.cpp",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-native-legacy-probe-source.cpp.txt",
+      "bytes": 2397,
+      "sha256": "919d58fe124360e6aa4b2ee610a1de93e380613d3326ca32bb6f2b6107b70d93"
+    },
+    {
+      "source": "artifacts/validation/tail-native/archive-generator.py",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-native-video-generator-source.py.txt",
+      "bytes": 3678,
+      "sha256": "d95880a98b52446f297830ce99056ae9dccc269a6291948e0db3f2e3783b33b3"
+    }
+  ],
+  "copy_verification": "Every archive is byte-identical to its recorded source.",
+  "embedded_raw_logs": [
+    {
+      "source": "artifacts/validation/timeline-native/baseline-build.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "artifacts/validation/timeline-native/baseline-build.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "artifacts/validation/timeline-native/baseline-probe.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "artifacts/validation/timeline-native/baseline-probe.stdout.log",
+      "bytes": 13510,
+      "sha256": "38e15976ba91cc74ac9e87d166aa57ea1735cabd07bcd3546711d27fa3fd3717"
+    },
+    {
+      "source": "artifacts/validation/timeline-native/current-build.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "artifacts/validation/timeline-native/current-build.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "artifacts/validation/timeline-native/current-probe.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "artifacts/validation/timeline-native/current-probe.stdout.log",
+      "bytes": 13510,
+      "sha256": "38e15976ba91cc74ac9e87d166aa57ea1735cabd07bcd3546711d27fa3fd3717"
+    },
+    {
+      "source": "artifacts/validation/timeline-native/timeline-build.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "artifacts/validation/timeline-native/timeline-build.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "artifacts/validation/timeline-native/timeline-probe.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "artifacts/validation/timeline-native/timeline-probe.stdout.log",
+      "bytes": 44436,
+      "sha256": "00f73a1f8ea288595283c1f3a8e2936f0192e5963c7d17268343c9cfa890a000"
+    }
+  ],
+  "raw_log_verification": "Each embedded utf8 value was encoded back and compared byte-for-byte with the original raw log.",
+  "code_sha256_at_archival": {
+    "src/media/matroska_timing.hpp": "71505fcb51893435708179f23f95c58952fe17c94a61acb1a6f39fad83b339ed",
+    "src/media/matroska_timing.cpp": "8ba89fa94d1fe54d7a32e1774c6b00f85c4f7b0c0a43ea0c5c1254820c570704"
+  }
+}

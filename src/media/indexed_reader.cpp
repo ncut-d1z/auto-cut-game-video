@@ -1,6 +1,7 @@
 #include "acgv/media/indexed_reader.hpp"
 #include "acgv/media/frame_locator.hpp"
 #include "acgv/media/start_evidence.hpp"
+#include "acgv/media/timeline_evidence.hpp"
 #include "acgv/core/checked.hpp"
 
 #include "ffmpeg_internal.hpp"
@@ -305,6 +306,41 @@ Result<std::unique_ptr<IndexedVideoReader>> IndexedVideoReader::reopenWithDecode
             return replayConflict(impl_->source.sourceId, "Decoded-origin evidence belongs to a different source snapshot or revision.");
         }
         auto adopted = impl_->index->origin().revisedFromDecodedStarts(evidence, nextRevision, stop);
+        if (const auto* error = errorIf(adopted)) return *error;
+        SourceSpec revisedSource{impl_->source.path, impl_->source.sourceId, nextRevision};
+        auto opened = SequentialVideoReader::open(revisedSource, impl_->options, stop);
+        if (const auto* error = errorIf(opened)) return *error;
+        auto reader = std::get<std::unique_ptr<SequentialVideoReader>>(std::move(opened));
+        const auto& information = reader->info();
+        if (information.timelineRevision != nextRevision || !identicalPhysicalSnapshot(impl_->information, information)
+            || information.defaultVideoStream != impl_->information.defaultVideoStream
+            || !sameOrdinaryInventory(impl_->information, information)) {
+            return replayConflict(impl_->source.sourceId, "Source snapshot, selected video or ordinary stream inventory changed while reopening.");
+        }
+        auto allocated = FrameIndexStore::create(std::get<TimelineOrigin>(adopted), impl_->index->streamIndex(), indexBudget);
+        if (const auto* error = errorIf(allocated)) return *error;
+        auto store = std::get<std::unique_ptr<FrameIndexStore>>(std::move(allocated));
+        if (const auto status = detail::verifySourceSnapshot(information); errorIf(status)) return *errorIf(status);
+        if (stop.stop_requested()) return makeError(ErrorCode::Cancelled, "Preparing a revised indexed reader was cancelled.");
+        auto implementation = std::make_unique<Impl>(std::move(reader), std::move(store),
+            std::move(revisedSource), impl_->options);
+        return std::unique_ptr<IndexedVideoReader>{new IndexedVideoReader{std::move(implementation)}};
+    } catch (const std::bad_alloc&) {
+        return makeError(ErrorCode::ResourceExhausted, "Allocation failed while preparing a revised indexed reader.");
+    } catch (const std::exception&) {
+        return makeError(ErrorCode::InternalError, "Unexpected exception while preparing a revised indexed reader.");
+    }
+}
+
+Result<std::unique_ptr<IndexedVideoReader>> IndexedVideoReader::reopenWithAuditedOrigin(
+    const CollectedTimelineEvidence& evidence, TimelineRevision nextRevision,
+    IndexBudget indexBudget, std::stop_token stop) const {
+    try {
+        if (stop.stop_requested()) return makeError(ErrorCode::Cancelled, "Preparing a revised indexed reader was cancelled.");
+        if (!identicalSnapshot(impl_->information, evidence.report().sourceSnapshot)) {
+            return replayConflict(impl_->source.sourceId, "Complete timeline evidence belongs to a different source snapshot or revision.");
+        }
+        auto adopted = impl_->index->origin().revisedFromTimelineEvidence(evidence, nextRevision, stop);
         if (const auto* error = errorIf(adopted)) return *error;
         SourceSpec revisedSource{impl_->source.path, impl_->source.sourceId, nextRevision};
         auto opened = SequentialVideoReader::open(revisedSource, impl_->options, stop);

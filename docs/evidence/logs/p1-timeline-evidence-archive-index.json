@@ -1,0 +1,174 @@
+{
+  "baseCommit": "67437c450c6bceb5fd29be58b72e2bc824f4c339",
+  "scope": "Root integration and final validation archives; independent native/fixture archives have separate indexes.",
+  "files": [
+    {
+      "source": "artifacts/validation/timeline-evidence/initial/build.log",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-initial-build.log",
+      "bytes": 2512,
+      "sha256": "f95e70d10afa574bde4845de0dd3c7be04bad2c2824a23ed7ca405e66694da33",
+      "byteIdentical": true
+    },
+    {
+      "source": "artifacts/validation/timeline-evidence/initial/commands.json",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-initial-commands.json",
+      "bytes": 625,
+      "sha256": "4937b0adeedd01551cfc475e359db083d69e10187c31a1146246ac8103ab404e",
+      "byteIdentical": true
+    },
+    {
+      "source": "artifacts/validation/timeline-evidence/initial/configure.log",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-initial-configure.log",
+      "bytes": 384,
+      "sha256": "72dd4dbb6633e52773b2acc14cb35530f277ae66e1bb40d0c1a28b8b667cf160",
+      "byteIdentical": true
+    },
+    {
+      "source": "artifacts/validation/timeline-evidence/integration-01/build.log",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-integration-01-build.log",
+      "bytes": 1437,
+      "sha256": "c1f3195da61efa9b8c9235fddb894a8c6121826af58162c2a8bdf44b39a49aad",
+      "byteIdentical": true
+    },
+    {
+      "source": "artifacts/validation/timeline-evidence/integration-01/commands.json",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-integration-01-commands.json",
+      "bytes": 611,
+      "sha256": "9b1c43237d7a4844512d27d19d570a7acaaa047db40aa3d4cf36055963bc47b7",
+      "byteIdentical": true
+    },
+    {
+      "source": "artifacts/validation/timeline-evidence/integration-01/ctest.log",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-integration-01-ctest.log",
+      "bytes": 10560,
+      "sha256": "9d1e89cb4e5e721ab0c01bd0d03c612e0697492e308bf1a723fb620b321f9aca",
+      "byteIdentical": true
+    },
+    {
+      "source": "artifacts/validation/timeline-evidence/integration-02/build.log",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-integration-02-build.log",
+      "bytes": 594,
+      "sha256": "7ea25b8776dc26aa199e0a2464addb034fb7f55f4d381e57728acdeb679294d9",
+      "byteIdentical": true
+    },
+    {
+      "source": "artifacts/validation/timeline-evidence/integration-02/commands.json",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-integration-02-commands.json",
+      "bytes": 611,
+      "sha256": "4ebf48d6082db3d2f90a7884aad21d565d871b8314c60ced7f705a0f1d7a5b95",
+      "byteIdentical": true
+    },
+    {
+      "source": "artifacts/validation/timeline-evidence/integration-02/ctest.log",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-integration-02-ctest.log",
+      "bytes": 5833,
+      "sha256": "76d6453bfa8b03d15425ef8dd56a150d373574b7253042f8b9dd9c3a41db5777",
+      "byteIdentical": true
+    },
+    {
+      "source": "artifacts/validation/timeline-evidence/final/commands.json",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-commands.json",
+      "bytes": 5096,
+      "sha256": "1ed90330e38bb0da148866a88874cbee5513987d44ba7c1583358a7f0f75b4b6",
+      "byteIdentical": true
+    },
+    {
+      "source": "artifacts/validation/timeline-evidence/final/debug-build.log",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-debug-build.log",
+      "bytes": 973,
+      "sha256": "e5e38581ec1be4d0dc4e507442d2afe7b2a161ebb99d11838482b7a9df7a9af2",
+      "byteIdentical": true
+    },
+    {
+      "source": "artifacts/validation/timeline-evidence/final/debug-configure.log",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-debug-configure.log",
+      "bytes": 384,
+      "sha256": "b1377a90ed083845aeea62293bee41af6be76add05b7bee41e446fd0970facdc",
+      "byteIdentical": true
+    },
+    {
+      "source": "artifacts/validation/timeline-evidence/final/debug-ctest.log",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-debug-ctest.log",
+      "bytes": 44890,
+      "sha256": "e1e1fbe618b205d977c0bca52e086ebb6f9db8bbfa474e00d48c6b7c5af04f15",
+      "byteIdentical": true
+    },
+    {
+      "source": "artifacts/validation/timeline-evidence/final/release-build.log",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-release-build.log",
+      "bytes": 973,
+      "sha256": "e5e38581ec1be4d0dc4e507442d2afe7b2a161ebb99d11838482b7a9df7a9af2",
+      "byteIdentical": true
+    },
+    {
+      "source": "artifacts/validation/timeline-evidence/final/release-configure.log",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-release-configure.log",
+      "bytes": 386,
+      "sha256": "653303de7e46599c3446fee1b80c105a0fed888c05f876810ea7113815273099",
+      "byteIdentical": true
+    },
+    {
+      "source": "artifacts/validation/timeline-evidence/final/release-ctest.log",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-release-ctest.log",
+      "bytes": 44964,
+      "sha256": "9f817ed752a96f344164208804ea6e6489e5c2ee14b7fbca7d8d08428e9a4709",
+      "byteIdentical": true
+    },
+    {
+      "source": "artifacts/validation/timeline-evidence/final/sanitizer-build.log",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-sanitizer-build.log",
+      "bytes": 973,
+      "sha256": "f947a25ecdbe0b7dce300b22995d54cbaecfeac4bbcaa5300cf0488ce41ee240",
+      "byteIdentical": true
+    },
+    {
+      "source": "artifacts/validation/timeline-evidence/final/sanitizer-configure.log",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-sanitizer-configure.log",
+      "bytes": 388,
+      "sha256": "7167af80d46d2a096fbdbb0c8dc26e7f123ff885bd2a9fbe254d5e851e61f68e",
+      "byteIdentical": true
+    },
+    {
+      "source": "artifacts/validation/timeline-evidence/final/sanitizer-ctest.log",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-sanitizer-ctest.log",
+      "bytes": 43723,
+      "sha256": "4aa3a5741d6f1bf9f4df825fae5565a65774e1ff90df54035ba38da9c7436ba3",
+      "byteIdentical": true
+    },
+    {
+      "source": "artifacts/validation/timeline-evidence/final/source-snapshot.json",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-source-snapshot.json",
+      "bytes": 16102,
+      "sha256": "05fca50f3913ba886462ae1e0a79901177f85fda130fd445ec69a398de181fa6",
+      "byteIdentical": true
+    },
+    {
+      "source": "artifacts/validation/timeline-evidence/run_matrix.py",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-matrix-runner.py.txt",
+      "bytes": 3252,
+      "sha256": "0e7729d746858884fcc6d7d5509dd7a2d12aae80d0cb31e8aff20ce694e90662",
+      "byteIdentical": true
+    },
+    {
+      "source": "artifacts/validation/timeline-review/compile.log",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-review-compile.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "byteIdentical": true
+    },
+    {
+      "source": "artifacts/validation/timeline-review/observation.log",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-review-observation.log",
+      "bytes": 306,
+      "sha256": "80df5013ca902e05c8488da0f8860b529aee39c47a9c5a96f3e629f64825a996",
+      "byteIdentical": true
+    },
+    {
+      "source": "artifacts/validation/timeline-review/inspect_case.cpp",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-review-inspect_case.cpp.txt",
+      "bytes": 1173,
+      "sha256": "8d1598786a0cecf8798d8ac457a4f041b8bd9ae4ddc41388355eb25b6e15d177",
+      "byteIdentical": true
+    }
+  ]
+}

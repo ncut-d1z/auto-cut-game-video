@@ -1,0 +1,506 @@
+{
+  "date": "2026-12-09",
+  "timezone": "Asia/Singapore",
+  "scope": "P1-T05-S04 complete native/decoded presentation minimum and per-stream PCM sample endpoints; Linux supplemental engineering validation only",
+  "baseCommit": "67437c450c6bceb5fd29be58b72e2bc824f4c339",
+  "implementationCommit": "The commit containing this evidence and the recorded source files; no self-referential commit hash is embedded.",
+  "environment": {
+    "os": "Debian 13.7 x86_64",
+    "compiler": "GCC 14.2.0",
+    "cmake": "4.5.1",
+    "ninja": "1.13.0.git.kitware.jobserver-pipe-1",
+    "ffmpeg": "7.1.5-0+deb13u1",
+    "opencv": "4.10.0",
+    "warningsAsErrors": true
+  },
+  "results": {
+    "debug": {
+      "ctestPassed": 18,
+      "ctestTotal": 18,
+      "failed": 0,
+      "skipped": 0,
+      "commandExits": [
+        0,
+        0,
+        0
+      ],
+      "newTest": "media.timeline_evidence",
+      "newGroups": 10,
+      "newChecks": 346
+    },
+    "release": {
+      "ctestPassed": 18,
+      "ctestTotal": 18,
+      "failed": 0,
+      "skipped": 0,
+      "commandExits": [
+        0,
+        0,
+        0
+      ],
+      "newTest": "media.timeline_evidence",
+      "newGroups": 10,
+      "newChecks": 346
+    },
+    "sanitizer": {
+      "ctestPassed": 16,
+      "ctestTotal": 16,
+      "failed": 0,
+      "skipped": 0,
+      "commandExits": [
+        0,
+        0,
+        0
+      ],
+      "newTest": "media.timeline_evidence",
+      "newGroups": 10,
+      "newChecks": 346
+    }
+  },
+  "sourceInputCount": 75,
+  "sourceInputsUnchanged": true,
+  "contracts": {
+    "entry": "collectTimelineEvidenceSnapshot returns an immutable private-constructor CollectedTimelineEvidence; no caller DTO can install evidence.",
+    "scope": "Finite single-Segment Matroska; ordinary FFV1 video and unlaced PCM S16LE audio; qualified default track clocks, zero raw CodecDelay/TrackOffset/SeekPreRoll, exact within-Block sample discard. All ordinary streams participate independently of video selection.",
+    "rawCorrespondence": "Bounded fixed pages retain native Block ordinal/actual TrackNumber/header offset/packet-position/payload-size/exact time/sample fields. Independent from-head sessions use one decoder at a time. Every packet maps to one actual Block, each stream to one track, each track to at most one stream; every native Block must produce exactly one checked frame. No scanner/AVIO reentry.",
+    "minimum": "Require complete ordinary inventory, native qualification, original/best-effort agreement, exact raw/packet/frame time and true demux EOF plus decoder drain for every stream. Minimum is over every valid decoded presentation/sample, not only the first observation. All-empty collections have no common minimum.",
+    "ordering": "Duplicate/reversed raw timestamps remain FrameTimeIssue warnings; missing/conflicting/unqualified times prevent full proof. audioIntervalsNotOrdered denotes a later valid start before an earlier maximum end and does not assert actual intersection.",
+    "audio": "PCM raw sample-rate/channels/16-bit payload size, decoder sample count/layout/rate, and packet/frame manual skip must agree. Effective interval is [rawPTS+leading/rate, rawPTS+(samples-trailing)/rate). Whole-block discard contributes no presentation. maximumAudioEnd is maximum of all valid ends, not last physical packet.",
+    "audioDuration": "If explicit BlockDuration exists, require exact equality to the entire PCM sample extent before applying discard. Conflict is Unknown. This is a conservative implementation qualification, not an RFC-mandated conflict-resolution algorithm.",
+    "origin": "revisedFromTimelineEvidence recomputes per-stream minima from immutable raw operands, validates current native source binding and inventory, and requires a strictly greater revision. State VerifiedPresentationMinimum and basis CompletePresentations certify the minimum only.",
+    "reopen": "reopenWithAuditedOrigin creates an independent reader and empty index. Old keys fail on the new revision; historical reader position/index remain unchanged. No inherited video tail, ordering certification or export eligibility.",
+    "failure": "Unknown/Unsupported/BudgetExhausted reports cannot provide a common minimum. Cancellation, source Conflict, malformed input, allocation, I/O and decoder errors remain Errors. Source identity/path/size/mtime and cancellation are rechecked before capture/adoption.",
+    "limits": {
+      "maxOrdinaryStreams": 32,
+      "maxNativeBlocks": 1000000,
+      "maxNativeBlockBytes": 67108864,
+      "nativeRecordsPerPage": 256,
+      "maxPackets": 1000000,
+      "maxPacketBytes": 4294967296,
+      "maxDecodedFrames": 1000000,
+      "maxDecodedFrameBytes": 268435456,
+      "nativeHeaders": 1048576,
+      "nativeReadBytes": 67108864,
+      "nativeTracks": 4096,
+      "workAccounting": "Aggregate independent stream scans include other-stream packets. Exactly-full capacity permits a final unadmitted read/receive to distinguish true EOF. InputSession probe, FFmpeg internal allocations and process RSS are not bounded by these counters."
+    }
+  },
+  "independentEvidence": {
+    "fixture": {
+      "configurations": [
+        "debug",
+        "release"
+      ],
+      "inputsPerConfiguration": 15,
+      "decodedFramesPerConfiguration": 198,
+      "checksPerConfiguration": 2566,
+      "bgrBytesPerConfiguration": 859950,
+      "pcmSamplesPerConfiguration": 10368,
+      "sourceInputsStable": 9,
+      "commands": 4,
+      "allExitZero": true,
+      "fractionOracleChecks": 136,
+      "fractionOracleDifferences": 0,
+      "manifest": "docs/evidence/logs/p1-timeline-evidence-fixture-verification.json"
+    },
+    "native": {
+      "structuralInputs": 39,
+      "calls": 156,
+      "checks": 885,
+      "qualified": 21,
+      "unknown": 17,
+      "malformed": 1,
+      "commands": 6,
+      "allExitZero": true,
+      "legacyTimingAndTailByteIdenticalInputs": 21,
+      "scope": "EBML structure only, not decoded media",
+      "manifest": "docs/evidence/logs/p1-timeline-evidence-native-verification.json"
+    },
+    "pcmDuration": {
+      "actualInputs": 8,
+      "decodeScans": 16,
+      "checks": 74,
+      "commands": 18,
+      "allExitZero": true,
+      "finding": "96 samples at 48 kHz remain 96 for explicit 1/2/3/2000 ms packet durations. With 18 trailing samples, manual gives96 and automatic78 for both full2ms and trimmed1.625ms declarations. Decoder success alone does not resolve duration conflict.",
+      "manifest": "docs/evidence/logs/p1-timeline-evidence-pcm-duration-verification.json"
+    }
+  },
+  "actualExamples": [
+    {
+      "case": "Later valid presentation precedes first",
+      "videoRawMs": [
+        1000,
+        1040,
+        1040,
+        900,
+        1160,
+        1200
+      ],
+      "minimumMs": 900,
+      "duplicateAndReversedRetained": true
+    },
+    {
+      "case": "PCM18 samples exact",
+      "sampleRate": 48000,
+      "rawPaddingNs": 375000,
+      "startSeconds": "7603/8000",
+      "maximumEndSeconds": "7661/8000"
+    },
+    {
+      "case": "Maximum PCM end not last physical Block",
+      "rawPacketMs": [
+        1000,
+        1200,
+        1100,
+        900
+      ],
+      "trailingSamplesOnSecond": 18,
+      "maximumEndSeconds": "9613/8000",
+      "maximumEndDecodedIndex": 1
+    },
+    {
+      "case": "Early duplicate guessed by pinned demux path",
+      "rawVideoMs": [
+        1000,
+        1000,
+        900,
+        1120,
+        1160,
+        1200
+      ],
+      "observedVideoMs": [
+        1000,
+        1075,
+        900,
+        1120,
+        1160,
+        1200
+      ],
+      "result": "Unknown; exact raw/decoded mismatch is not adopted"
+    },
+    {
+      "case": "Cluster Timestamp after Blocks",
+      "rawVideoMs": [
+        1000,
+        1040,
+        1080,
+        1120,
+        1160,
+        1200
+      ],
+      "observedVideoMs": [
+        0,
+        75,
+        150,
+        225,
+        300,
+        0
+      ],
+      "observedAudioMs": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "result": "Unknown; authoring-order stress input, not a supported production-positive fixture"
+    },
+    {
+      "case": "Explicit PCM duration",
+      "samples": 96,
+      "sampleRate": 48000,
+      "rawDurationMs": [
+        1,
+        2,
+        3
+      ],
+      "result": [
+        "Unknown",
+        "Complete",
+        "Unknown"
+      ]
+    }
+  ],
+  "initialRuns": {
+    "initial": "configure/build exit0 before new integration target; exploratory, not final-source validation",
+    "integration01": "build0; CTest8, 8/9 groups and275 checks. The new test incorrectly assumed the first repeated raw PTS1000 would remain1000; independent CAPI showed1075. Corrected authoring for a real preserved duplicate and retained original as Unknown negative. This was not an old-production red/green claim.",
+    "integration02": "build0; targeted CTest1/1,10groups346checks",
+    "independentFixture": "Historical standalone include-path configuration errors and GCC optional test-authoring warning corrected without reducing warnings; raw records retained by fixture manifest.",
+    "independentPcm": "Initial strict standalone compile treated third-party headers as -I; changed command to -isystem, retained failure log. Production policy was added after independent review.",
+    "finalWhitespaceGate": "The first complete matrix passed with75stableinputs. git diff --check then found one empty line at EOF in timeline_evidence.cpp. Removed only that empty line and reran all9configure/build/ctest commands; final18/18/16and75stableinputs passed again. All14earlier matrix files are retained byte-for-byte in the pre-format-matrix JSON archive."
+  },
+  "sanitizer": {
+    "ASAN_OPTIONS": "detect_leaks=0",
+    "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1",
+    "bootstrap": false,
+    "dependencySmoke": false,
+    "thirdPartySharedLibrariesInstrumented": false,
+    "leakSanitizerVerified": false
+  },
+  "taskStatus": {
+    "P1-T05-S04": "DONE",
+    "P1-T05": "IN_PROGRESS",
+    "P1-T05-S05": "BLOCKED",
+    "subtasksDone": 11,
+    "subtasksBlocked": 5,
+    "subtasksInProgress": 0,
+    "subtasksTotal": 16,
+    "stableParentTasks": 43,
+    "P1ThroughP8Done": 0,
+    "P1ThroughP8Total": 40,
+    "next": "P1-T06 host baseline probe/decode benchmark and telemetry; keep Windows11 evidence separate."
+  },
+  "limitations": [
+    "No Windows11/MSVC/SDK or fixed Windows vcpkg runtime evidence.",
+    "No general AAC/Opus/MOV edit-list or arbitrary priming support; explicit Unsupported/Unknown remains.",
+    "Minimum proof does not repair nonmonotonic timelines, prove video tail, perform audio playback/export, or qualify export.",
+    "No long-recording performance/total-I/O/RSS or broad compatibility claims.",
+    "No frozen requirement/design/performance-plan modifications or full AT/OP closure."
+  ],
+  "sources": [
+    "https://www.rfc-editor.org/rfc/rfc9559.html#section-5.1.3.5.3",
+    "https://www.rfc-editor.org/rfc/rfc9559.html#section-5.1.3.5.7",
+    "https://ffmpeg.org/doxygen/7.1/matroskadec_8c_source.html",
+    "https://ffmpeg.org/doxygen/7.1/libavcodec_2pcm_8c_source.html"
+  ],
+  "frozenDocuments": {
+    "docs/REQUIREMENTS.md": {
+      "sha256": "6b179b30005cb98d6b1cc6b963ce33fa23a8825db9f10c99db3f6558382dffa0",
+      "unchangedFromFreeze": true
+    },
+    "docs/DESIGN.md": {
+      "sha256": "8d5555bd334402e3bfb03f9382b4237344b281f8e8922130180cf21354cdbf6a",
+      "unchangedFromFreeze": true
+    },
+    "docs/DETAILED_DESIGN.md": {
+      "sha256": "50db7f7f5f7734e9265254ae129b1ae87ca50b1d49722201df65a6eda590693a",
+      "unchangedFromFreeze": true
+    },
+    "docs/PERFORMANCE_TEST_PLAN.md": {
+      "sha256": "aa4476e0b216315e238e50d8dbf66eff6f442c9c31ee6071a5028a2e084869fc",
+      "unchangedFromFreeze": true
+    }
+  },
+  "archivedEvidence": {
+    "docs/evidence/logs/p1-timeline-evidence-archive-index.json": {
+      "bytes": 7595,
+      "sha256": "f5de23a3bc74f1c3cc8faa2b8785599780cc45cf6a8c2e620a4fba99086ddfb7"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-commands.json": {
+      "bytes": 5096,
+      "sha256": "1ed90330e38bb0da148866a88874cbee5513987d44ba7c1583358a7f0f75b4b6"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-debug-build.log": {
+      "bytes": 973,
+      "sha256": "e5e38581ec1be4d0dc4e507442d2afe7b2a161ebb99d11838482b7a9df7a9af2"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-debug-configure.log": {
+      "bytes": 384,
+      "sha256": "b1377a90ed083845aeea62293bee41af6be76add05b7bee41e446fd0970facdc"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-debug-ctest.log": {
+      "bytes": 44890,
+      "sha256": "e1e1fbe618b205d977c0bca52e086ebb6f9db8bbfa474e00d48c6b7c5af04f15"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-fixture-archives.json": {
+      "bytes": 4475,
+      "sha256": "42092ed172859e6aa01c14e293b04b434b1f794d4e53b4a1f366b07f9f9f7df7"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-fixture-debug-build.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-fixture-debug.jsonl": {
+      "bytes": 26903,
+      "sha256": "876d95daeabdd85cadffe6e1705efd9191222bb1b1eecc4e9d77b6ed1bcd8842"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-fixture-oracle.json": {
+      "bytes": 37915,
+      "sha256": "662a33b2a695d8d07765158ad4cd1bbfce216f8ed9eb9b708ec052fdfe5b29ca"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-fixture-oracle.log": {
+      "bytes": 83,
+      "sha256": "46b630c45929b4da5cb23e8902639c905b3084a126d16c47ad62e26202b76b3d"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-fixture-oracle.py.txt": {
+      "bytes": 4921,
+      "sha256": "16e7c126ca1db142caf6c870814eef28ade8cb05108a1156c72395d407e4fd1b"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-fixture-release-build.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-fixture-release.jsonl": {
+      "bytes": 26903,
+      "sha256": "876d95daeabdd85cadffe6e1705efd9191222bb1b1eecc4e9d77b6ed1bcd8842"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-fixture-stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-fixture-verification.json": {
+      "bytes": 30705,
+      "sha256": "38cf26a338ab68eb5057cb8fdc80ce2a09406b76c823b36b9e2f694c22354553"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-initial-build.log": {
+      "bytes": 2512,
+      "sha256": "f95e70d10afa574bde4845de0dd3c7be04bad2c2824a23ed7ca405e66694da33"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-initial-commands.json": {
+      "bytes": 625,
+      "sha256": "4937b0adeedd01551cfc475e359db083d69e10187c31a1146246ac8103ab404e"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-initial-configure.log": {
+      "bytes": 384,
+      "sha256": "72dd4dbb6633e52773b2acc14cb35530f277ae66e1bb40d0c1a28b8b667cf160"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-integration-01-build.log": {
+      "bytes": 1437,
+      "sha256": "c1f3195da61efa9b8c9235fddb894a8c6121826af58162c2a8bdf44b39a49aad"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-integration-01-commands.json": {
+      "bytes": 611,
+      "sha256": "9b1c43237d7a4844512d27d19d570a7acaaa047db40aa3d4cf36055963bc47b7"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-integration-01-ctest.log": {
+      "bytes": 10560,
+      "sha256": "9d1e89cb4e5e721ab0c01bd0d03c612e0697492e308bf1a723fb620b321f9aca"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-integration-02-build.log": {
+      "bytes": 594,
+      "sha256": "7ea25b8776dc26aa199e0a2464addb034fb7f55f4d381e57728acdeb679294d9"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-integration-02-commands.json": {
+      "bytes": 611,
+      "sha256": "4ebf48d6082db3d2f90a7884aad21d565d871b8314c60ced7f705a0f1d7a5b95"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-integration-02-ctest.log": {
+      "bytes": 5833,
+      "sha256": "76d6453bfa8b03d15425ef8dd56a150d373574b7253042f8b9dd9c3a41db5777"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-matrix-runner.py.txt": {
+      "bytes": 3252,
+      "sha256": "0e7729d746858884fcc6d7d5509dd7a2d12aae80d0cb31e8aff20ce694e90662"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-native-archive-index.json": {
+      "bytes": 5412,
+      "sha256": "c02cc8c17c1c3fd091d6d7490abd7bf2917d6242a5eb3bddf1be3bc97df3bb13"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-native-baseline-source.cpp.txt": {
+      "bytes": 37613,
+      "sha256": "b42f6ab273e2db6318c8c62d7ad4bb2eb76ecb152706a0bdaf9f6e636016de76"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-native-commands.json": {
+      "bytes": 8389,
+      "sha256": "03c45dcd2aa3f412e344b5736d85c13a8eb9587a27d86140a88ff300a75861e9"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-native-legacy-probe-source.cpp.txt": {
+      "bytes": 2397,
+      "sha256": "919d58fe124360e6aa4b2ee610a1de93e380613d3326ca32bb6f2b6107b70d93"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-native-manifest.json": {
+      "bytes": 9929,
+      "sha256": "eaa064247f28838b287f1b52c9deb35c0def22370e21f8cd86475b2735298c87"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-native-probe-source.cpp.txt": {
+      "bytes": 3149,
+      "sha256": "d55cb9489b621ff2f13d5b57b64c1a5a91a6078cedd0c9103e8231d0d8f81ff2"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-native-raw-logs.json": {
+      "bytes": 79711,
+      "sha256": "400c66dc432acd04b305c63c7ef8029891b15373b606d1dc5d33747b461b623b"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-native-verification.json": {
+      "bytes": 810,
+      "sha256": "985267d7e993fadb9874134ad41800d3fffeed877d254e8e1c8088f0cbf01e7b"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-native-verifier-source.py.txt": {
+      "bytes": 8647,
+      "sha256": "6c8aec031ebd43237f7068f78fe00b6109751622c0aaffc3b507d7c424152dfe"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-native-video-generator-source.py.txt": {
+      "bytes": 3678,
+      "sha256": "d95880a98b52446f297830ce99056ae9dccc269a6291948e0db3f2e3783b33b3"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-pcm-duration-archive-index.json": {
+      "bytes": 11107,
+      "sha256": "290628ae8fe9b5fc79e6fb8f8a2433a453afcec4a7cf95510ff3c0670e96220a"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-pcm-duration-build-command.json": {
+      "bytes": 671,
+      "sha256": "ef0cea7e7b8e408086bf5992f7e99d1a7ea63a6cb2f1c9adb3e189b9c8213cf4"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-pcm-duration-commands.json": {
+      "bytes": 3445,
+      "sha256": "3c6625f79ef3fe3c3d656dc3d778b2e5703e6e7e445ebdb00d4a64e20d4a512a"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-pcm-duration-initial-build-command.json": {
+      "bytes": 657,
+      "sha256": "7c81c7bf51b6b080ad02eb3cf5fb59d3e4060ca6ae4ed45c00b10a29aae87752"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-pcm-duration-manifest.json": {
+      "bytes": 9068,
+      "sha256": "a11e2003748907d7e30c6f96b04d35becad53d229c5ae9c5bbd3b33369bea642"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-pcm-duration-probe-source.cpp.txt": {
+      "bytes": 1720,
+      "sha256": "69dfd32f187d06ac0c834ae944f02cb667150fd46af1d3a3a29218a2466e0a05"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-pcm-duration-raw-logs.json": {
+      "bytes": 36040,
+      "sha256": "5c74b37b29c7d777eeb9e91198bbb28b79ecc7b693f04f99d360428ecc8db8d1"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-pcm-duration-verification.json": {
+      "bytes": 29849,
+      "sha256": "745ee2a749d33ddbcd478814218f308a2ee546a487f0619883e5902f7b9ab55e"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-pcm-duration-verifier-source.py.txt": {
+      "bytes": 5836,
+      "sha256": "8794bebd207e41a179251f51ae2481d4477168a938cfe93aeefe56a86dbac5c5"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-pre-format-matrix.json": {
+      "bytes": 174746,
+      "sha256": "7b56cfc610deb9715ab001c94a9a45ce7935e5bfb9c14018fd26243dbab617b5"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-release-build.log": {
+      "bytes": 973,
+      "sha256": "e5e38581ec1be4d0dc4e507442d2afe7b2a161ebb99d11838482b7a9df7a9af2"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-release-configure.log": {
+      "bytes": 386,
+      "sha256": "653303de7e46599c3446fee1b80c105a0fed888c05f876810ea7113815273099"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-release-ctest.log": {
+      "bytes": 44964,
+      "sha256": "9f817ed752a96f344164208804ea6e6489e5c2ee14b7fbca7d8d08428e9a4709"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-review-compile.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-review-inspect_case.cpp.txt": {
+      "bytes": 1173,
+      "sha256": "8d1598786a0cecf8798d8ac457a4f041b8bd9ae4ddc41388355eb25b6e15d177"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-review-observation.log": {
+      "bytes": 306,
+      "sha256": "80df5013ca902e05c8488da0f8860b529aee39c47a9c5a96f3e629f64825a996"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-sanitizer-build.log": {
+      "bytes": 973,
+      "sha256": "f947a25ecdbe0b7dce300b22995d54cbaecfeac4bbcaa5300cf0488ce41ee240"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-sanitizer-configure.log": {
+      "bytes": 388,
+      "sha256": "7167af80d46d2a096fbdbb0c8dc26e7f123ff885bd2a9fbe254d5e851e61f68e"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-sanitizer-ctest.log": {
+      "bytes": 43723,
+      "sha256": "4aa3a5741d6f1bf9f4df825fae5565a65774e1ff90df54035ba38da9c7436ba3"
+    },
+    "docs/evidence/logs/p1-timeline-evidence-source-snapshot.json": {
+      "bytes": 16102,
+      "sha256": "05fca50f3913ba886462ae1e0a79901177f85fda130fd445ec69a398de181fa6"
+    }
+  }
+}

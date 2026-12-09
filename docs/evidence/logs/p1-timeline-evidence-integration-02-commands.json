@@ -1,0 +1,30 @@
+[
+  {
+    "name": "build",
+    "command": [
+      "cmake",
+      "--build",
+      "--preset",
+      "portable-dev-media-debug",
+      "--parallel",
+      "2",
+      "--target",
+      "acgv_media_timeline_evidence_tests"
+    ],
+    "exitCode": 0,
+    "log": "artifacts/validation/timeline-evidence/integration-02/build.log"
+  },
+  {
+    "name": "ctest",
+    "command": [
+      "ctest",
+      "--preset",
+      "portable-dev-media-debug",
+      "-R",
+      "^media.timeline_evidence$",
+      "--verbose"
+    ],
+    "exitCode": 0,
+    "log": "artifacts/validation/timeline-evidence/integration-02/ctest.log"
+  }
+]

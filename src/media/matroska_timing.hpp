@@ -63,6 +63,38 @@ struct MatroskaVideoTailReport {
     std::string reason{};
 };
 
+enum class MatroskaTimelineTrackType { Video, Audio };
+
+struct MatroskaTimelineBlock {
+    // Ordinal counts all ordinary A/V Blocks in physical order, including
+    // Blocks that produce no valid samples after discarding padding.
+    std::uint64_t ordinal{};
+    std::uint64_t trackNumber{};
+    MatroskaTimelineTrackType type{MatroskaTimelineTrackType::Video};
+    std::uint64_t physicalBlockOffset{};
+    // The first byte of the Block's TrackNumber VINT, matching AVPacket.pos
+    // in the supported demuxer. Payload size excludes that VINT, time and flags.
+    std::uint64_t packetPosition{};
+    std::uint64_t payloadBytes{};
+    Timestamp start{0, {1, 1}};
+    std::optional<Timestamp> explicitDuration{};
+    // Audio fields describe raw PCM S16LE, not decoder observations. Video
+    // leaves them zero. The caller must check payload/sample correspondence.
+    std::int32_t sampleRate{};
+    std::int32_t channels{};
+    std::uint32_t leadingDiscardSamples{};
+    std::uint32_t trailingDiscardSamples{};
+};
+
+using MatroskaTimelineVisitor = std::function<Status(const MatroskaTimelineBlock&)>;
+
+struct MatroskaTimelineReport {
+    MatroskaTimingReport timing{};
+    bool qualified{false};
+    std::uint64_t blockCount{};
+    std::string reason{};
+};
+
 // Internal, read-only qualification for an already identified Matroska/WebM
 // ordinary file. The caller serializes access and verifies its native source
 // snapshot before and after the call. No AVIO cache/state is changed.
@@ -111,5 +143,25 @@ struct MatroskaVideoTailReport {
 [[nodiscard]] Result<MatroskaVideoTailReport> inspectMatroskaVideoTail(
     std::FILE* borrowedFile, std::uint64_t physicalSize,
     const MatroskaVideoBlockVisitor& visitor, std::stop_token stop = {});
+
+// Optional whole-source raw timing inventory. It uses the same finite input,
+// work budgets and position restoration, without changing either older entry
+// point. All ordinary A/V Blocks must be unlaced and free of virtual references,
+// ambiguous duration declarations, hidden/discardable presentation and the
+// unsupported clocks above. PCM Channels must be a positive supported integer
+// (the default is one). Signed raw padding is emitted as exact sample counts.
+//
+// Multiple tracks, duplicate/reversed starts, absent durations and empty tracks
+// are allowed. Timestamp is resolved before visiting a Cluster's Blocks even
+// when physically later. No duration is inferred and no decoded evidence is
+// established. The caller must require qualified, verify native source identity
+// and match every Block, packet and decoded frame/sample before adopting a
+// common origin or an audio extent. Partial callbacks are never proof.
+// Ordinary ReferenceBlock dependencies are permitted only because the caller
+// must decode completely from the beginning; no random-access or independent-
+// frame qualification is granted by this inventory.
+[[nodiscard]] Result<MatroskaTimelineReport> inspectMatroskaTimeline(
+    std::FILE* borrowedFile, std::uint64_t physicalSize,
+    const MatroskaTimelineVisitor& visitor, std::stop_token stop = {});
 
 } // namespace acgv::media::detail

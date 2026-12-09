@@ -1,0 +1,16 @@
+[0/1] Re-running CMake...
+-- Building the P1 core; media scope: local-read-only-probe-sequential-cpu-decode-and-indexed-replay; full workflow and GUI pending.
+-- Build success does not establish Windows 11 runtime or release acceptance.
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-debug
+[1/11] Building CXX object CMakeFiles/acgv_media.dir/src/media/timeline_evidence.cpp.o
+[2/11] Linking CXX static library libacgv_media.a
+[3/11] Building CXX object CMakeFiles/acgv_media_timeline_evidence_tests.dir/tests/media/timeline_evidence_tests.cpp.o
+[4/11] Building CXX object CMakeFiles/acgv_media_timeline_evidence_tests.dir/tests/media/timeline_audit_fixture.cpp.o
+[5/11] Building CXX object CMakeFiles/acgv_media_timeline_evidence_tests.dir/tests/media/end_boundary_fixture.cpp.o
+[6/11] Building CXX object CMakeFiles/acgv_media_timeline_evidence_tests.dir/tests/media/start_evidence_fixture.cpp.o
+[7/11] Building CXX object CMakeFiles/acgv_media_timeline_evidence_tests.dir/tests/media/metadata_fixture.cpp.o
+[8/11] Building CXX object CMakeFiles/acgv_media_timeline_evidence_tests.dir/tests/media/adversarial_timeline_fixture.cpp.o
+[9/11] Building CXX object CMakeFiles/acgv_media_timeline_evidence_tests.dir/tests/media/timing_policy_fixture.cpp.o
+[10/11] Linking CXX executable acgv_media_timeline_evidence_tests

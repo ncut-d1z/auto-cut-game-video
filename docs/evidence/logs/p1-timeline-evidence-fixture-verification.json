@@ -1,0 +1,596 @@
+{
+  "base": "67437c450c6bceb5fd29be58b72e2bc824f4c339",
+  "source_before": {
+    "tests/media/timeline_audit_fixture.hpp": "6989738291ac704597f70f2f647cb7b2a64737437448d14de7edac5a7dcbd857",
+    "tests/media/timeline_audit_fixture.cpp": "986903ccdf4e2236107b43f0343a05e1d10dba810d13ac22c8c702fe9054e52a",
+    "tests/tools/timeline_audit_inspector.cpp": "0479ff374c63065731ec3d797d67569738c3bd366584d4828e34e848ff48e6a0",
+    "tests/media/end_boundary_fixture.hpp": "c5609619e6a4b9baee0be93cb4a50bb9a04c2a8784f4eb987880818511c66240",
+    "tests/media/end_boundary_fixture.cpp": "9676b4e5ed16af803f0a3d4a83b1e6b5ea4c02801eb39392a4fa18ac5cde4db4",
+    "tests/media/start_evidence_fixture.hpp": "c9f5ca10de6fdd4b2b8ac8886eb2803eb5d724899ae2416195eeb8219506b4d9",
+    "tests/media/start_evidence_fixture.cpp": "484a946af489266f86a6a3b21cb1b15315d3f10b18889a6b1a635aee98d743ce",
+    "tests/media/fixture.hpp": "2e66b51402bb12357e50a9a3d85c5e6474958a652ab318898ecea35d80d27fca",
+    "tests/media/fixture.cpp": "bdccb365cb48d188a62d9fb1c0e694204d3ea9f2563392b87b9bfd584dd9bdfe"
+  },
+  "source_after": {
+    "tests/media/timeline_audit_fixture.hpp": "6989738291ac704597f70f2f647cb7b2a64737437448d14de7edac5a7dcbd857",
+    "tests/media/timeline_audit_fixture.cpp": "986903ccdf4e2236107b43f0343a05e1d10dba810d13ac22c8c702fe9054e52a",
+    "tests/tools/timeline_audit_inspector.cpp": "0479ff374c63065731ec3d797d67569738c3bd366584d4828e34e848ff48e6a0",
+    "tests/media/end_boundary_fixture.hpp": "c5609619e6a4b9baee0be93cb4a50bb9a04c2a8784f4eb987880818511c66240",
+    "tests/media/end_boundary_fixture.cpp": "9676b4e5ed16af803f0a3d4a83b1e6b5ea4c02801eb39392a4fa18ac5cde4db4",
+    "tests/media/start_evidence_fixture.hpp": "c9f5ca10de6fdd4b2b8ac8886eb2803eb5d724899ae2416195eeb8219506b4d9",
+    "tests/media/start_evidence_fixture.cpp": "484a946af489266f86a6a3b21cb1b15315d3f10b18889a6b1a635aee98d743ce",
+    "tests/media/fixture.hpp": "2e66b51402bb12357e50a9a3d85c5e6474958a652ab318898ecea35d80d27fca",
+    "tests/media/fixture.cpp": "bdccb365cb48d188a62d9fb1c0e694204d3ea9f2563392b87b9bfd584dd9bdfe"
+  },
+  "source_unchanged": true,
+  "commands": [
+    {
+      "argv": [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Wconversion",
+        "-Wsign-conversion",
+        "-Wshadow",
+        "-Werror",
+        "-Itests/media",
+        "-isystem",
+        "/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu",
+        "tests/tools/timeline_audit_inspector.cpp",
+        "tests/media/timeline_audit_fixture.cpp",
+        "tests/media/end_boundary_fixture.cpp",
+        "tests/media/start_evidence_fixture.cpp",
+        "tests/media/fixture.cpp",
+        "-g",
+        "-O0",
+        "-L/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu",
+        "-lavformat",
+        "-lavcodec",
+        "-lavutil",
+        "-lswscale",
+        "-lswresample",
+        "-o",
+        "/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/media-tests/timeline-audit/inspector-debug"
+      ],
+      "exit_code": 0,
+      "stdout_stderr": "artifacts/media-tests/timeline-audit/debug-compile-05.log"
+    },
+    {
+      "argv": [
+        "/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/media-tests/timeline-audit/inspector-debug",
+        "/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/media-tests/timeline-audit/debug-fixtures-05"
+      ],
+      "exit_code": 0,
+      "stdout": "artifacts/media-tests/timeline-audit/debug-05.jsonl",
+      "stderr": "artifacts/media-tests/timeline-audit/debug-05.stderr.log"
+    },
+    {
+      "argv": [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Wconversion",
+        "-Wsign-conversion",
+        "-Wshadow",
+        "-Werror",
+        "-Itests/media",
+        "-isystem",
+        "/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/include/x86_64-linux-gnu",
+        "tests/tools/timeline_audit_inspector.cpp",
+        "tests/media/timeline_audit_fixture.cpp",
+        "tests/media/end_boundary_fixture.cpp",
+        "tests/media/start_evidence_fixture.cpp",
+        "tests/media/fixture.cpp",
+        "-O2",
+        "-DNDEBUG",
+        "-L/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu",
+        "-lavformat",
+        "-lavcodec",
+        "-lavutil",
+        "-lswscale",
+        "-lswresample",
+        "-o",
+        "/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/media-tests/timeline-audit/inspector-release"
+      ],
+      "exit_code": 0,
+      "stdout_stderr": "artifacts/media-tests/timeline-audit/release-compile-05.log"
+    },
+    {
+      "argv": [
+        "/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/media-tests/timeline-audit/inspector-release",
+        "/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/media-tests/timeline-audit/release-fixtures-05"
+      ],
+      "exit_code": 0,
+      "stdout": "artifacts/media-tests/timeline-audit/release-05.jsonl",
+      "stderr": "artifacts/media-tests/timeline-audit/release-05.stderr.log"
+    }
+  ],
+  "previous_attempts": [
+    "verification-03.json",
+    "verification-04.json"
+  ],
+  "scope_update": "Adds explicit PCM whole-Block duration: correct 2ms and contradictory 1ms/3ms with exact leading/trailing 18-sample discard. Independent observations are not production qualification.",
+  "final_results": {
+    "debug": {
+      "type": "summary",
+      "cases": 15,
+      "checks": 2566,
+      "decoded_frames": 198,
+      "pixel_bytes_checked": 859950,
+      "pcm_samples_checked": 10368,
+      "failures": 0
+    },
+    "release": {
+      "type": "summary",
+      "cases": 15,
+      "checks": 2566,
+      "decoded_frames": 198,
+      "pixel_bytes_checked": 859950,
+      "pcm_samples_checked": 10368,
+      "failures": 0
+    }
+  },
+  "fixture_files": {
+    "debug": {
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/duplicate-video-and-audio.mkv": {
+        "size": 13922,
+        "sha256": "3137b696d2b166f26e4c8fafa4ac59bf8b326ac078a19c09f7c27f5c609d56fe"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/duplicate-video-and-audio.mkv.video.mkv": {
+        "size": 12069,
+        "sha256": "c5f5d7c7f8550f546b010fc04d261d2616be857f37236b2bfa6f7c8192808fed"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/duplicate-video-and-audio.mkv.video.mkv.seed.mkv": {
+        "size": 12456,
+        "sha256": "4349158945f4227e743aef0878996977d155eb6676ca28da4f70eead4991b394"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/empty-audio-track.mkv": {
+        "size": 13074,
+        "sha256": "89547b4458abfd400238b8bb552decef3e5f217f0f76ee13646da114de49703d"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/empty-audio-track.mkv.video.mkv": {
+        "size": 12069,
+        "sha256": "8b3f656cb0353a736b2fec4dbbb54c274aac76ff3e6f244424c63b95bf7da6bb"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/empty-audio-track.mkv.video.mkv.seed.mkv": {
+        "size": 12456,
+        "sha256": "057a75282cf58ec7695538408fa5e38d6a2293cdcaf76775d55b2912088c8ca5"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/exact-leading-trailing-18.mkv": {
+        "size": 13966,
+        "sha256": "f03985ec493636e207c63cc8a86470beb3639e1d5c7fa473fcd1f62b3f774095"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/exact-leading-trailing-18.mkv.video.mkv": {
+        "size": 12069,
+        "sha256": "8b3f656cb0353a736b2fec4dbbb54c274aac76ff3e6f244424c63b95bf7da6bb"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/exact-leading-trailing-18.mkv.video.mkv.seed.mkv": {
+        "size": 12456,
+        "sha256": "d260986362331dc7af0eb25514be8e66f588bc621c687c417b07040e1f13878a"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/fully-discarded-audio.mkv": {
+        "size": 13966,
+        "sha256": "210d6b947c925604259cf87155e8a7057f83f00bd4f51cece67a488e9d9bb769"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/fully-discarded-audio.mkv.video.mkv": {
+        "size": 12069,
+        "sha256": "8b3f656cb0353a736b2fec4dbbb54c274aac76ff3e6f244424c63b95bf7da6bb"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/fully-discarded-audio.mkv.video.mkv.seed.mkv": {
+        "size": 12456,
+        "sha256": "ed4c046cb0ef5da99a84833f333859412fad13146522b2cd5d45be8eb3bf3a80"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/later-earlier-audio.mkv": {
+        "size": 13922,
+        "sha256": "091dbc3f2785a999b8e9e6f9d34ef5250833fa2c10d3a127d75f77b4f3547039"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/later-earlier-audio.mkv.video.mkv": {
+        "size": 12069,
+        "sha256": "8b3f656cb0353a736b2fec4dbbb54c274aac76ff3e6f244424c63b95bf7da6bb"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/later-earlier-audio.mkv.video.mkv.seed.mkv": {
+        "size": 12456,
+        "sha256": "e600ab15e32a54c0a0c78a470569884479ca42b8c27099658e3f8b8caceb00b2"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/later-earlier-video.mkv": {
+        "size": 13922,
+        "sha256": "7f012dc9ec46c0d3af663e2a559bee58d709716656b2b38eb8077df47ce28aff"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/later-earlier-video.mkv.video.mkv": {
+        "size": 12069,
+        "sha256": "0b7dff92ce0e34424e06313fa8d00620da7f886863e44c197f92deeabbdbe73a"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/later-earlier-video.mkv.video.mkv.seed.mkv": {
+        "size": 12456,
+        "sha256": "56a081dc2cfefd19c385a780a056d1330a5177b22a17ee5769509c68aeefaa03"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/max-audio-end-before-last-block.mkv": {
+        "size": 13966,
+        "sha256": "9814a94654bfba4bbf67f581878a0127a429ff2ac77a343ed25c1e3f84633761"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/max-audio-end-before-last-block.mkv.video.mkv": {
+        "size": 12069,
+        "sha256": "8b3f656cb0353a736b2fec4dbbb54c274aac76ff3e6f244424c63b95bf7da6bb"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/max-audio-end-before-last-block.mkv.video.mkv.seed.mkv": {
+        "size": 12456,
+        "sha256": "7e8fe3ac79cc28857ad1fe50eb9ff2836a0b0e9b5c0d90c71a50b050dfaf22f7"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/nanosecond-clock-exact-padding.mkv": {
+        "size": 13995,
+        "sha256": "6bb56bfd1d782c962b857019621c1d6c8af85ea8b6048fd901279d3dabefb4f9"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/nanosecond-clock-exact-padding.mkv.video.mkv": {
+        "size": 12082,
+        "sha256": "111685ca1db8fbc9ffd75e85e3c4a73c49c22340500bb92f4b201ae763783469"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/nanosecond-clock-exact-padding.mkv.video.mkv.seed.mkv": {
+        "size": 12456,
+        "sha256": "17da2681ce00c056c51235cea4a1161461db2411d87a590465862c0569cb77c9"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/no-video-tail-duration.mkv": {
+        "size": 13919,
+        "sha256": "c1f96ec763195bbc968796d3a0826147a33cdcbef4b1633ba7e0da0ebfb087b6"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/no-video-tail-duration.mkv.video.mkv": {
+        "size": 12066,
+        "sha256": "05442ab63374324099fd463e5b5777ed3f33e23719cfec795460319985cb8807"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/no-video-tail-duration.mkv.video.mkv.seed.mkv": {
+        "size": 12456,
+        "sha256": "40ed3a85eaa62041d006d429e5580aad0044c2d3ab32439905c667505df6963e"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/pcm-explicit-full-2ms-with-discard.mkv": {
+        "size": 13990,
+        "sha256": "7921859e6f16c71a87f9917b9ac8ff586a4a1ab492558ace2da86f006d79253c"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/pcm-explicit-full-2ms-with-discard.mkv.video.mkv": {
+        "size": 12069,
+        "sha256": "8b3f656cb0353a736b2fec4dbbb54c274aac76ff3e6f244424c63b95bf7da6bb"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/pcm-explicit-full-2ms-with-discard.mkv.video.mkv.seed.mkv": {
+        "size": 12456,
+        "sha256": "148f0b3fb13e146e4df97b0a9c9e152451ebdd44d0a680af5612bab300cd9973"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/pcm-explicit-long-3ms-with-discard.mkv": {
+        "size": 13990,
+        "sha256": "c50ba7977c68743014660f3085f2d50e3c5add78a278ec38c3c8db61148ec1e8"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/pcm-explicit-long-3ms-with-discard.mkv.video.mkv": {
+        "size": 12069,
+        "sha256": "8b3f656cb0353a736b2fec4dbbb54c274aac76ff3e6f244424c63b95bf7da6bb"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/pcm-explicit-long-3ms-with-discard.mkv.video.mkv.seed.mkv": {
+        "size": 12456,
+        "sha256": "ced5910f78a83d97f6737094bd0687d1c5812aa35e9cedc8478b55b5a1db5ba3"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/pcm-explicit-short-1ms-with-discard.mkv": {
+        "size": 13990,
+        "sha256": "02ced301273d3c771edc159b3a9563648a577b51f38cbe292b2efde98b07b2df"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/pcm-explicit-short-1ms-with-discard.mkv.video.mkv": {
+        "size": 12069,
+        "sha256": "8b3f656cb0353a736b2fec4dbbb54c274aac76ff3e6f244424c63b95bf7da6bb"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/pcm-explicit-short-1ms-with-discard.mkv.video.mkv.seed.mkv": {
+        "size": 12456,
+        "sha256": "8f0226f45fad28dee020ec8a3c29da7dcf3dd255cc0e85aa1ee68db93da509ff"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/timestamp-after-block.mkv": {
+        "size": 13922,
+        "sha256": "ccb5958537286852497d8f589286a7de534c9c6ffc8e92e090c8bb4f2606f830"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/timestamp-after-block.mkv.video.mkv": {
+        "size": 12069,
+        "sha256": "8b3f656cb0353a736b2fec4dbbb54c274aac76ff3e6f244424c63b95bf7da6bb"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/timestamp-after-block.mkv.video.mkv.seed.mkv": {
+        "size": 12456,
+        "sha256": "135ed56264081489134398f462b5250c92e5b4e5e22c407d2ae90c5204981ddf"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/two-audio-offsets.mkv": {
+        "size": 13922,
+        "sha256": "0a3adaff055c4f800601605b381a213a29605ac0b1e26139045e7282f572bd34"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/two-audio-offsets.mkv.video.mkv": {
+        "size": 12069,
+        "sha256": "8b3f656cb0353a736b2fec4dbbb54c274aac76ff3e6f244424c63b95bf7da6bb"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/two-audio-offsets.mkv.video.mkv.seed.mkv": {
+        "size": 12456,
+        "sha256": "aea865c47841c425a96c03cc18f6d6056421b2da49e79a27dcf6766ab022bd8a"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/video-only.mkv": {
+        "size": 12080,
+        "sha256": "2b7a6c5c7875dba0a95c0f0573bd7f079abbc92f948eda234216cb0d7f6951cc"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/video-only.mkv.video.mkv": {
+        "size": 12069,
+        "sha256": "8b3f656cb0353a736b2fec4dbbb54c274aac76ff3e6f244424c63b95bf7da6bb"
+      },
+      "artifacts/media-tests/timeline-audit/debug-fixtures-05/video-only.mkv.video.mkv.seed.mkv": {
+        "size": 12456,
+        "sha256": "44f4021491656b3535845695e13afc6e8aacb93191fd085fb638432f7c3b1f0a"
+      }
+    },
+    "release": {
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/duplicate-video-and-audio.mkv": {
+        "size": 13922,
+        "sha256": "3137b696d2b166f26e4c8fafa4ac59bf8b326ac078a19c09f7c27f5c609d56fe"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/duplicate-video-and-audio.mkv.video.mkv": {
+        "size": 12069,
+        "sha256": "c5f5d7c7f8550f546b010fc04d261d2616be857f37236b2bfa6f7c8192808fed"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/duplicate-video-and-audio.mkv.video.mkv.seed.mkv": {
+        "size": 12456,
+        "sha256": "fe461a7594a5282227c546787a00c8cd14a604e958eb4f431beb436de1190653"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/empty-audio-track.mkv": {
+        "size": 13074,
+        "sha256": "89547b4458abfd400238b8bb552decef3e5f217f0f76ee13646da114de49703d"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/empty-audio-track.mkv.video.mkv": {
+        "size": 12069,
+        "sha256": "8b3f656cb0353a736b2fec4dbbb54c274aac76ff3e6f244424c63b95bf7da6bb"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/empty-audio-track.mkv.video.mkv.seed.mkv": {
+        "size": 12456,
+        "sha256": "931a43382de10367d09c421bff747cae9a63f5396d308019042a3a5e5bfc5a98"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/exact-leading-trailing-18.mkv": {
+        "size": 13966,
+        "sha256": "f03985ec493636e207c63cc8a86470beb3639e1d5c7fa473fcd1f62b3f774095"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/exact-leading-trailing-18.mkv.video.mkv": {
+        "size": 12069,
+        "sha256": "8b3f656cb0353a736b2fec4dbbb54c274aac76ff3e6f244424c63b95bf7da6bb"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/exact-leading-trailing-18.mkv.video.mkv.seed.mkv": {
+        "size": 12456,
+        "sha256": "157b3fe6591820479574571369217ed0d54df68fbef11589b013300ae2263381"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/fully-discarded-audio.mkv": {
+        "size": 13966,
+        "sha256": "210d6b947c925604259cf87155e8a7057f83f00bd4f51cece67a488e9d9bb769"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/fully-discarded-audio.mkv.video.mkv": {
+        "size": 12069,
+        "sha256": "8b3f656cb0353a736b2fec4dbbb54c274aac76ff3e6f244424c63b95bf7da6bb"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/fully-discarded-audio.mkv.video.mkv.seed.mkv": {
+        "size": 12456,
+        "sha256": "a74f31b9d15a2f9464742150b3620be9732f81ad24a7074894b541588a31f404"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/later-earlier-audio.mkv": {
+        "size": 13922,
+        "sha256": "091dbc3f2785a999b8e9e6f9d34ef5250833fa2c10d3a127d75f77b4f3547039"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/later-earlier-audio.mkv.video.mkv": {
+        "size": 12069,
+        "sha256": "8b3f656cb0353a736b2fec4dbbb54c274aac76ff3e6f244424c63b95bf7da6bb"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/later-earlier-audio.mkv.video.mkv.seed.mkv": {
+        "size": 12456,
+        "sha256": "f73ac47eebb4b6de6a967549052e903d67cb5516f62074fe367ca50f6fc4495b"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/later-earlier-video.mkv": {
+        "size": 13922,
+        "sha256": "7f012dc9ec46c0d3af663e2a559bee58d709716656b2b38eb8077df47ce28aff"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/later-earlier-video.mkv.video.mkv": {
+        "size": 12069,
+        "sha256": "0b7dff92ce0e34424e06313fa8d00620da7f886863e44c197f92deeabbdbe73a"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/later-earlier-video.mkv.video.mkv.seed.mkv": {
+        "size": 12456,
+        "sha256": "92a0da004268843eaceb8deefd69d2ddd543e4bd829c0165b52dcc15438c2f7a"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/max-audio-end-before-last-block.mkv": {
+        "size": 13966,
+        "sha256": "9814a94654bfba4bbf67f581878a0127a429ff2ac77a343ed25c1e3f84633761"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/max-audio-end-before-last-block.mkv.video.mkv": {
+        "size": 12069,
+        "sha256": "8b3f656cb0353a736b2fec4dbbb54c274aac76ff3e6f244424c63b95bf7da6bb"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/max-audio-end-before-last-block.mkv.video.mkv.seed.mkv": {
+        "size": 12456,
+        "sha256": "1c8be50f4db2d4e085c4164d6547ac67cac99190d494457a989056d64f5c4c02"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/nanosecond-clock-exact-padding.mkv": {
+        "size": 13995,
+        "sha256": "6bb56bfd1d782c962b857019621c1d6c8af85ea8b6048fd901279d3dabefb4f9"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/nanosecond-clock-exact-padding.mkv.video.mkv": {
+        "size": 12082,
+        "sha256": "111685ca1db8fbc9ffd75e85e3c4a73c49c22340500bb92f4b201ae763783469"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/nanosecond-clock-exact-padding.mkv.video.mkv.seed.mkv": {
+        "size": 12456,
+        "sha256": "cf20efd542f72cb3d80c4dbf0473738582ec7c55a1738cd6ca84f0eaccd06e80"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/no-video-tail-duration.mkv": {
+        "size": 13919,
+        "sha256": "c1f96ec763195bbc968796d3a0826147a33cdcbef4b1633ba7e0da0ebfb087b6"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/no-video-tail-duration.mkv.video.mkv": {
+        "size": 12066,
+        "sha256": "05442ab63374324099fd463e5b5777ed3f33e23719cfec795460319985cb8807"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/no-video-tail-duration.mkv.video.mkv.seed.mkv": {
+        "size": 12456,
+        "sha256": "4cec0c2f09b09482a818eecbc5111fe7c691f4c776b8da2517b34501aaa0c369"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/pcm-explicit-full-2ms-with-discard.mkv": {
+        "size": 13990,
+        "sha256": "7921859e6f16c71a87f9917b9ac8ff586a4a1ab492558ace2da86f006d79253c"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/pcm-explicit-full-2ms-with-discard.mkv.video.mkv": {
+        "size": 12069,
+        "sha256": "8b3f656cb0353a736b2fec4dbbb54c274aac76ff3e6f244424c63b95bf7da6bb"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/pcm-explicit-full-2ms-with-discard.mkv.video.mkv.seed.mkv": {
+        "size": 12456,
+        "sha256": "dc07357ec1eeaeced7738367eeaba52ba2fc72a9ab8d6b760d699610763c324d"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/pcm-explicit-long-3ms-with-discard.mkv": {
+        "size": 13990,
+        "sha256": "c50ba7977c68743014660f3085f2d50e3c5add78a278ec38c3c8db61148ec1e8"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/pcm-explicit-long-3ms-with-discard.mkv.video.mkv": {
+        "size": 12069,
+        "sha256": "8b3f656cb0353a736b2fec4dbbb54c274aac76ff3e6f244424c63b95bf7da6bb"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/pcm-explicit-long-3ms-with-discard.mkv.video.mkv.seed.mkv": {
+        "size": 12456,
+        "sha256": "fc30b7c262aab5f06cde35d4048fe42ec281005822882218d3c74bdf00821102"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/pcm-explicit-short-1ms-with-discard.mkv": {
+        "size": 13990,
+        "sha256": "02ced301273d3c771edc159b3a9563648a577b51f38cbe292b2efde98b07b2df"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/pcm-explicit-short-1ms-with-discard.mkv.video.mkv": {
+        "size": 12069,
+        "sha256": "8b3f656cb0353a736b2fec4dbbb54c274aac76ff3e6f244424c63b95bf7da6bb"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/pcm-explicit-short-1ms-with-discard.mkv.video.mkv.seed.mkv": {
+        "size": 12456,
+        "sha256": "da3e9930d2cb7320b677f5652c7bd9de308bcf5f7e7eeba3c5e172aa3f58b084"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/timestamp-after-block.mkv": {
+        "size": 13922,
+        "sha256": "ccb5958537286852497d8f589286a7de534c9c6ffc8e92e090c8bb4f2606f830"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/timestamp-after-block.mkv.video.mkv": {
+        "size": 12069,
+        "sha256": "8b3f656cb0353a736b2fec4dbbb54c274aac76ff3e6f244424c63b95bf7da6bb"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/timestamp-after-block.mkv.video.mkv.seed.mkv": {
+        "size": 12456,
+        "sha256": "0997939692329126ff531e651a8b4facac39acc6f7b1f8db7d5a04bae0eed64d"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/two-audio-offsets.mkv": {
+        "size": 13922,
+        "sha256": "0a3adaff055c4f800601605b381a213a29605ac0b1e26139045e7282f572bd34"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/two-audio-offsets.mkv.video.mkv": {
+        "size": 12069,
+        "sha256": "8b3f656cb0353a736b2fec4dbbb54c274aac76ff3e6f244424c63b95bf7da6bb"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/two-audio-offsets.mkv.video.mkv.seed.mkv": {
+        "size": 12456,
+        "sha256": "fb51d5fe4f1503e0fd9d0040762f532253f4519ff6545f1eb4c6f0fa67dd7a41"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/video-only.mkv": {
+        "size": 12080,
+        "sha256": "2b7a6c5c7875dba0a95c0f0573bd7f079abbc92f948eda234216cb0d7f6951cc"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/video-only.mkv.video.mkv": {
+        "size": 12069,
+        "sha256": "8b3f656cb0353a736b2fec4dbbb54c274aac76ff3e6f244424c63b95bf7da6bb"
+      },
+      "artifacts/media-tests/timeline-audit/release-fixtures-05/video-only.mkv.video.mkv.seed.mkv": {
+        "size": 12456,
+        "sha256": "776badd65c8048eff48f1407f4fb4d32f592b0fac3306f048833945b612fccdf"
+      }
+    }
+  },
+  "oracle": {
+    "command": [
+      "python3",
+      "artifacts/media-tests/timeline-audit/fraction_oracle.py"
+    ],
+    "exit_code": 0,
+    "stdout_stderr": "artifacts/media-tests/timeline-audit/fraction-oracle.log",
+    "source": "artifacts/media-tests/timeline-audit/fraction_oracle.py",
+    "result": "artifacts/media-tests/timeline-audit/fraction-oracle.json",
+    "summary": {
+      "checks": 136,
+      "failures": 0,
+      "configurations": 2,
+      "cases_per_configuration": 15
+    }
+  },
+  "historical_notes": [
+    "Initial independent compile used third-party -I headers and hit external conversion warnings; corrected to -isystem without changing strict project warnings. An intermediate command used an incorrect extra usr path component.",
+    "Attempt03 Release hit maybe-uninitialized in fixture optional ternary; explicit assignment fixed the warning without reducing Werror. Attempt03 Debug had an overly specific all-zero Timestamp-after-Block expectation; actual observations are now retained with raw/demux disagreement required.",
+    "Attempt04 final12-case results remain historical. Attempt05 adds PCM explicit whole-Block-duration checks; production evidence must reject contradictory 1ms/3ms although PCM still decodes 96 samples.",
+    "Exploratory combined-probe observed first two equal video PTS 1000,1000 becoming 1000,1075; revised positive duplicate at 1040,1040 preserves raw PTS. These probes are separate from the final15-case counts."
+  ],
+  "artifact_hashes": {
+    "artifacts/media-tests/timeline-audit/debug-compile-05.log": {
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "artifacts/media-tests/timeline-audit/release-compile-05.log": {
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "artifacts/media-tests/timeline-audit/debug-05.jsonl": {
+      "size": 26903,
+      "sha256": "876d95daeabdd85cadffe6e1705efd9191222bb1b1eecc4e9d77b6ed1bcd8842"
+    },
+    "artifacts/media-tests/timeline-audit/release-05.jsonl": {
+      "size": 26903,
+      "sha256": "876d95daeabdd85cadffe6e1705efd9191222bb1b1eecc4e9d77b6ed1bcd8842"
+    },
+    "artifacts/media-tests/timeline-audit/debug-05.stderr.log": {
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "artifacts/media-tests/timeline-audit/release-05.stderr.log": {
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "artifacts/media-tests/timeline-audit/fraction_oracle.py": {
+      "size": 4921,
+      "sha256": "16e7c126ca1db142caf6c870814eef28ade8cb05108a1156c72395d407e4fd1b"
+    },
+    "artifacts/media-tests/timeline-audit/fraction-oracle.log": {
+      "size": 83,
+      "sha256": "46b630c45929b4da5cb23e8902639c905b3084a126d16c47ad62e26202b76b3d"
+    },
+    "artifacts/media-tests/timeline-audit/fraction-oracle.json": {
+      "size": 37915,
+      "sha256": "662a33b2a695d8d07765158ad4cd1bbfce216f8ed9eb9b708ec052fdfe5b29ca"
+    },
+    "artifacts/media-tests/timeline-audit/verification-03.json": {
+      "size": 5230,
+      "sha256": "3833ef6af3671233e470d2d804f9579fb44f2529dbef181fe9a49577d73b4f46"
+    },
+    "artifacts/media-tests/timeline-audit/verification-04.json": {
+      "size": 25437,
+      "sha256": "fb0d2cdc863d3c393a14455d6f9d753d4919f07a789e288643e2ddd689750cc9"
+    },
+    "artifacts/media-tests/timeline-audit/combined_probe.cpp": {
+      "size": 799,
+      "sha256": "65411a0776991c46ab6aff6c1c197987d198ff2022f72541a6bfcb58aeb6c752"
+    },
+    "artifacts/media-tests/timeline-audit/combined-probe-compile.log": {
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "artifacts/media-tests/timeline-audit/combined-probe.log": {
+      "size": 292,
+      "sha256": "79e40fd178c8c8a62a07ef8e775508a2cfa9dde78d6f1dc9f579e08987a7f631"
+    },
+    "artifacts/media-tests/timeline-audit/combined_positive_probe.cpp": {
+      "size": 808,
+      "sha256": "06ccc7b2e44d65fcced1e33307a5f1426d1f6a22cc3bcf9dd19d01b2dc52a3c0"
+    },
+    "artifacts/media-tests/timeline-audit/combined-positive-probe-compile.log": {
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "artifacts/media-tests/timeline-audit/combined-positive-probe.log": {
+      "size": 292,
+      "sha256": "2e99cd33f6e942a6f3bcbabd92db5e844c033a13709eef57c4e02ad42daaab80"
+    }
+  },
+  "source_still_unchanged_after_oracle": true
+}

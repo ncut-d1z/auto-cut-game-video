@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Independent exact arithmetic over direct-C-API fixture observations."""
+from fractions import Fraction
+import hashlib
+import json
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+BASE = [Fraction(1), Fraction(126, 125), Fraction(19, 20), Fraction(479, 500)]
+EXPECTED = {
+    'two-audio-offsets': (Fraction(19, 20), BASE),
+    'later-earlier-audio': (Fraction(9, 10), [Fraction(9, 10), BASE[1], BASE[2], BASE[3]]),
+    'exact-leading-trailing-18': (Fraction(7603, 8000), [BASE[0], BASE[1], Fraction(7603, 8000), Fraction(7661, 8000)]),
+    'max-audio-end-before-last-block': (Fraction(9, 10), [Fraction(9, 10), Fraction(9613, 8000), BASE[2], BASE[3]]),
+    'fully-discarded-audio': (Fraction(1), [BASE[0], BASE[1], None, None]),
+    'empty-audio-track': (Fraction(1), [BASE[0], BASE[1], None, None]),
+    'no-video-tail-duration': (Fraction(19, 20), BASE),
+    'nanosecond-clock-exact-padding': (Fraction(7603, 8000), [BASE[0], BASE[1], Fraction(7603, 8000), Fraction(7661, 8000)]),
+    'later-earlier-video': (Fraction(9, 10), BASE),
+    'duplicate-video-and-audio': (Fraction(19, 20), BASE),
+    'video-only': (Fraction(1), []),
+    'pcm-explicit-full-2ms-with-discard': (Fraction(7603, 8000), [BASE[0], BASE[1], Fraction(7603, 8000), Fraction(7661, 8000)]),
+    'pcm-explicit-short-1ms-with-discard': (Fraction(7603, 8000), [BASE[0], BASE[1], Fraction(7603, 8000), Fraction(7661, 8000)]),
+    'pcm-explicit-long-3ms-with-discard': (Fraction(7603, 8000), [BASE[0], BASE[1], Fraction(7603, 8000), Fraction(7661, 8000)]),
+}
+
+def encode(value):
+    return None if value is None else {'numerator': value.numerator, 'denominator': value.denominator}
+
+def inspect(row):
+    minima = []
+    audio_ends = []
+    observed = []
+    for stream in row['streams']:
+        starts = []
+        ends = []
+        unit = Fraction(*stream['time_base'])
+        for frame in stream['frames']:
+            if frame['pts'] is None:
+                raise AssertionError('Unexpected missing observed PTS.')
+            raw = frame['pts'] * unit
+            if stream['codec'] == 'ffv1':
+                starts.append(raw)
+            else:
+                # Fixtures all explicitly author 48000-Hz mono PCM.
+                count = frame['samples'] - frame['leading_skip'] - frame['trailing_skip']
+                assert count >= 0
+                if count:
+                    starts.append(raw + Fraction(frame['leading_skip'], 48000))
+                    ends.append(raw + Fraction(frame['samples'] - frame['trailing_skip'], 48000))
+        first = min(starts) if starts else None
+        last = max(ends) if ends else None
+        if first is not None:
+            minima.append(first)
+        if stream['codec'] != 'ffv1':
+            audio_ends.extend([first, last])
+        observed.append({'stream_index': stream['index'], 'minimum_valid_start': encode(first),
+                         'maximum_valid_end': encode(last), 'true_drained_eof': stream['drained_eof']})
+    return min(minima) if minima else None, audio_ends, observed
+
+results = []
+checks = 0
+for config in ('debug', 'release'):
+    source = HERE / (config + '-05.jsonl')
+    cases = [row for line in source.read_text().splitlines() if (row := json.loads(line))['type'] == 'case']
+    assert len(cases) == 15
+    config_result = {'configuration': config, 'observation_sha256': hashlib.sha256(source.read_bytes()).hexdigest(), 'cases': []}
+    for row in cases:
+        minimum, audio, observed = inspect(row)
+        pressure = row['name'] == 'timestamp-after-block'
+        if not pressure:
+            expected_minimum, expected_audio = EXPECTED[row['name']]
+            assert minimum == expected_minimum, (row['name'], minimum, expected_minimum)
+            checks += 1
+            assert audio == expected_audio, (row['name'], audio, expected_audio)
+            checks += len(audio)
+        else:
+            assert [f['pts'] for f in row['streams'][0]['frames']] == [0, 75, 150, 225, 300, 0]
+            assert all(f['pts'] == 0 for stream in row['streams'][1:] for f in stream['frames'])
+            checks += 2
+        config_result['cases'].append({'name': row['name'], 'raw_correspondence_pressure': pressure,
+            'observed_minimum': encode(minimum), 'streams': observed,
+            'origin_proof_claim': False if pressure or row['name'] in ('pcm-explicit-short-1ms-with-discard', 'pcm-explicit-long-3ms-with-discard') else 'Only authoring/independent-decoder numeric truth; production audit tested separately.'})
+    results.append(config_result)
+output = {'algorithm': 'Python fractions.Fraction; explicit independent per-case expected rational values',
+          'checks': checks, 'failures': 0, 'configurations': results}
+(HERE / 'fraction-oracle.json').write_text(json.dumps(output, indent=2) + '\n')
+print(json.dumps({'checks': checks, 'failures': 0, 'configurations': 2, 'cases_per_configuration': 15}))

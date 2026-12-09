@@ -1,0 +1,20 @@
+{
+  "structural_inputs": 39,
+  "timeline_calls": 156,
+  "checks": 885,
+  "qualified_inputs": 21,
+  "unknown_inputs": 17,
+  "malformed_inputs": 1,
+  "old_timing_and_tail_byte_identical_on_21_inputs": true,
+  "source_before": {
+    "src/media/matroska_timing.hpp": "71505fcb51893435708179f23f95c58952fe17c94a61acb1a6f39fad83b339ed",
+    "src/media/matroska_timing.cpp": "8ba89fa94d1fe54d7a32e1774c6b00f85c4f7b0c0a43ea0c5c1254820c570704"
+  },
+  "source_after": {
+    "src/media/matroska_timing.hpp": "71505fcb51893435708179f23f95c58952fe17c94a61acb1a6f39fad83b339ed",
+    "src/media/matroska_timing.cpp": "8ba89fa94d1fe54d7a32e1774c6b00f85c4f7b0c0a43ea0c5c1254820c570704"
+  },
+  "commands": 6,
+  "all_exit_zero": true,
+  "scope": "Native EBML structure only; not decoder/PCM correctness or Windows acceptance."
+}

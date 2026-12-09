@@ -1,0 +1,172 @@
+"""Independent structural checks only; synthetic video bytes are not decodable."""
+from pathlib import Path
+from fractions import Fraction
+import hashlib
+import json
+import runpy
+import struct
+import subprocess
+
+root = Path('artifacts/validation/timeline-native')
+root.mkdir(exist_ok=True, parents=True)
+samples = root / 'samples'
+samples.mkdir(exist_ok=True)
+old = runpy.run_path('artifacts/validation/tail-native/archive-generator.py')
+el, u, s = (old[name] for name in ('el', 'u', 's'))
+sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
+inputs = ['src/media/matroska_timing.hpp', 'src/media/matroska_timing.cpp']
+before = {p: sha(p) for p in inputs}
+manifest = []
+new_positive = {'missing_duration', 'zero_duration', 'sum_overflow', 'multi_video', 'reversed', 'reference'}
+for name, (kwargs, qualified) in old['CASES'].items():
+    path = samples / (name + '.ebml')
+    path.write_bytes(old['build'](**kwargs))
+    manifest.append({'path': str(path), 'qualified': qualified is True or name in new_positive,
+                     'error': qualified == 'error', 'kind': 'video'})
+
+def audio(*, channels=1, channel_repeat=None, padding=0, rate=48000, laced=False,
+          late=False, empty=False, extra=False, second=2, delay=0, ref=False):
+    header = el(0x1a45dfa3, el(0x4282, b'matroska'))
+    info = el(0x1549a966, u(0x2ad7b1, 1000000))
+    def track(number, samplerate):
+        fields = el(0xb5, struct.pack('>d', samplerate)) + u(0x6264, 16)
+        if channels is not None:
+            fields += u(0x9f, channels)
+        if channel_repeat is not None:
+            fields += u(0x9f, channel_repeat)
+        return el(0xae, u(0xd7, number) + u(0x83, 2) + el(0x86, b'A_PCM/INT/LIT')
+                  + el(0xe1, fields) + u(0x56aa, delay))
+    tracks = el(0x1654ae6b, track(9, rate) + (track(11, 32000) if extra else b''))
+    def block(number, relative, skip):
+        payload = bytes([0x80 | number]) + relative.to_bytes(2, 'big', signed=True)
+        payload += bytes([4 if laced else 0]) + bytes(range(192))
+        group = el(0xa1, payload) + s(0x75a2, skip)
+        if ref:
+            group += s(0xfd, 0)
+        return el(0xa0, group)
+    bodies = b'' if empty else block(9, 0, padding) + block(11 if extra else 9, second, padding)
+    timestamp = u(0xe7, 1000)
+    cluster = el(0x1f43b675, bodies + timestamp if late else timestamp + bodies)
+    return header + el(0x18538067, info + tracks + cluster)
+
+audio_cases = {
+    'pcm_plain': ({}, True),
+    'pcm_default_channels': ({'channels': None}, True),
+    'pcm_stereo': ({'channels': 2}, True),
+    'pcm_leading18': ({'padding': -375000}, True),
+    'pcm_trailing18': ({'padding': 375000}, True),
+    'pcm_two_rates': ({'padding': -375000, 'extra': True}, True),
+    'pcm_empty': ({'empty': True}, True),
+    'pcm_late_timestamp': ({'late': True}, True),
+    'pcm_duplicate': ({'second': 0}, True),
+    'pcm_reversed': ({'second': -2}, True),
+    'pcm_channels_zero': ({'channels': 0}, False),
+    'pcm_channels_large': ({'channels': 2**31}, False),
+    'pcm_channels_conflict': ({'channel_repeat': 2}, False),
+    'pcm_fractional_padding': ({'padding': 1}, False),
+    'pcm_large_padding': ({'padding': 268435456000000}, False),
+    'pcm_laced': ({'laced': True}, False),
+    'pcm_delay': ({'delay': 1}, False),
+    'pcm_reference_virtual': ({'ref': True}, False),
+}
+for name, (kwargs, qualified) in audio_cases.items():
+    path = samples / (name + '.ebml')
+    path.write_bytes(audio(**kwargs))
+    manifest.append({'path': str(path), 'qualified': qualified, 'error': False, 'kind': 'audio', 'kwargs': kwargs})
+
+commands = []
+def command(argv, label):
+    result = subprocess.run(argv, capture_output=True)
+    (root / (label + '.stdout.log')).write_bytes(result.stdout)
+    (root / (label + '.stderr.log')).write_bytes(result.stderr)
+    commands.append({'argv': argv, 'exit': result.returncode, 'stdout': str(root / (label + '.stdout.log')),
+                     'stderr': str(root / (label + '.stderr.log'))})
+    (root / 'commands.json').write_text(json.dumps(commands, indent=2) + '\n')
+    if result.returncode:
+        raise RuntimeError(label)
+    return result.stdout
+
+flags = ['g++', '-std=c++20', '-Wall', '-Wextra', '-Wpedantic', '-Wconversion', '-Wsign-conversion', '-Werror', '-Iinclude', '-Isrc/media']
+command(flags + ['src/media/matroska_timing.cpp', str(root / 'probe.cpp'), '-o', str(root / 'probe')], 'timeline-build')
+out = command([str(root / 'probe')] + [item['path'] for item in manifest], 'timeline-probe')
+rows = [json.loads(line) for line in out.splitlines()]
+checks = 0
+def check(condition):
+    global checks
+    checks += 1
+    assert condition, checks
+
+def read_element(data, offset):
+    cursor = offset + 1
+    first = data[offset]
+    mask = 0x80
+    while not first & mask:
+        cursor += 1
+        mask >>= 1
+    size_first = data[cursor]
+    width = 1
+    mask = 0x80
+    while not size_first & mask:
+        width += 1
+        mask >>= 1
+    size = int.from_bytes(data[cursor:cursor + width], 'big') & ((1 << (7 * width)) - 1)
+    return cursor + width, size
+
+for index, case in enumerate(manifest):
+    modes = rows[index * 4:index * 4 + 4]
+    normal = modes[0]
+    check(normal['path'] == case['path'])
+    check(('error' in normal) == case['error'])
+    if not case['error']:
+        check(bool(normal['qualified']) == case['qualified'])
+    for mode, row in enumerate(modes):
+        check(row['position'] == 5)
+        check(row['mode'] == mode)
+    check('error' in modes[1] and 'cancelled' in modes[1]['reason'])
+    if normal['blocks']:
+        check(modes[2].get('reason') == 'visitor sentinel')
+        check('error' in modes[3] and 'cancelled' in modes[3]['reason'])
+    if case['qualified']:
+        check(normal['count'] == len(normal['blocks']))
+        data = Path(case['path']).read_bytes()
+        for ordinal, block in enumerate(normal['blocks']):
+            check(block['ordinal'] == ordinal)
+            position, block_size = read_element(data, block['offset'])
+            check(block['position'] == position)
+            check(block['bytes'] == block_size - 4)
+            check(data[position] == 0x80 | block['track'])
+            if case['kind'] == 'audio':
+                kwargs = case['kwargs']
+                check(block['type'] == 1)
+                check(block['rate'] == (32000 if block['track'] == 11 else 48000))
+                check(block['channels'] == (kwargs.get('channels') or 1))
+                expected_time = 1000 if ordinal == 0 else 1000 + kwargs.get('second', 2)
+                check(Fraction(block['start'][0] * block['start'][1], block['start'][2]) == Fraction(expected_time, 1000))
+                pad = kwargs.get('padding', 0)
+                expected_samples = abs(pad) * block['rate'] // 1000000000
+                check(block['leading'] == (expected_samples if pad < 0 else 0))
+                check(block['trailing'] == (expected_samples if pad > 0 else 0))
+            else:
+                check(block['type'] == 0 and block['rate'] == 0 and block['channels'] == 0)
+
+baseline = subprocess.run(['git', 'show', 'HEAD:src/media/matroska_timing.cpp'], capture_output=True, check=True).stdout
+(root / 'baseline.cpp').write_bytes(baseline)
+legacy_source = 'artifacts/validation/tail-native/probe.cpp'
+for label, source in [('baseline', str(root / 'baseline.cpp')), ('current', 'src/media/matroska_timing.cpp')]:
+    command(flags + ['-DWITH_TAIL', source, legacy_source, '-o', str(root / label)], label + '-build')
+    command([str(root / label)] + [item['path'] for item in manifest[:21]], label + '-probe')
+check((root / 'baseline-probe.stdout.log').read_bytes() == (root / 'current-probe.stdout.log').read_bytes())
+after = {p: sha(p) for p in inputs}
+check(before == after)
+for item in manifest:
+    item['sha256'] = sha(item['path'])
+(root / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+report = {'structural_inputs': len(manifest), 'timeline_calls': len(rows), 'checks': checks,
+          'qualified_inputs': sum(item['qualified'] for item in manifest),
+          'unknown_inputs': sum(not item['qualified'] and not item['error'] for item in manifest),
+          'malformed_inputs': sum(item['error'] for item in manifest),
+          'old_timing_and_tail_byte_identical_on_21_inputs': True, 'source_before': before, 'source_after': after,
+          'commands': len(commands), 'all_exit_zero': all(c['exit'] == 0 for c in commands),
+          'scope': 'Native EBML structure only; not decoder/PCM correctness or Windows acceptance.'}
+(root / 'verification.json').write_text(json.dumps(report, indent=2) + '\n')
+print(json.dumps(report))

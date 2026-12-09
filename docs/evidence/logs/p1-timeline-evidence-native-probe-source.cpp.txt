@@ -1,0 +1,57 @@
+#include "matroska_timing.hpp"
+#include <cstdio>
+#include <filesystem>
+#include <iomanip>
+#include <iostream>
+#include <memory>
+#include <stop_token>
+#include <string>
+#include <variant>
+#include <vector>
+using namespace acgv;
+using namespace acgv::media::detail;
+struct Close { void operator()(std::FILE* f) const noexcept { if (f) std::fclose(f); } };
+int main(int argc, char** argv) {
+    for (int n = 1; n < argc; ++n) {
+        const std::string path = argv[n];
+        std::unique_ptr<std::FILE, Close> file{std::fopen(path.c_str(), "rb")};
+        if (!file || std::fseek(file.get(), 5, SEEK_SET) != 0) return 2;
+        for (int mode = 0; mode < 4; ++mode) {
+            std::stop_source stop;
+            if (mode == 1) stop.request_stop();
+            std::vector<MatroskaTimelineBlock> blocks;
+            const auto visited = [&](const MatroskaTimelineBlock& block) -> Status {
+                blocks.push_back(block);
+                if (mode == 2) return makeError(ErrorCode::Conflict, "visitor sentinel");
+                if (mode == 3) stop.request_stop();
+                return success();
+            };
+            const auto result = inspectMatroskaTimeline(file.get(), std::filesystem::file_size(path), visited, stop.get_token());
+            std::cout << "{\"path\":" << std::quoted(path) << ",\"mode\":" << mode << ",\"position\":" << std::ftell(file.get());
+            if (const auto* error = errorIf(result)) {
+                std::cout << ",\"error\":" << static_cast<int>(error->code) << ",\"reason\":" << std::quoted(error->message);
+            } else {
+                const auto& report = std::get<MatroskaTimelineReport>(result);
+                std::cout << ",\"qualified\":" << report.qualified << ",\"count\":" << report.blockCount
+                    << ",\"complete\":" << report.timing.complete << ",\"reason\":" << std::quoted(report.reason);
+            }
+            std::cout << ",\"blocks\":[";
+            bool first = true;
+            for (const auto& block : blocks) {
+                if (!first) std::cout << ',';
+                first = false;
+                std::cout << "{\"ordinal\":" << block.ordinal << ",\"track\":" << block.trackNumber
+                    << ",\"type\":" << static_cast<int>(block.type) << ",\"offset\":" << block.physicalBlockOffset
+                    << ",\"position\":" << block.packetPosition << ",\"bytes\":" << block.payloadBytes
+                    << ",\"start\":[" << block.start.ticks << ',' << block.start.timeBase.num << ',' << block.start.timeBase.den << ']'
+                    << ",\"rate\":" << block.sampleRate << ",\"channels\":" << block.channels
+                    << ",\"leading\":" << block.leadingDiscardSamples << ",\"trailing\":" << block.trailingDiscardSamples;
+                if (block.explicitDuration) std::cout << ",\"duration\":[" << block.explicitDuration->ticks << ','
+                    << block.explicitDuration->timeBase.num << ',' << block.explicitDuration->timeBase.den << ']';
+                std::cout << '}';
+            }
+            std::cout << "]}\n";
+            if (std::ftell(file.get()) != 5) return 3;
+        }
+    }
+}

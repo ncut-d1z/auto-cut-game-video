@@ -1,0 +1,160 @@
+{
+  "baseCommit": "67437c450c6bceb5fd29be58b72e2bc824f4c339",
+  "configurations": {
+    "debug": [
+      {
+        "configuration": "debug",
+        "phase": "configure",
+        "command": [
+          "cmake",
+          "--preset",
+          "portable-dev-media-debug",
+          "-DOpenCV_DIR=/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu/cmake/opencv4"
+        ],
+        "exitCode": 0,
+        "startedAt": "2026-12-09T16:14:51.258638+08:00",
+        "finishedAt": "2026-12-09T16:14:51.348606+08:00",
+        "log": "artifacts/validation/timeline-evidence/final/debug-configure.log"
+      },
+      {
+        "configuration": "debug",
+        "phase": "build",
+        "command": [
+          "cmake",
+          "--build",
+          "--preset",
+          "portable-dev-media-debug",
+          "--parallel",
+          "2"
+        ],
+        "exitCode": 0,
+        "startedAt": "2026-12-09T16:14:51.348797+08:00",
+        "finishedAt": "2026-12-09T16:14:56.729833+08:00",
+        "log": "artifacts/validation/timeline-evidence/final/debug-build.log"
+      },
+      {
+        "configuration": "debug",
+        "phase": "ctest",
+        "command": [
+          "ctest",
+          "--preset",
+          "portable-dev-media-debug",
+          "--verbose"
+        ],
+        "exitCode": 0,
+        "startedAt": "2026-12-09T16:14:56.730053+08:00",
+        "finishedAt": "2026-12-09T16:14:59.165413+08:00",
+        "log": "artifacts/validation/timeline-evidence/final/debug-ctest.log"
+      }
+    ],
+    "release": [
+      {
+        "configuration": "release",
+        "phase": "configure",
+        "command": [
+          "cmake",
+          "--preset",
+          "portable-dev-media-release",
+          "-DOpenCV_DIR=/workspace/scratch/57bac93d7062/auto-cut-game-video/artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu/cmake/opencv4"
+        ],
+        "exitCode": 0,
+        "startedAt": "2026-12-09T16:14:51.258739+08:00",
+        "finishedAt": "2026-12-09T16:14:51.350547+08:00",
+        "log": "artifacts/validation/timeline-evidence/final/release-configure.log"
+      },
+      {
+        "configuration": "release",
+        "phase": "build",
+        "command": [
+          "cmake",
+          "--build",
+          "--preset",
+          "portable-dev-media-release",
+          "--parallel",
+          "2"
+        ],
+        "exitCode": 0,
+        "startedAt": "2026-12-09T16:14:51.350664+08:00",
+        "finishedAt": "2026-12-09T16:14:56.280181+08:00",
+        "log": "artifacts/validation/timeline-evidence/final/release-build.log"
+      },
+      {
+        "configuration": "release",
+        "phase": "ctest",
+        "command": [
+          "ctest",
+          "--preset",
+          "portable-dev-media-release",
+          "--verbose"
+        ],
+        "exitCode": 0,
+        "startedAt": "2026-12-09T16:14:56.280474+08:00",
+        "finishedAt": "2026-12-09T16:14:57.680912+08:00",
+        "log": "artifacts/validation/timeline-evidence/final/release-ctest.log"
+      }
+    ],
+    "sanitizer": [
+      {
+        "configuration": "sanitizer",
+        "phase": "configure",
+        "command": [
+          "cmake",
+          "-S",
+          ".",
+          "-B",
+          "build/portable-dev-media-sanitized",
+          "-G",
+          "Ninja",
+          "-DACGV_PORTABLE_DEV=ON",
+          "-DACGV_BUILD_MEDIA=ON",
+          "-DACGV_BUILD_DEPENDENCY_SMOKE=OFF",
+          "-DACGV_BUILD_BOOTSTRAP=OFF",
+          "-DBUILD_TESTING=ON",
+          "-DACGV_WARNINGS_AS_ERRORS=ON",
+          "-DVCPKG_MANIFEST_MODE=OFF",
+          "-DCMAKE_BUILD_TYPE=Debug",
+          "-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer",
+          "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined"
+        ],
+        "exitCode": 0,
+        "startedAt": "2026-12-09T16:14:51.258836+08:00",
+        "finishedAt": "2026-12-09T16:14:51.339484+08:00",
+        "log": "artifacts/validation/timeline-evidence/final/sanitizer-configure.log"
+      },
+      {
+        "configuration": "sanitizer",
+        "phase": "build",
+        "command": [
+          "cmake",
+          "--build",
+          "build/portable-dev-media-sanitized",
+          "--parallel",
+          "2"
+        ],
+        "exitCode": 0,
+        "startedAt": "2026-12-09T16:14:51.339916+08:00",
+        "finishedAt": "2026-12-09T16:14:58.751566+08:00",
+        "log": "artifacts/validation/timeline-evidence/final/sanitizer-build.log"
+      },
+      {
+        "configuration": "sanitizer",
+        "phase": "ctest",
+        "command": [
+          "ctest",
+          "--test-dir",
+          "build/portable-dev-media-sanitized",
+          "--verbose",
+          "--output-on-failure"
+        ],
+        "exitCode": 0,
+        "startedAt": "2026-12-09T16:14:58.751744+08:00",
+        "finishedAt": "2026-12-09T16:15:04.476192+08:00",
+        "log": "artifacts/validation/timeline-evidence/final/sanitizer-ctest.log"
+      }
+    ]
+  },
+  "sanitizerEnvironment": {
+    "ASAN_OPTIONS": "detect_leaks=0",
+    "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
+  }
+}

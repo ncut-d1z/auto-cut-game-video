@@ -1,5 +1,6 @@
 #include "acgv/media/timeline.hpp"
 #include "acgv/media/start_evidence.hpp"
+#include "acgv/media/timeline_evidence.hpp"
 #include "ffmpeg_internal.hpp"
 
 #include <algorithm>
@@ -268,6 +269,106 @@ Result<TimelineOrigin> TimelineOrigin::revisedFromDecodedStarts(
         return makeError(ErrorCode::ResourceExhausted, "Allocation failed while adopting decoded-start evidence.");
     } catch (const std::exception&) {
         return makeError(ErrorCode::InternalError, "Unexpected exception while adopting decoded-start evidence.");
+    }
+}
+
+Result<TimelineOrigin> TimelineOrigin::revisedFromTimelineEvidence(
+    const CollectedTimelineEvidence& evidence, TimelineRevision nextRevision, std::stop_token stop) const {
+    try {
+        if (stop.stop_requested()) return makeError(ErrorCode::Cancelled, "Complete timeline origin adoption was cancelled.");
+        const auto& report = evidence.report();
+        const auto& captured = report.sourceSnapshot;
+        if (captured.sourceId != sourceId_ || captured.timelineRevision != revision_ || nextRevision <= revision_) {
+            return makeError(ErrorCode::Conflict, "Complete timeline adoption requires this source/revision and a strictly newer revision.");
+        }
+        if (!sourceBinding_ || !samePhysicalBinding(*sourceBinding_, captured)) {
+            return makeError(ErrorCode::Conflict, "Complete timeline adoption requires the same complete native source binding.");
+        }
+        if (const auto status = sameOrdinaryInventory(*sourceBinding_, captured); errorIf(status)) return *errorIf(status);
+        if (const auto status = verifyBindingNow(captured, stop); errorIf(status)) return *errorIf(status);
+        const auto ordinaryCount = static_cast<std::uint64_t>(std::count_if(captured.streams.begin(), captured.streams.end(), ordinaryAv));
+        if (!report.nativeQualified || report.budgetExhausted || !report.allStreamsComplete
+            || report.streams.size() != ordinaryCount) {
+            return makeError(ErrorCode::TimestampUnreliable, "Complete timeline evidence does not resolve every ordinary audio/video stream.");
+        }
+        std::optional<Timestamp> candidate;
+        std::optional<std::int32_t> candidateStream;
+        std::uint64_t presentCount = 0;
+        std::uint64_t emptyCount = 0;
+        for (std::size_t i = 0; i < report.streams.size(); ++i) {
+            if (stop.stop_requested()) return makeError(ErrorCode::Cancelled, "Complete timeline origin adoption was cancelled.");
+            const auto& observation = report.streams[i];
+            for (std::size_t j = 0; j < i; ++j) {
+                if (report.streams[j].streamIndex == observation.streamIndex) {
+                    return makeError(ErrorCode::Conflict, "Complete timeline evidence repeats an ordinary stream identity.");
+                }
+            }
+            const auto found = std::find_if(captured.streams.begin(), captured.streams.end(), [&](const auto& stream) {
+                return ordinaryAv(stream) && stream.index == observation.streamIndex && stream.type == observation.type;
+            });
+            if (found == captured.streams.end()) return makeError(ErrorCode::Conflict, "Complete timeline evidence contains an unknown stream.");
+            if (!observation.demuxEof || !observation.decoderDrained
+                || observation.packetsMatched != observation.decodedFrames) {
+                return makeError(ErrorCode::TimestampUnreliable, "A timeline stream lacks true EOF/drain or complete Block/frame correspondence.");
+            }
+            if (observation.state == StreamTimelineState::EmptyAtEof) {
+                if (observation.validPresentations != 0 || observation.validSamples != 0
+                    || observation.minimumPresentation || observation.firstPresentation || observation.maximumAudioEnd) {
+                    return makeError(ErrorCode::TimestampUnreliable, "A presentation-empty timeline stream contains conflicting evidence.");
+                }
+                ++emptyCount;
+                continue;
+            }
+            if (observation.state != StreamTimelineState::Complete || !observation.minimumPresentation
+                || !observation.rawTrackNumber || observation.validPresentations == 0) {
+                return makeError(ErrorCode::TimestampUnreliable, "An ordinary stream lacks a complete presentation minimum.");
+            }
+            const auto& minimum = *observation.minimumPresentation;
+            if (minimum.decodedIndex >= observation.decodedFrames || minimum.rawBlockOffset >= captured.fileSize
+                || (observation.type == MediaType::Audio && minimum.sampleOffset >= minimum.decodedSamples)) {
+                return makeError(ErrorCode::TimestampUnreliable, "A presentation minimum has invalid decoded frame or sample provenance.");
+            }
+            // Reuse the exact raw-frame-plus-sample validation. This local DTO
+            // is derived only from the immutable, actually collected audit.
+            StreamStartEvidence point;
+            point.decodedFrames = observation.decodedFrames;
+            point.originalPts = minimum.originalPts;
+            point.bestEffortPts = minimum.bestEffortPts;
+            point.timeBase = minimum.timeBase;
+            point.rawFrameTimestamp = Timestamp{minimum.originalPts, minimum.timeBase};
+            point.firstPresentation = minimum.time;
+            point.sampleOffset = minimum.sampleOffset;
+            point.sampleRate = minimum.sampleRate;
+            point.validSamplesInFirstFrame = minimum.decodedSamples - minimum.sampleOffset;
+            const auto recomputed = observedPresentation(point, *found);
+            if (errorIf(recomputed)) return *errorIf(recomputed);
+            const auto start = std::get<Timestamp>(recomputed);
+            ++presentCount;
+            bool choose = !candidate;
+            if (candidate) {
+                const auto compared = compareTimestamps(start, *candidate);
+                if (errorIf(compared)) return *errorIf(compared);
+                const auto order = std::get<std::strong_ordering>(compared);
+                choose = order < 0 || (order == 0 && observation.streamIndex < *candidateStream);
+            }
+            if (choose) { candidate = start; candidateStream = observation.streamIndex; }
+        }
+        if (!candidate) return makeError(ErrorCode::TimestampUnreliable, "No ordinary stream provides a nonempty presentation minimum.");
+        TimelineOrigin revised = *this;
+        revised.revision_ = nextRevision;
+        revised.state_ = OriginState::VerifiedPresentationMinimum;
+        revised.origin_ = candidate;
+        revised.basis_ = OriginBasis::CompletePresentations;
+        revised.originStreamIndex_ = candidateStream;
+        revised.candidateCount_ = presentCount;
+        revised.ordinaryAvStreamCount_ = ordinaryCount;
+        revised.streamsWithoutStart_ = emptyCount;
+        if (const auto status = verifyBindingNow(captured, stop); errorIf(status)) return *errorIf(status);
+        return revised;
+    } catch (const std::bad_alloc&) {
+        return makeError(ErrorCode::ResourceExhausted, "Allocation failed while adopting complete timeline evidence.");
+    } catch (const std::exception&) {
+        return makeError(ErrorCode::InternalError, "Unexpected exception while adopting complete timeline evidence.");
     }
 }
 

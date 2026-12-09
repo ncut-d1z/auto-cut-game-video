@@ -1,0 +1,74 @@
+UpdateCTestConfiguration  from :/workspace/scratch/57bac93d7062/auto-cut-game-video/DartConfiguration.tcl
+Test project /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-debug
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 18
+    Start 18: media.timeline_evidence
+
+18: Test command: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-debug/acgv_media_timeline_evidence_tests
+18: Working Directory: /workspace/scratch/57bac93d7062/auto-cut-game-video/build/portable-dev-media-debug
+18: Test timeout computed to be: 60
+18: [matroska,webm @ 0x5590b0b42c00] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+18: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+18: [matroska,webm @ 0x5590b0b42c00] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+18: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+18: [matroska,webm @ 0x5590b0b42c00] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+18: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+18: [matroska,webm @ 0x5590b0b42c00] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+18: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+18: [matroska,webm @ 0x5590b0b42c00] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+18: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+18: [matroska,webm @ 0x5590b0b42c00] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+18: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+18: [matroska,webm @ 0x5590b0b573c0] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+18: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+18: [matroska,webm @ 0x5590b0b42c00] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+18: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+18: [matroska,webm @ 0x5590b0b42c00] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+18: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+18: [matroska,webm @ 0x5590b0b42c00] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+18: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+18: [matroska,webm @ 0x5590b0b42c00] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+18: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+18: [matroska,webm @ 0x5590b0b42c00] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+18: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+18: [matroska,webm @ 0x5590b0b42c00] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+18: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+18: [matroska,webm @ 0x5590b0b573c0] Could not find codec parameters for stream 5 (Attachment: none): unknown codec
+18: Consider increasing the value for the 'analyzeduration' (5000000) and 'probesize' (8388608) options
+18: [matroska,webm @ 0x5590b0b50d80] Estimating duration from bitrate, this may be inaccurate
+18: [matroska,webm @ 0x5590b0b42c00] Estimating duration from bitrate, this may be inaccurate
+18: [matroska,webm @ 0x5590b0b42c00] Estimating duration from bitrate, this may be inaccurate
+18: [matroska,webm @ 0x5590b0b42c00] Estimating duration from bitrate, this may be inaccurate
+18: [matroska,webm @ 0x5590b0b42c00] Estimating duration from bitrate, this may be inaccurate
+18: [matroska,webm @ 0x5590b0b42c00] Estimating duration from bitrate, this may be inaccurate
+18: [matroska,webm @ 0x5590b0b42c00] Estimating duration from bitrate, this may be inaccurate
+18: [matroska,webm @ 0x5590b0b42c00] Estimating duration from bitrate, this may be inaccurate
+18: [matroska,webm @ 0x5590b0b42c00] Estimating duration from bitrate, this may be inaccurate
+18: [PASS] immutable complete presentation minimum without a fabricated video tail
+18: [PASS] all ordinary A/V streams and real TrackNumbers independent of video selection
+18: [PASS] later earlier minimum, independent time anomalies and maximum PCM end
+18: [PASS] exact leading/trailing PCM sample intervals and whole discarded Blocks
+18: [PASS] truly empty and fully discarded tracks require complete drained EOF
+18: [PASS] explicit PCM BlockDuration must agree with the whole decoded sample count
+18: [PASS] unsupported codecs and unqualified lacing, timestamps, delay and padding
+18: [PASS] bounded native/decode work and true EOF at exact admitted capacity
+18: [PASS] cancellation, partial evidence and native source/revision conflicts
+18: [PASS] fresh audited revisions reject old keys and preserve historical readers
+18: Media test groups: 10 passed, 0 failed; 346 checks.
+1/1 Test #18: media.timeline_evidence ..........   Passed    0.23 sec
+
+The following tests passed:
+	media.timeline_evidence
+
+100% tests passed out of 1
+
+Label Time Summary:
+integration    =   0.23 sec*proc (1 test)
+media          =   0.23 sec*proc (1 test)
+
+Total Test time (real) =   0.23 sec

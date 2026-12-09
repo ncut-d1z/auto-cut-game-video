@@ -1,0 +1,125 @@
+"""Actual PCM payload, raw BlockDuration variants, independent FFmpeg decoding."""
+from pathlib import Path
+from fractions import Fraction
+import hashlib
+import json
+import subprocess
+
+root = Path('artifacts/validation/timeline-pcm-duration')
+cases = root / 'samples'
+cases.mkdir(exist_ok=True)
+commands = []
+def command(mode, path):
+    argv = [str(root / 'probe'), mode, str(path)]
+    result = subprocess.run(argv, capture_output=True)
+    label = path.stem + '-' + mode
+    (root / (label + '.stdout.log')).write_bytes(result.stdout)
+    (root / (label + '.stderr.log')).write_bytes(result.stderr)
+    commands.append({'argv': argv, 'exit': result.returncode})
+    (root / 'commands.json').write_text(json.dumps(commands, indent=2) + '\n')
+    if result.returncode:
+        raise RuntimeError(label)
+    return json.loads(result.stdout) if result.stdout else None
+
+for name, mode in [('plain-seed', 'write'), ('padded-seed', 'write-padded')]:
+    command(mode, cases / (name + '.mkv'))
+
+def vint(data, offset, identifier=False):
+    first = data[offset]
+    mask = 0x80
+    width = 1
+    while not first & mask:
+        mask >>= 1
+        width += 1
+    bits = int.from_bytes(data[offset:offset+width], 'big')
+    return bits if identifier else bits & ((1 << (7 * width)) - 1), offset + width
+
+def children(data):
+    offset = 0
+    while offset < len(data):
+        ident, begin = vint(data, offset, True)
+        size, begin = vint(data, begin)
+        end = begin + size
+        assert end <= len(data)
+        yield ident, data[begin:end]
+        offset = end
+
+def element(ident, payload):
+    id_bytes = ident.to_bytes((ident.bit_length() + 7) // 8, 'big')
+    width = next(w for w in range(1,9) if len(payload) < (1 << (7 * w)) - 1)
+    length = ((1 << (7 * width)) | len(payload)).to_bytes(width, 'big')
+    return id_bytes + length + payload
+
+def unsigned(ident, value):
+    return element(ident, value.to_bytes(max(1, (value.bit_length() + 7) // 8), 'big'))
+
+def authored(seed, duration, nanos=False):
+    header, segment = list(children(seed))
+    assert header[0] == 0x1a45dfa3 and segment[0] == 0x18538067
+    tracks = info = cluster = None
+    payload_hash = None
+    for ident, body in children(segment[1]):
+        if ident == 0x1654ae6b:
+            tracks = element(ident, body)
+        elif ident == 0x1549a966:
+            info = element(ident, b''.join(unsigned(key, 1 if nanos else 1000000) if key == 0x2ad7b1
+                                           else element(key, value) for key, value in children(body) if key not in (0x4489,0xbf)))
+        elif ident == 0x1f43b675:
+            clock = unsigned(0xe7, 1000000000 if nanos else 1000)
+            frame = padding = b''
+            for key, value in children(body):
+                if key == 0xa3:
+                    frame = value
+                elif key == 0xa0:
+                    for field, raw in children(value):
+                        if field == 0xa1:
+                            frame = raw
+                        elif field == 0x75a2:
+                            padding = element(field, raw)
+            assert frame and frame[1:3] == b'\x00\x00' and len(frame[4:]) == 192
+            frame = frame[:3] + b'\x00' + frame[4:]
+            payload_hash = hashlib.sha256(frame[4:]).hexdigest()
+            group = element(0xa1, frame) + padding
+            if duration is not None:
+                group += unsigned(0x9b, duration)
+            cluster = element(ident, clock + element(0xa0, group))
+    assert info and tracks and cluster
+    return element(*header) + element(0x18538067, info + tracks + cluster), payload_hash
+
+specs = [('absent', None, False, False), ('zero', 0, False, False), ('short', 1, False, False),
+         ('exact', 2, False, False), ('long', 3, False, False), ('very-long', 2000, False, False),
+         ('padded-full', 2000000, True, True), ('padded-trimmed', 1625000, True, True)]
+results = []
+checks = 0
+def check(condition):
+    global checks
+    checks += 1
+    assert condition, checks
+
+for name, duration, nanos, padded in specs:
+    path = cases / (name + '.mkv')
+    seed = (cases / ('padded-seed.mkv' if padded else 'plain-seed.mkv')).read_bytes()
+    data, payload_hash = authored(seed, duration, nanos)
+    path.write_bytes(data)
+    manual = command('manual', path)
+    automatic = command('automatic', path)
+    check(manual['samples'] == 96)
+    check(automatic['samples'] == (78 if padded else 96))
+    check(manual['bytes'] == 192 and automatic['bytes'] == 192)
+    check(manual['drained'] and automatic['drained'])
+    check(manual['leading'] == 0 and manual['trailing'] == (18 if padded else 0))
+    check(automatic['pcm'] == manual['pcm'][:78 if padded else 96])
+    check(hashlib.sha256(bytes().join((value & 65535).to_bytes(2, 'little') for value in manual['pcm'])).hexdigest() == payload_hash)
+    check(path.read_bytes() == data)
+    expected_duration = duration if duration else 2
+    check(manual['duration'] == expected_duration)
+    results.append({'name':name,'path':str(path),'sha256':hashlib.sha256(data).hexdigest(),'raw_duration':duration,
+                    'scale_ns':1 if nanos else 1000000,'payload_sha256':payload_hash,
+                    'manual':manual,'automatic':automatic})
+check(all(r['manual']['pcm'] == results[0]['manual']['pcm'] for r in results[:6]))
+check(results[6]['manual']['pcm'] == results[7]['manual']['pcm'])
+report={'actual_inputs':len(results),'decode_scans':len(results)*2,'checks':checks,'commands':len(commands),
+        'all_exit_zero':all(r['exit']==0 for r in commands), 'results':results,
+        'scope':'Direct FFmpeg C API inspection; not production collector acceptance or Windows testing.'}
+(root/'verification.json').write_text(json.dumps(report,indent=2)+'\n')
+print(json.dumps({key:value for key,value in report.items() if key!='results'}))

@@ -1,0 +1,1267 @@
+{
+  "algorithm": "Python fractions.Fraction; explicit independent per-case expected rational values",
+  "checks": 136,
+  "failures": 0,
+  "configurations": [
+    {
+      "configuration": "debug",
+      "observation_sha256": "876d95daeabdd85cadffe6e1705efd9191222bb1b1eecc4e9d77b6ed1bcd8842",
+      "cases": [
+        {
+          "name": "two-audio-offsets",
+          "raw_correspondence_pressure": false,
+          "observed_minimum": {
+            "numerator": 19,
+            "denominator": 20
+          },
+          "streams": [
+            {
+              "stream_index": 0,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 1,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": {
+                "numerator": 126,
+                "denominator": 125
+              },
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 2,
+              "minimum_valid_start": {
+                "numerator": 19,
+                "denominator": 20
+              },
+              "maximum_valid_end": {
+                "numerator": 479,
+                "denominator": 500
+              },
+              "true_drained_eof": true
+            }
+          ],
+          "origin_proof_claim": "Only authoring/independent-decoder numeric truth; production audit tested separately."
+        },
+        {
+          "name": "later-earlier-audio",
+          "raw_correspondence_pressure": false,
+          "observed_minimum": {
+            "numerator": 9,
+            "denominator": 10
+          },
+          "streams": [
+            {
+              "stream_index": 0,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 1,
+              "minimum_valid_start": {
+                "numerator": 9,
+                "denominator": 10
+              },
+              "maximum_valid_end": {
+                "numerator": 126,
+                "denominator": 125
+              },
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 2,
+              "minimum_valid_start": {
+                "numerator": 19,
+                "denominator": 20
+              },
+              "maximum_valid_end": {
+                "numerator": 479,
+                "denominator": 500
+              },
+              "true_drained_eof": true
+            }
+          ],
+          "origin_proof_claim": "Only authoring/independent-decoder numeric truth; production audit tested separately."
+        },
+        {
+          "name": "exact-leading-trailing-18",
+          "raw_correspondence_pressure": false,
+          "observed_minimum": {
+            "numerator": 7603,
+            "denominator": 8000
+          },
+          "streams": [
+            {
+              "stream_index": 0,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 1,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": {
+                "numerator": 126,
+                "denominator": 125
+              },
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 2,
+              "minimum_valid_start": {
+                "numerator": 7603,
+                "denominator": 8000
+              },
+              "maximum_valid_end": {
+                "numerator": 7661,
+                "denominator": 8000
+              },
+              "true_drained_eof": true
+            }
+          ],
+          "origin_proof_claim": "Only authoring/independent-decoder numeric truth; production audit tested separately."
+        },
+        {
+          "name": "max-audio-end-before-last-block",
+          "raw_correspondence_pressure": false,
+          "observed_minimum": {
+            "numerator": 9,
+            "denominator": 10
+          },
+          "streams": [
+            {
+              "stream_index": 0,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 1,
+              "minimum_valid_start": {
+                "numerator": 9,
+                "denominator": 10
+              },
+              "maximum_valid_end": {
+                "numerator": 9613,
+                "denominator": 8000
+              },
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 2,
+              "minimum_valid_start": {
+                "numerator": 19,
+                "denominator": 20
+              },
+              "maximum_valid_end": {
+                "numerator": 479,
+                "denominator": 500
+              },
+              "true_drained_eof": true
+            }
+          ],
+          "origin_proof_claim": "Only authoring/independent-decoder numeric truth; production audit tested separately."
+        },
+        {
+          "name": "fully-discarded-audio",
+          "raw_correspondence_pressure": false,
+          "observed_minimum": {
+            "numerator": 1,
+            "denominator": 1
+          },
+          "streams": [
+            {
+              "stream_index": 0,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 1,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": {
+                "numerator": 126,
+                "denominator": 125
+              },
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 2,
+              "minimum_valid_start": null,
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            }
+          ],
+          "origin_proof_claim": "Only authoring/independent-decoder numeric truth; production audit tested separately."
+        },
+        {
+          "name": "empty-audio-track",
+          "raw_correspondence_pressure": false,
+          "observed_minimum": {
+            "numerator": 1,
+            "denominator": 1
+          },
+          "streams": [
+            {
+              "stream_index": 0,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 1,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": {
+                "numerator": 126,
+                "denominator": 125
+              },
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 2,
+              "minimum_valid_start": null,
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            }
+          ],
+          "origin_proof_claim": "Only authoring/independent-decoder numeric truth; production audit tested separately."
+        },
+        {
+          "name": "no-video-tail-duration",
+          "raw_correspondence_pressure": false,
+          "observed_minimum": {
+            "numerator": 19,
+            "denominator": 20
+          },
+          "streams": [
+            {
+              "stream_index": 0,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 1,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": {
+                "numerator": 126,
+                "denominator": 125
+              },
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 2,
+              "minimum_valid_start": {
+                "numerator": 19,
+                "denominator": 20
+              },
+              "maximum_valid_end": {
+                "numerator": 479,
+                "denominator": 500
+              },
+              "true_drained_eof": true
+            }
+          ],
+          "origin_proof_claim": "Only authoring/independent-decoder numeric truth; production audit tested separately."
+        },
+        {
+          "name": "nanosecond-clock-exact-padding",
+          "raw_correspondence_pressure": false,
+          "observed_minimum": {
+            "numerator": 7603,
+            "denominator": 8000
+          },
+          "streams": [
+            {
+              "stream_index": 0,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 1,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": {
+                "numerator": 126,
+                "denominator": 125
+              },
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 2,
+              "minimum_valid_start": {
+                "numerator": 7603,
+                "denominator": 8000
+              },
+              "maximum_valid_end": {
+                "numerator": 7661,
+                "denominator": 8000
+              },
+              "true_drained_eof": true
+            }
+          ],
+          "origin_proof_claim": "Only authoring/independent-decoder numeric truth; production audit tested separately."
+        },
+        {
+          "name": "timestamp-after-block",
+          "raw_correspondence_pressure": true,
+          "observed_minimum": {
+            "numerator": 0,
+            "denominator": 1
+          },
+          "streams": [
+            {
+              "stream_index": 0,
+              "minimum_valid_start": {
+                "numerator": 0,
+                "denominator": 1
+              },
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 1,
+              "minimum_valid_start": {
+                "numerator": 0,
+                "denominator": 1
+              },
+              "maximum_valid_end": {
+                "numerator": 1,
+                "denominator": 500
+              },
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 2,
+              "minimum_valid_start": {
+                "numerator": 0,
+                "denominator": 1
+              },
+              "maximum_valid_end": {
+                "numerator": 1,
+                "denominator": 500
+              },
+              "true_drained_eof": true
+            }
+          ],
+          "origin_proof_claim": false
+        },
+        {
+          "name": "later-earlier-video",
+          "raw_correspondence_pressure": false,
+          "observed_minimum": {
+            "numerator": 9,
+            "denominator": 10
+          },
+          "streams": [
+            {
+              "stream_index": 0,
+              "minimum_valid_start": {
+                "numerator": 9,
+                "denominator": 10
+              },
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 1,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": {
+                "numerator": 126,
+                "denominator": 125
+              },
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 2,
+              "minimum_valid_start": {
+                "numerator": 19,
+                "denominator": 20
+              },
+              "maximum_valid_end": {
+                "numerator": 479,
+                "denominator": 500
+              },
+              "true_drained_eof": true
+            }
+          ],
+          "origin_proof_claim": "Only authoring/independent-decoder numeric truth; production audit tested separately."
+        },
+        {
+          "name": "duplicate-video-and-audio",
+          "raw_correspondence_pressure": false,
+          "observed_minimum": {
+            "numerator": 19,
+            "denominator": 20
+          },
+          "streams": [
+            {
+              "stream_index": 0,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 1,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": {
+                "numerator": 126,
+                "denominator": 125
+              },
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 2,
+              "minimum_valid_start": {
+                "numerator": 19,
+                "denominator": 20
+              },
+              "maximum_valid_end": {
+                "numerator": 479,
+                "denominator": 500
+              },
+              "true_drained_eof": true
+            }
+          ],
+          "origin_proof_claim": "Only authoring/independent-decoder numeric truth; production audit tested separately."
+        },
+        {
+          "name": "video-only",
+          "raw_correspondence_pressure": false,
+          "observed_minimum": {
+            "numerator": 1,
+            "denominator": 1
+          },
+          "streams": [
+            {
+              "stream_index": 0,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            }
+          ],
+          "origin_proof_claim": "Only authoring/independent-decoder numeric truth; production audit tested separately."
+        },
+        {
+          "name": "pcm-explicit-full-2ms-with-discard",
+          "raw_correspondence_pressure": false,
+          "observed_minimum": {
+            "numerator": 7603,
+            "denominator": 8000
+          },
+          "streams": [
+            {
+              "stream_index": 0,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 1,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": {
+                "numerator": 126,
+                "denominator": 125
+              },
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 2,
+              "minimum_valid_start": {
+                "numerator": 7603,
+                "denominator": 8000
+              },
+              "maximum_valid_end": {
+                "numerator": 7661,
+                "denominator": 8000
+              },
+              "true_drained_eof": true
+            }
+          ],
+          "origin_proof_claim": "Only authoring/independent-decoder numeric truth; production audit tested separately."
+        },
+        {
+          "name": "pcm-explicit-short-1ms-with-discard",
+          "raw_correspondence_pressure": false,
+          "observed_minimum": {
+            "numerator": 7603,
+            "denominator": 8000
+          },
+          "streams": [
+            {
+              "stream_index": 0,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 1,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": {
+                "numerator": 126,
+                "denominator": 125
+              },
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 2,
+              "minimum_valid_start": {
+                "numerator": 7603,
+                "denominator": 8000
+              },
+              "maximum_valid_end": {
+                "numerator": 7661,
+                "denominator": 8000
+              },
+              "true_drained_eof": true
+            }
+          ],
+          "origin_proof_claim": false
+        },
+        {
+          "name": "pcm-explicit-long-3ms-with-discard",
+          "raw_correspondence_pressure": false,
+          "observed_minimum": {
+            "numerator": 7603,
+            "denominator": 8000
+          },
+          "streams": [
+            {
+              "stream_index": 0,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 1,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": {
+                "numerator": 126,
+                "denominator": 125
+              },
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 2,
+              "minimum_valid_start": {
+                "numerator": 7603,
+                "denominator": 8000
+              },
+              "maximum_valid_end": {
+                "numerator": 7661,
+                "denominator": 8000
+              },
+              "true_drained_eof": true
+            }
+          ],
+          "origin_proof_claim": false
+        }
+      ]
+    },
+    {
+      "configuration": "release",
+      "observation_sha256": "876d95daeabdd85cadffe6e1705efd9191222bb1b1eecc4e9d77b6ed1bcd8842",
+      "cases": [
+        {
+          "name": "two-audio-offsets",
+          "raw_correspondence_pressure": false,
+          "observed_minimum": {
+            "numerator": 19,
+            "denominator": 20
+          },
+          "streams": [
+            {
+              "stream_index": 0,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 1,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": {
+                "numerator": 126,
+                "denominator": 125
+              },
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 2,
+              "minimum_valid_start": {
+                "numerator": 19,
+                "denominator": 20
+              },
+              "maximum_valid_end": {
+                "numerator": 479,
+                "denominator": 500
+              },
+              "true_drained_eof": true
+            }
+          ],
+          "origin_proof_claim": "Only authoring/independent-decoder numeric truth; production audit tested separately."
+        },
+        {
+          "name": "later-earlier-audio",
+          "raw_correspondence_pressure": false,
+          "observed_minimum": {
+            "numerator": 9,
+            "denominator": 10
+          },
+          "streams": [
+            {
+              "stream_index": 0,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 1,
+              "minimum_valid_start": {
+                "numerator": 9,
+                "denominator": 10
+              },
+              "maximum_valid_end": {
+                "numerator": 126,
+                "denominator": 125
+              },
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 2,
+              "minimum_valid_start": {
+                "numerator": 19,
+                "denominator": 20
+              },
+              "maximum_valid_end": {
+                "numerator": 479,
+                "denominator": 500
+              },
+              "true_drained_eof": true
+            }
+          ],
+          "origin_proof_claim": "Only authoring/independent-decoder numeric truth; production audit tested separately."
+        },
+        {
+          "name": "exact-leading-trailing-18",
+          "raw_correspondence_pressure": false,
+          "observed_minimum": {
+            "numerator": 7603,
+            "denominator": 8000
+          },
+          "streams": [
+            {
+              "stream_index": 0,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 1,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": {
+                "numerator": 126,
+                "denominator": 125
+              },
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 2,
+              "minimum_valid_start": {
+                "numerator": 7603,
+                "denominator": 8000
+              },
+              "maximum_valid_end": {
+                "numerator": 7661,
+                "denominator": 8000
+              },
+              "true_drained_eof": true
+            }
+          ],
+          "origin_proof_claim": "Only authoring/independent-decoder numeric truth; production audit tested separately."
+        },
+        {
+          "name": "max-audio-end-before-last-block",
+          "raw_correspondence_pressure": false,
+          "observed_minimum": {
+            "numerator": 9,
+            "denominator": 10
+          },
+          "streams": [
+            {
+              "stream_index": 0,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 1,
+              "minimum_valid_start": {
+                "numerator": 9,
+                "denominator": 10
+              },
+              "maximum_valid_end": {
+                "numerator": 9613,
+                "denominator": 8000
+              },
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 2,
+              "minimum_valid_start": {
+                "numerator": 19,
+                "denominator": 20
+              },
+              "maximum_valid_end": {
+                "numerator": 479,
+                "denominator": 500
+              },
+              "true_drained_eof": true
+            }
+          ],
+          "origin_proof_claim": "Only authoring/independent-decoder numeric truth; production audit tested separately."
+        },
+        {
+          "name": "fully-discarded-audio",
+          "raw_correspondence_pressure": false,
+          "observed_minimum": {
+            "numerator": 1,
+            "denominator": 1
+          },
+          "streams": [
+            {
+              "stream_index": 0,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 1,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": {
+                "numerator": 126,
+                "denominator": 125
+              },
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 2,
+              "minimum_valid_start": null,
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            }
+          ],
+          "origin_proof_claim": "Only authoring/independent-decoder numeric truth; production audit tested separately."
+        },
+        {
+          "name": "empty-audio-track",
+          "raw_correspondence_pressure": false,
+          "observed_minimum": {
+            "numerator": 1,
+            "denominator": 1
+          },
+          "streams": [
+            {
+              "stream_index": 0,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 1,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": {
+                "numerator": 126,
+                "denominator": 125
+              },
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 2,
+              "minimum_valid_start": null,
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            }
+          ],
+          "origin_proof_claim": "Only authoring/independent-decoder numeric truth; production audit tested separately."
+        },
+        {
+          "name": "no-video-tail-duration",
+          "raw_correspondence_pressure": false,
+          "observed_minimum": {
+            "numerator": 19,
+            "denominator": 20
+          },
+          "streams": [
+            {
+              "stream_index": 0,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 1,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": {
+                "numerator": 126,
+                "denominator": 125
+              },
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 2,
+              "minimum_valid_start": {
+                "numerator": 19,
+                "denominator": 20
+              },
+              "maximum_valid_end": {
+                "numerator": 479,
+                "denominator": 500
+              },
+              "true_drained_eof": true
+            }
+          ],
+          "origin_proof_claim": "Only authoring/independent-decoder numeric truth; production audit tested separately."
+        },
+        {
+          "name": "nanosecond-clock-exact-padding",
+          "raw_correspondence_pressure": false,
+          "observed_minimum": {
+            "numerator": 7603,
+            "denominator": 8000
+          },
+          "streams": [
+            {
+              "stream_index": 0,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 1,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": {
+                "numerator": 126,
+                "denominator": 125
+              },
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 2,
+              "minimum_valid_start": {
+                "numerator": 7603,
+                "denominator": 8000
+              },
+              "maximum_valid_end": {
+                "numerator": 7661,
+                "denominator": 8000
+              },
+              "true_drained_eof": true
+            }
+          ],
+          "origin_proof_claim": "Only authoring/independent-decoder numeric truth; production audit tested separately."
+        },
+        {
+          "name": "timestamp-after-block",
+          "raw_correspondence_pressure": true,
+          "observed_minimum": {
+            "numerator": 0,
+            "denominator": 1
+          },
+          "streams": [
+            {
+              "stream_index": 0,
+              "minimum_valid_start": {
+                "numerator": 0,
+                "denominator": 1
+              },
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 1,
+              "minimum_valid_start": {
+                "numerator": 0,
+                "denominator": 1
+              },
+              "maximum_valid_end": {
+                "numerator": 1,
+                "denominator": 500
+              },
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 2,
+              "minimum_valid_start": {
+                "numerator": 0,
+                "denominator": 1
+              },
+              "maximum_valid_end": {
+                "numerator": 1,
+                "denominator": 500
+              },
+              "true_drained_eof": true
+            }
+          ],
+          "origin_proof_claim": false
+        },
+        {
+          "name": "later-earlier-video",
+          "raw_correspondence_pressure": false,
+          "observed_minimum": {
+            "numerator": 9,
+            "denominator": 10
+          },
+          "streams": [
+            {
+              "stream_index": 0,
+              "minimum_valid_start": {
+                "numerator": 9,
+                "denominator": 10
+              },
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 1,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": {
+                "numerator": 126,
+                "denominator": 125
+              },
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 2,
+              "minimum_valid_start": {
+                "numerator": 19,
+                "denominator": 20
+              },
+              "maximum_valid_end": {
+                "numerator": 479,
+                "denominator": 500
+              },
+              "true_drained_eof": true
+            }
+          ],
+          "origin_proof_claim": "Only authoring/independent-decoder numeric truth; production audit tested separately."
+        },
+        {
+          "name": "duplicate-video-and-audio",
+          "raw_correspondence_pressure": false,
+          "observed_minimum": {
+            "numerator": 19,
+            "denominator": 20
+          },
+          "streams": [
+            {
+              "stream_index": 0,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 1,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": {
+                "numerator": 126,
+                "denominator": 125
+              },
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 2,
+              "minimum_valid_start": {
+                "numerator": 19,
+                "denominator": 20
+              },
+              "maximum_valid_end": {
+                "numerator": 479,
+                "denominator": 500
+              },
+              "true_drained_eof": true
+            }
+          ],
+          "origin_proof_claim": "Only authoring/independent-decoder numeric truth; production audit tested separately."
+        },
+        {
+          "name": "video-only",
+          "raw_correspondence_pressure": false,
+          "observed_minimum": {
+            "numerator": 1,
+            "denominator": 1
+          },
+          "streams": [
+            {
+              "stream_index": 0,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            }
+          ],
+          "origin_proof_claim": "Only authoring/independent-decoder numeric truth; production audit tested separately."
+        },
+        {
+          "name": "pcm-explicit-full-2ms-with-discard",
+          "raw_correspondence_pressure": false,
+          "observed_minimum": {
+            "numerator": 7603,
+            "denominator": 8000
+          },
+          "streams": [
+            {
+              "stream_index": 0,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 1,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": {
+                "numerator": 126,
+                "denominator": 125
+              },
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 2,
+              "minimum_valid_start": {
+                "numerator": 7603,
+                "denominator": 8000
+              },
+              "maximum_valid_end": {
+                "numerator": 7661,
+                "denominator": 8000
+              },
+              "true_drained_eof": true
+            }
+          ],
+          "origin_proof_claim": "Only authoring/independent-decoder numeric truth; production audit tested separately."
+        },
+        {
+          "name": "pcm-explicit-short-1ms-with-discard",
+          "raw_correspondence_pressure": false,
+          "observed_minimum": {
+            "numerator": 7603,
+            "denominator": 8000
+          },
+          "streams": [
+            {
+              "stream_index": 0,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 1,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": {
+                "numerator": 126,
+                "denominator": 125
+              },
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 2,
+              "minimum_valid_start": {
+                "numerator": 7603,
+                "denominator": 8000
+              },
+              "maximum_valid_end": {
+                "numerator": 7661,
+                "denominator": 8000
+              },
+              "true_drained_eof": true
+            }
+          ],
+          "origin_proof_claim": false
+        },
+        {
+          "name": "pcm-explicit-long-3ms-with-discard",
+          "raw_correspondence_pressure": false,
+          "observed_minimum": {
+            "numerator": 7603,
+            "denominator": 8000
+          },
+          "streams": [
+            {
+              "stream_index": 0,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": null,
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 1,
+              "minimum_valid_start": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "maximum_valid_end": {
+                "numerator": 126,
+                "denominator": 125
+              },
+              "true_drained_eof": true
+            },
+            {
+              "stream_index": 2,
+              "minimum_valid_start": {
+                "numerator": 7603,
+                "denominator": 8000
+              },
+              "maximum_valid_end": {
+                "numerator": 7661,
+                "denominator": 8000
+              },
+              "true_drained_eof": true
+            }
+          ],
+          "origin_proof_claim": false
+        }
+      ]
+    }
+  ]
+}

@@ -77,7 +77,8 @@ if(ACGV_BUILD_MEDIA)
     add_library(acgv_media STATIC
         src/media/container_bounds.cpp src/media/input.cpp src/media/metadata.cpp
         src/media/probe.cpp src/media/reader.cpp src/media/timeline.cpp src/media/indexed_reader.cpp
-        src/media/frame_locator.cpp src/media/start_evidence.cpp src/media/matroska_timing.cpp)
+        src/media/frame_locator.cpp src/media/start_evidence.cpp src/media/matroska_timing.cpp
+        src/media/timeline_evidence.cpp)
     add_library(acgv::media ALIAS acgv_media)
     target_link_libraries(acgv_media PUBLIC acgv::core PRIVATE acgv::ffmpeg)
     acgv_project_options(acgv_media)
@@ -178,6 +179,15 @@ if(ACGV_BUILD_MEDIA)
         acgv_project_options(acgv_media_end_boundary_tests)
         add_test(NAME media.end_boundary COMMAND acgv_media_end_boundary_tests)
         set_tests_properties(media.end_boundary PROPERTIES LABELS "integration;media" TIMEOUT 30)
+
+        add_executable(acgv_media_timeline_evidence_tests tests/media/timeline_evidence_tests.cpp
+            tests/media/timeline_audit_fixture.cpp tests/media/end_boundary_fixture.cpp
+            tests/media/start_evidence_fixture.cpp tests/media/metadata_fixture.cpp
+            tests/media/adversarial_timeline_fixture.cpp tests/media/timing_policy_fixture.cpp)
+        target_link_libraries(acgv_media_timeline_evidence_tests PRIVATE acgv::media acgv_media_fixtures acgv::ffmpeg)
+        acgv_project_options(acgv_media_timeline_evidence_tests)
+        add_test(NAME media.timeline_evidence COMMAND acgv_media_timeline_evidence_tests)
+        set_tests_properties(media.timeline_evidence PROPERTIES LABELS "integration;media" TIMEOUT 60)
     endif()
     set(ACGV_MEDIA_SCOPE "local-read-only-probe-sequential-cpu-decode-and-indexed-replay")
 else()

@@ -1,0 +1,262 @@
+{
+  "schema_version": 1,
+  "base_commit": "67437c450c6bceb5fd29be58b72e2bc824f4c339",
+  "artifacts": [
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/probe.cpp",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-pcm-duration-probe-source.cpp.txt",
+      "bytes": 1720,
+      "sha256": "69dfd32f187d06ac0c834ae944f02cb667150fd46af1d3a3a29218a2466e0a05"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/verify.py",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-pcm-duration-verifier-source.py.txt",
+      "bytes": 5836,
+      "sha256": "8794bebd207e41a179251f51ae2481d4477168a938cfe93aeefe56a86dbac5c5"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/commands.json",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-pcm-duration-commands.json",
+      "bytes": 3445,
+      "sha256": "3c6625f79ef3fe3c3d656dc3d778b2e5703e6e7e445ebdb00d4a64e20d4a512a"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/verification.json",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-pcm-duration-verification.json",
+      "bytes": 29849,
+      "sha256": "745ee2a749d33ddbcd478814218f308a2ee546a487f0619883e5902f7b9ab55e"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/raw-logs.json",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-pcm-duration-raw-logs.json",
+      "bytes": 36040,
+      "sha256": "5c74b37b29c7d777eeb9e91198bbb28b79ecc7b693f04f99d360428ecc8db8d1"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/manifest.json",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-pcm-duration-manifest.json",
+      "bytes": 9068,
+      "sha256": "a11e2003748907d7e30c6f96b04d35becad53d229c5ae9c5bbd3b33369bea642"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/build-command.json",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-pcm-duration-build-command.json",
+      "bytes": 671,
+      "sha256": "ef0cea7e7b8e408086bf5992f7e99d1a7ea63a6cb2f1c9adb3e189b9c8213cf4"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/initial-build-command.json",
+      "archive": "docs/evidence/logs/p1-timeline-evidence-pcm-duration-initial-build-command.json",
+      "bytes": 657,
+      "sha256": "7c81c7bf51b6b080ad02eb3cf5fb59d3e4060ca6ae4ed45c00b10a29aae87752"
+    }
+  ],
+  "copy_verification": "Every archive is byte-identical to its recorded source.",
+  "embedded_raw_logs": [
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/absent-automatic.stderr.log",
+      "bytes": 180,
+      "sha256": "00f6ea5073e707026a7b60373c4e7591e9d85da38cc7531051bab8b18524d93f"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/absent-automatic.stdout.log",
+      "bytes": 500,
+      "sha256": "d4e1f74a1445cd3ebb9d1cc24b7be18c7beaf5d80aaab62b2e6f997bd6703176"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/absent-manual.stderr.log",
+      "bytes": 180,
+      "sha256": "76e04d5411dd75f2c300acd68ade61fb8507868a1613858fe99123d531a0c461"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/absent-manual.stdout.log",
+      "bytes": 500,
+      "sha256": "d4e1f74a1445cd3ebb9d1cc24b7be18c7beaf5d80aaab62b2e6f997bd6703176"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/build.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/build.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/exact-automatic.stderr.log",
+      "bytes": 180,
+      "sha256": "7fa7c2352d3b5fdeb0f5878289b99f9bf64049fe49052506dee97375df1a7fdd"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/exact-automatic.stdout.log",
+      "bytes": 500,
+      "sha256": "d4e1f74a1445cd3ebb9d1cc24b7be18c7beaf5d80aaab62b2e6f997bd6703176"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/exact-manual.stderr.log",
+      "bytes": 180,
+      "sha256": "0c49d8687cd8def5962313e660435683666e759b8f4a413f2faf536f61b4ab1a"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/exact-manual.stdout.log",
+      "bytes": 500,
+      "sha256": "d4e1f74a1445cd3ebb9d1cc24b7be18c7beaf5d80aaab62b2e6f997bd6703176"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/initial-build.stderr.log",
+      "bytes": 15786,
+      "sha256": "9fe2ab14b528b51f3a102ea65fc0ddd7d3cc7c379423e1ead44f00af46af1830"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/initial-build.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/long-automatic.stderr.log",
+      "bytes": 180,
+      "sha256": "28ac8064e80e02b78593472991771e52fa4bed37e4234f98a857f6a6076887b5"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/long-automatic.stdout.log",
+      "bytes": 500,
+      "sha256": "722174694e7ae57a1467a6e964d2d9ae1a75a72c31988d6a70c2c629dd2f460f"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/long-manual.stderr.log",
+      "bytes": 180,
+      "sha256": "a2a06b79174fc510956470e3ac578c02ffac14bee87e4bc9d7531c901662c908"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/long-manual.stdout.log",
+      "bytes": 500,
+      "sha256": "722174694e7ae57a1467a6e964d2d9ae1a75a72c31988d6a70c2c629dd2f460f"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/padded-full-automatic.stderr.log",
+      "bytes": 180,
+      "sha256": "aacb05291de97fc435027f87bfdb85a5414866ec6576bfe9a8bce198e51e7068"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/padded-full-automatic.stdout.log",
+      "bytes": 446,
+      "sha256": "379f0bcc15d6421d7ff38b613fa0a5897b6ac4c6fb3a0b507135a172ebc7ae36"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/padded-full-manual.stderr.log",
+      "bytes": 180,
+      "sha256": "cf253846016142094cb13f3a26fcf2795ce6989daa476a9501a1405fe52de534"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/padded-full-manual.stdout.log",
+      "bytes": 483,
+      "sha256": "563e47e30d5cfcbcf8d45bbeada04945a517a1047824135818341047a4dffd32"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/padded-seed-write-padded.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/padded-seed-write-padded.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/padded-trimmed-automatic.stderr.log",
+      "bytes": 180,
+      "sha256": "2fa08e2e2a72b12ccfc425960f772449f196613cc21033198ba7d27eccfa2767"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/padded-trimmed-automatic.stdout.log",
+      "bytes": 446,
+      "sha256": "1be4c40ad8707c61c10bd362d6dffaedefd5b2e32516ee7daadfb53f65326c88"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/padded-trimmed-manual.stderr.log",
+      "bytes": 180,
+      "sha256": "e2e937757a5940c8e3cbaa8e17b466176d62fa5228003b3eb2172be25f5410a6"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/padded-trimmed-manual.stdout.log",
+      "bytes": 483,
+      "sha256": "8634cb698dfac8b26c664f4e4e70f3d744294a71291a854f1076d6a0143d1e28"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/plain-seed-write.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/plain-seed-write.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/short-automatic.stderr.log",
+      "bytes": 180,
+      "sha256": "43dcabf248b4eaec3f8295c07e8d3af9d1a4bc3d5c513dda633f026e5b4be32e"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/short-automatic.stdout.log",
+      "bytes": 500,
+      "sha256": "cf2a37a11ec247097f78fab78e417aa0d3ce873142b133549b711598ea3db2a6"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/short-manual.stderr.log",
+      "bytes": 180,
+      "sha256": "3e27a442a9b6c6702f06834451d03a91bc4ca8e7e92e7ccc9ba04a6481c32c4b"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/short-manual.stdout.log",
+      "bytes": 500,
+      "sha256": "cf2a37a11ec247097f78fab78e417aa0d3ce873142b133549b711598ea3db2a6"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/very-long-automatic.stderr.log",
+      "bytes": 180,
+      "sha256": "f8bde528eb348be2941c53e46f6c270df5ce95cb6c40f42117967f194373ba75"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/very-long-automatic.stdout.log",
+      "bytes": 503,
+      "sha256": "0540ad77782c98ec38657e12283b1191fd5953fbcf8c13baf46520cde1997798"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/very-long-manual.stderr.log",
+      "bytes": 180,
+      "sha256": "5027721799cefb4c6f3ac2ca115c615ad6f8449c20a43000205c902c48cfa18e"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/very-long-manual.stdout.log",
+      "bytes": 503,
+      "sha256": "0540ad77782c98ec38657e12283b1191fd5953fbcf8c13baf46520cde1997798"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/zero-automatic.stderr.log",
+      "bytes": 180,
+      "sha256": "e0a328f98c56685d946f3d3c0d80ff03b64b802767c6e43980ae220ab9cd1f25"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/zero-automatic.stdout.log",
+      "bytes": 500,
+      "sha256": "d4e1f74a1445cd3ebb9d1cc24b7be18c7beaf5d80aaab62b2e6f997bd6703176"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/zero-manual.stderr.log",
+      "bytes": 180,
+      "sha256": "3b24b0855957a720a5a1605403b4ea014933a7f56ad3ec8a6daa0690dd8b198c"
+    },
+    {
+      "source": "artifacts/validation/timeline-pcm-duration/zero-manual.stdout.log",
+      "bytes": 500,
+      "sha256": "d4e1f74a1445cd3ebb9d1cc24b7be18c7beaf5d80aaab62b2e6f997bd6703176"
+    }
+  ],
+  "raw_log_verification": "Each embedded utf8 value was encoded back and compared byte-for-byte with the original raw log.",
+  "code_sha256_at_archival": {
+    "tests/media/start_evidence_fixture.cpp": "484a946af489266f86a6a3b21cb1b15315d3f10b18889a6b1a635aee98d743ce",
+    "tests/media/start_evidence_fixture.hpp": "c9f5ca10de6fdd4b2b8ac8886eb2803eb5d724899ae2416195eeb8219506b4d9"
+  }
+}
