@@ -1,7 +1,7 @@
 # 项目开发进度
 
 - 项目：auto-cut-game-video
-- 文档版本：v0.16
+- 文档版本：v0.17
 - 初始化日期：2026-12-08
 - 最近更新：2026-12-09（Asia/Singapore）
 - 任务定义：[ROADMAP.md](ROADMAP.md)
@@ -10,12 +10,12 @@
 
 ## 1. 当前快照
 
-- 当前阶段：P0 文档准备完成；P1 工程基础及媒体验证已按用户指令开始。
+- 当前阶段：P0 文档准备完成；P1 宿主工程保持已验证状态，P2-T01 配置与模板资产工程开始。
 - 授权及基线：用户于 2026-12-08（Asia/Singapore）明确要求将 ROADMAP/PROGRESS 移至 docs、冻结四份文档并开始代码实现；DF-01-2026-12-08 为冻结基线（详见详细设计 §16.1）。冻结前 HEAD：[e3778477](https://github.com/ncut-d1z/auto-cut-game-video/commit/e3778477e12701595101ac14fc5eef7185717848)。首次冻结记录与本次文档迁移在同一提交，不填尚不存在的自指 SHA。
 - 当前实现：P1-T06-S01宿主基准/遥测完成；`acgv_bench probe-decode`复用生产probe/CPU reader，保留原生快照SHA-256、逐次时间/CPU/RAM原始记录、预热/失败/取消与安全输出。五种合成尺寸Release各1+5次全部通过，完整证据见[当前基准记录](evidence/2026-12-09-p1-probe-decode.md)。既有P1-T05-S01～S04成果及更广codec边界保留，Windows11平台条件独立待补。
 - P1～P8 实现/验证完成：0/40（0% 按任务数量）；P0 文档/过程完成 3/3。开始实施不等于任一软件任务完成或 AT 通过。
 - 实际验证宿主：Debian13 x86_64、GCC14.2.0、CMake4.5.1、Ninja1.13.0.git.kitware.jobserver-pipe-1、FFmpeg7.1.5 / OpenCV4.10。当前基准实际CPU基数为9个系统在线逻辑处理器，RAM口径及缺测见证据；不把系统值当容器配额。既有18个固定宿主包恢复记录保留。未取得Windows11/MSVC/SDK/PowerShell或Windows vcpkg pin运行证据，不能替代平台验收。
-- 当前检查点及下一步：开工102352d、实现4bb57dd均已推送回读；固定4bb57dd完成最终矩阵与归档，P1-T06-S01→DONE，S02真实Win11保持BLOCKED。下一可独立任务P2-T01 GameProfile schema/模板资产及校验，开始前按ROADMAP细分，不因平台采证缺口停止已满足工程依赖的工作。继续小增量提交推送并回读核验。
+- 当前检查点及下一步：本地/远端main均为 `c06a563d23cc5beea562c4c48dea0adda8a75bd2`，开工前工作区干净。按ROADMAP §3.3.1登记P2-T01稳定子项；S01严格schema/配置、S02资产及不可变快照推进，S03真实Win11阻塞。先登记并推送，再及时提交可验证代码；四份冻结文档不变。
 - 原始真实录像/模板：尚未指定，OP-01/02/03/08 保留；不阻止 P1/P2 合成工程工作。其他开放项见需求 §11。
 - 实际测试：开启benchmark的完整Debug/Release各21/21，ASan/UBSan19/19；九条configure/build/ctest均exit0，88份C++/CMake输入前后SHA一致。新增benchmark7组1730、fingerprint5组95、metrics4组75检查均通过；五尺寸共30轮、360帧、229资源样本（169 periodic），65份原始结果，独立验真11,590检查通过。CLI实际SIGINT/写入失败等5场景23检查、验真器13种拒绝另列。此前完整呈现审计18/18、18/18、16/16等历史结果保留；LeakSanitizer关闭，第三方共享库未重新插桩，完整AT状态不变。
 
@@ -38,7 +38,7 @@
 |---|---:|---:|---|---|
 | P0 | 3 | 3 | DONE | 四份文档已冻结为 DF-01-2026-12-08，实现授权已记录 |
 | P1 | 6 | 0 | IN_PROGRESS | 18个工程子项为12 DONE、6 BLOCKED、0 IN_PROGRESS；宿主P1-T06-S01完成，真实Win11独立待补 |
-| P2 | 5 | 0 | NOT_STARTED | 未开始，按路线图依赖推进 |
+| P2 | 5 | 0 | IN_PROGRESS | P2-T01-S01开工，S02资产组件并行准备；S03真实Win11条件阻塞 |
 | P3 | 5 | 0 | NOT_STARTED | 未开始，按路线图依赖推进 |
 | P4 | 6 | 0 | NOT_STARTED | 未开始，按路线图依赖推进 |
 | P5 | 5 | 0 | NOT_STARTED | 未开始，按路线图依赖推进 |
@@ -61,7 +61,7 @@
 | P1-T04 | FFmpeg 探测、Unicode 只读路径、解码和帧转换 | IN_PROGRESS | 2026-12-08 | 探测/解码、元数据及[异常输入回归](evidence/2026-12-08-p1-media-robustness.md)在宿主通过；S01～S03完成，S04真实Win11待补；广泛尺寸/性能仍按后续专项验证 |
 | P1-T05 | 统一媒体原点、显示帧索引、seek 和 EOF 边界 | IN_PROGRESS | 2026-12-09 | 从已同步视频末边界基线67437c4继续；受限全普通A/V完整审计、VerifiedPresentationMinimum严格revision采用、PCM有效区间/最大末时刻通过[当前证据](evidence/2026-12-09-p1-timeline-evidence.md)，既有定位/异常/视频尾端回归。S01～S04宿主工程完成，S05真实Win11阻塞；更广codec语义保留后续兼容/导出范围 |
 | P1-T06 | 基础媒体基准与性能遥测 | IN_PROGRESS | 2026-12-09 | 实现4bb57dd；S01宿主基准/遥测、五尺寸Release重复及原始证据完成，S02真实Win11仍BLOCKED；[证据](evidence/2026-12-09-p1-probe-decode.md) |
-| P2-T01 | GameProfile schema、模板资产及校验 | NOT_STARTED | 2026-12-08 | — |
+| P2-T01 | GameProfile schema、模板资产及校验 | IN_PROGRESS | 2026-12-09 | c06a563基线；S01配置/schema开工，S02资产组件并行准备；S03真实Win11待补 |
 | P2-T02 | 源坐标、模板/搜索 ROI、尺度和空间映射 | NOT_STARTED | 2026-12-08 | — |
 | P2-T03 | CPU 模板匹配、有效性检查和试匹配服务 | NOT_STARTED | 2026-12-08 | — |
 | P2-T04 | 缓存/工作区复用、等价分块与 CPU 微基准 | NOT_STARTED | 2026-12-08 | — |
@@ -123,6 +123,16 @@
 
 当前子项为12/18 DONE、6/18 BLOCKED、0/18 IN_PROGRESS；P1-T06两个稳定子项按ROADMAP §3.2.1定义。这些工程子项不改变43项稳定父任务和P1～P8的0/40完成统计，也不关闭Windows11平台门禁。
 
+### 4.2 P2-T01 子项
+
+| 子项 | 状态 | 证据/下一步 |
+|---|---|---|
+| P2-T01-S01 | IN_PROGRESS | 从c06a563开始；严格JSON、typed schema、canonical hash、revision/copy及负向测试；缺省约定见[配置schema](PROFILE_SCHEMA.md) |
+| P2-T01-S02 | NOT_STARTED | 依赖S01；PNG资产组件可并行准备，随后集成安全路径、真实哈希/尺寸和不可变任务快照 |
+| P2-T01-S03 | BLOCKED | 缺真实Windows11/MSVC/SDK/PowerShell渠道；当前宿主运行不替代目标平台证据 |
+
+P2独立统计为0/3 DONE、1/3 IN_PROGRESS、1/3 NOT_STARTED、1/3 BLOCKED；不混入P1的18个子项，也不改变43项稳定父任务口径。
+
 ## 5. 人类决策、阻塞和交接
 
 | ID/来源 | 当前需要的条件 | 影响及解除条件 |
@@ -137,6 +147,8 @@
 这些为当前交接提示，不另建 OP 状态。P1 环境盘点已经启动，工具链/权限/设备以实际探测记录为准；缺失条件只阻塞对应子项，按 ROADMAP §2.2 说明缺口并继续可独立的工程工作。
 
 ## 6. 证据及执行记录
+
+GameProfile开工（2026-12-09，P2-T01）：从本地/远端一致的c06a563继续，四份冻结文件与6996d35基线一致。先锁定未发布schema v1的缺省/来源/数字契约，再并行实现严格JSON、PNG资产和独立测试，集成typed配置、不可变快照与revision/copy。使用既有Debian13/GCC14.2/FFmpeg7.1.5/OpenCV4.10，并按未改动的vcpkg baseline引入nlohmann-json3.12.0；计划Debug/Release/ASan/UBSan实际回归。开工记录不声称新代码已通过，真实Win11独立阻塞。
 
 基础媒体基准收尾（2026-12-09，P1-T06-S01）：代码检查点4bb57dd已推送，远端提交/树/23个改动blob回读一致，本地干净fast-forward。随后固定源码执行最终三配置九条命令全部0；Debug/Release21/21、ASan/UBSan19/19，88输入前后不变，三配置clean-at-configure。最终Release五尺寸每份12帧、1预热+5测量，共360帧、229资源样本；65原始结果及独立11,590检查全部通过，输入/执行文件SHA不变。独立CLI中断与实际写错证明失败留存，生成器和验真器的负向检查另列；[当前证据](evidence/2026-12-09-p1-probe-decode.md)附原始记录和限制。S01→DONE，S02 Win11仍BLOCKED；四冻结文件与6996d35逐字节不变。
 
@@ -221,8 +233,8 @@
 
 ## 7. 本轮交接结论
 
-P0文档冻结/迁移已完成，P1-T04宿主媒体工程保持通过。本次在已推送67437c4基础上，补齐受限全普通A/V完整呈现审计、VerifiedPresentationMinimum严格revision采用，以及精确PCM有效区间/最大排除末时刻；结合既有定位、真实异常、视频尾端和Unknown/Unsupported规则，P1-T05-S04宿主工程完成。本检查点由当前Git及同提交证据定位，继续逐增量及时同步并远端回读。
+P1宿主基础媒体、时间线审计及probe-decode基准已有独立证据，最新完整检查点c06a563已推送并回读；P1子项为12 DONE、6 BLOCKED。当前继续P2-T01，按新定义的S01/S02推进严格GameProfile schema、PNG资产、来源关联、不可变快照及复制隔离；先完成合法草稿与任务级检查的区分，不把后续ROI映射、匹配或GUI标为已实现。
 
-下一可执行工作是P1-T06基础媒体基准与性能遥测。按ROADMAP §2.1在开工时细分可独立宿主工程和Win11条件，先记录实际probe/decode工作、耗时/CPU/RAM；长录像、其他尺寸与定位成本按真实输入补测，不把小夹具回归当性能声明。当前元数据/首呈现/完整minimum/视频尾端各有独立证据范围，未知时间不能由普通EOF、公开DTO、duration/FPS提示升级。MP4/AAC/Opus及复杂priming继续按兼容/导出支持矩阵补证，有状态预览由后续预览实现负责。
+本轮开工先登记基线和缺省规则，再执行独立负向用例及完整宿主Debug/Release/ASan回归，按用户授权及时提交推送并远端核验。所有新结果以本轮实际证据为准，历史21/21、21/21、19/19不冒充新代码结果。
 
-无需重做冻结或再次询问开工。Windows11原生/固定vcpkg仍缺实际验证渠道，P1-T05-S05及相关平台子项保持BLOCKED；父P1-T05仍IN_PROGRESS。当前16子项为11 DONE、5 BLOCKED，尚未新增P1-T06子项；P1～P8父任务仍0/40，四份冻结规范、43项稳定父任务及完整AT/OP口径不变，不能据此宣称完整剪辑软件已完成或可发布。
+真实Windows11/MSVC/vcpkg验证渠道仍缺，P2-T01-S03及既有平台子项保持BLOCKED；P1～P8父任务仍0/40。四份冻结规范、43项稳定父任务及完整AT/OP口径不变，无需再次请求冻结或实现授权。

@@ -68,7 +68,7 @@ DEC-13/14 登记广泛分辨率兼容和默认 BALANCED，DEC-15 登记 Windows 
 
 上一完整呈现审计检查点，完整媒体配置Debug/Release各18/18项CTest通过；ASan/UBSan通过16/16项（core两项、media十四项，关闭bootstrap与依赖smoke）。九条configure/build/ctest命令均退出0，75份源码/构建输入前后一致；新增 `media.timeline_evidence` 十组346检查及全部既有测试在三配置通过。此前 `media.end_boundary` 也是十组346，二者为不同测试套件。LeakSanitizer关闭未验证，宿主第三方共享库未重新插桩；视频末边界17/17、17/17、15/15及更早结果保留为历史证据。
 
-P1-T05-S04已完成其宿主工程合同：在明确支持范围内证明共同minimum、视频/PCM边界，保留真实时间异常及delay限制，并提供已验证定位或从头回放。16个工程子项现为11项DONE、5项BLOCKED；父P1-T05仍为 `IN_PROGRESS`，S05真实Windows11验证仍阻塞，43项稳定父任务口径不变。下一可执行工作是P1-T06基础媒体基准与性能遥测，按路线图规则细分宿主工程及Win11采证条件；更广codec/容器支持与导出验收继续按后续任务补齐。
+P1-T05-S04与P1-T06-S01已完成各自宿主工程合同，证据范围分别见完整呈现审计与probe-decode基准记录。P1的18个工程子项为12 DONE、6 BLOCKED；当前已开始P2-T01配置及模板资产工程，细分及状态见[ROADMAP](docs/ROADMAP.md)与[PROGRESS](docs/PROGRESS.md)。真实Windows11条件仍独立阻塞，43项稳定父任务口径不变；更广codec、匹配和导出验收继续按后续任务补齐。
 
 实际测试环境为 Linux/GCC。既有 `collectStartEvidence` 保留 FFmpeg 解码观察的诊断用途，精确样本运算不会恢复解复用时已丢失的原生精度：真实 CodecDelay 1ns/10000ns 可被量化成零，±1ns padding可变成零样本，±354167ns可变成17样本。新只读句柄的资格检查拒绝这些采用请求；±375000ns在48kHz下精确对应18样本，属于受限正例。超大整数 padding 的32位截断压力输入单独标为不受支持的结构测试，不作为合法 priming 支持声明。
 
