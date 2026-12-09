@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <filesystem>
 #include <optional>
@@ -38,10 +39,19 @@ struct Fixture {
     bool observedPacketReordering;
 };
 
+struct FixtureAuthoringLimits {
+    // The usual tiny integration-fixture limits remain the default. A caller
+    // can explicitly opt into the benchmark envelope, bounded by the fixed
+    // implementation ceilings of 4096 pixels per axis and 16 frames.
+    std::int32_t maxDimension{512};
+    std::size_t maxFrames{16};
+};
+
 // Test-only encoder/muxer. Uses FFmpeg C API and custom local Unicode IO;
 // never invokes ffmpeg.exe or opens a network protocol.
 [[nodiscard]] Fixture writeFixture(const std::filesystem::path& path,
-                                   const FixtureSpec& specification = {});
+                                   const FixtureSpec& specification = {},
+                                   FixtureAuthoringLimits limits = {});
 
 // RGB bytes are defined independently of the decoding/conversion code.
 [[nodiscard]] std::uint8_t expectedBgrByte(std::size_t frameIndex,

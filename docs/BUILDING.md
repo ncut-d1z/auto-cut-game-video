@@ -218,6 +218,12 @@ PCM用原生精确整数DiscardPadding与decoder manual-skip字段交叉核对�
 
 生产 `media.timeline_evidence` 为十组346检查，完整Debug/Release各18/18、ASan/UBSan16/16三配置通过，九条命令退出0，75份源码/构建输入保持一致；实际命令和限制见[呈现审计证据](evidence/2026-12-09-p1-timeline-evidence.md)。S04宿主工程子项已DONE，当前11/16工程子项DONE、5/16BLOCKED；父任务和Windows11平台门禁仍待真实原生证据。此结论保留已声明的显式Unsupported/Unknown范围，不等于广泛格式、音频播放、精确导出或完整软件验收。
 
+### 5.7 基础媒体基准与性能遥测
+
+在媒体 preset 的 configure 命令追加 `-DACGV_BUILD_BENCHMARK=ON`，即可构建 `acgv_bench probe-decode`。它复用生产探测/顺序CPU解码，输出每轮时间、CPU/RAM原始资源序列、输入SHA-256、构建census和失败记录。`BUILD_TESTING=ON` 同时提供五尺寸的本地C++合成生成器与相关CTest。原有不启用该选项的构建范围保留。
+
+完整的Windows候选命令、可用宿主命令、默认一次预热/五次测量、200ms采样、独立验真和缺测/缓存/生命周期峰值口径见 [BENCHMARK.md](BENCHMARK.md)。原生Windows运行仍须按§2记录真实OS/MSVC/SDK，不能由Linux结果替代。
+
 ## 6. 记录与故障定位
 
 每次共享验证至少记录：代码提交及工作区是否干净、OS/架构、编译器/SDK/CMake/Ninja 版本、preset、执行命令/退出码、CTest 的实际通过/失败/跳过数、原始日志位置及限制。Windows 11 必需运行证据缺失时，任务保持未完成，补充主机结果单列。

@@ -146,12 +146,21 @@ std::uint8_t expectedMpegLuma(std::size_t index) noexcept {
     return static_cast<std::uint8_t>(24U + index * 12U);
 }
 
-Fixture writeFixture(const std::filesystem::path& path, const FixtureSpec& spec) {
+Fixture writeFixture(const std::filesystem::path& path, const FixtureSpec& spec, FixtureAuthoringLimits limits) {
     require(!std::filesystem::exists(path), "Refusing to overwrite an existing fixture.");
-    require(spec.width > 0 && spec.height > 0 && spec.width <= 512 && spec.height <= 512,
-            "Fixture dimensions are outside the small synthetic test range.");
-    require(!spec.ptsMs.empty() && spec.ptsMs.size() <= 16 && spec.lastDurationMs > 0,
-            "Fixture needs 1..16 frames and a positive final duration.");
+    require(limits.maxDimension > 0 && limits.maxDimension <= 4096 && limits.maxFrames > 0 && limits.maxFrames <= 16,
+            "Fixture authoring limits exceed the fixed 4096-pixel/16-frame envelope.");
+    require(spec.width > 0 && spec.height > 0 && spec.width <= limits.maxDimension && spec.height <= limits.maxDimension,
+            "Fixture dimensions are outside the explicitly selected synthetic authoring range.");
+    require(!spec.ptsMs.empty() && spec.ptsMs.size() <= limits.maxFrames && spec.lastDurationMs > 0,
+            "Fixture frame count or final duration exceeds the selected authoring limits.");
+    // BGR0 uses four bytes per pixel. The fixed 4096 envelope keeps width*4,
+    // every x*4 row access and the complete raster below signed-int limits;
+    // perform the raster check in uint64 before FFmpeg receives these values.
+    const auto rasterBytes = static_cast<std::uint64_t>(spec.width)
+        * static_cast<std::uint64_t>(spec.height) * 4U;
+    require(rasterBytes <= static_cast<std::uint64_t>(std::numeric_limits<std::int32_t>::max()),
+            "Fixture raster exceeds the supported signed-int allocation envelope.");
     require(spec.sampleAspectRatioNum > 0 && spec.sampleAspectRatioDen > 0,
             "Fixture sample aspect ratio must be positive.");
     require(spec.gopSize > 0 && spec.gopSize <= 300, "Fixture GOP size must be in 1..300.");

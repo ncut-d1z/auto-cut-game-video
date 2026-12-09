@@ -15,6 +15,7 @@
 | [代码实现路线图 ROADMAP.md](docs/ROADMAP.md) | P0～P8 的 AI Agent 任务分解、依赖、完成条件、阶段门及执行/交接规则 |
 | [项目进度 PROGRESS.md](docs/PROGRESS.md) | 唯一实施任务状态台账、证据引用、当前任务、人类决策和交接记录 |
 | [构建与验证](docs/BUILDING.md) | Windows 11 环境盘点、Debug/Release presets、补充宿主测试命令 |
+| [媒体基准与性能遥测](docs/BENCHMARK.md) | probe-decode 命令、五尺寸合成输入、原始采样、统计口径及缺测说明 |
 | [依赖清单](docs/DEPENDENCIES.md) | 固定 vcpkg 基线、CPU 媒体库 features 及依赖 smoke 范围 |
 
 ## 技术路线
@@ -38,6 +39,8 @@ DEC-13/14 登记广泛分辨率兼容和默认 BALANCED，DEC-15 登记 Windows 
 当前处于首批代码实现阶段，尚无经过完整 Windows 11 验收的可发布应用；未提供实测性能或完整兼容性结论。
 
 ## 首批代码
+
+新增 `acgv_bench probe-decode` 基准入口、进程CPU/RAM原始采样、绑定原生只读文件快照的SHA-256以及五尺寸合成生成器；用法与度量边界见 [BENCHMARK.md](docs/BENCHMARK.md)。P1-T06的最终重复矩阵和状态以PROGRESS为准，历史测试记录与新基准结果分开保留。
 
 - `acgv_core`：带类型的稳定 ID、错误与 Result、受检整数运算、精确有理数时间比较/换算、半开帧区间、可选 PTS/帧身份、取消与 RAII。
 - `acgv_bootstrap --version / --self-check`：只验证工程启动与真实 core API；尚未实现最终 Win32 GUI 或视频工作流。

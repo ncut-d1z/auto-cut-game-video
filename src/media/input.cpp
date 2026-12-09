@@ -3,12 +3,15 @@
 
 #include "acgv/core/cancellation.hpp"
 #include "acgv/core/resource.hpp"
+#include "acgv/media/source_fingerprint.hpp"
 
 extern "C" {
 #include <libavutil/error.h>
 #include <libavutil/mem.h>
+#include <libavutil/sha.h>
 }
 
+#include <algorithm>
 #include <array>
 #include <bit>
 #include <cerrno>
@@ -189,12 +192,12 @@ std::int64_t tellFile(std::FILE* file) noexcept { return static_cast<std::int64_
 #endif
 
 
-} // namespace
-
-Status verifySourceSnapshot(const MediaInfo& expected) {
+Result<FileSnapshot> savedSnapshot(const MediaInfo& expected) {
     if (expected.sourcePath.empty() || !expected.sourcePath.is_absolute()
+        || expected.sourcePath.native().find(std::filesystem::path::value_type{})
+            != std::filesystem::path::string_type::npos
         || !expected.fileIdentity || !expected.lastModified) {
-        return makeError(ErrorCode::InvalidArgument, "A complete native source snapshot is required for indexed replay.");
+        return makeError(ErrorCode::InvalidArgument, "A complete native source snapshot is required.");
     }
     FileSnapshot saved{expected.fileSize, expected.fileIdentity->volumeOrDevice,
         expected.fileIdentity->fileIndexOrInode, 0, 0};
@@ -205,7 +208,6 @@ Status verifySourceSnapshot(const MediaInfo& expected) {
     }
     saved.modifiedHigh = modified->ticks100nsSince1601 >> 32U;
     saved.modifiedLow = modified->ticks100nsSince1601 & 0xffffffffULL;
-    const bool local = localDiskPath(expected.sourcePath.native());
 #else
     const auto* modified = std::get_if<UnixFileModificationTime>(&*expected.lastModified);
     if (expected.fileIdentity->kind != FileIdentityKind::PosixDeviceInode || modified == nullptr
@@ -214,10 +216,27 @@ Status verifySourceSnapshot(const MediaInfo& expected) {
     }
     saved.modifiedHigh = static_cast<std::uint64_t>(modified->secondsSince1970);
     saved.modifiedLow = modified->nanoseconds;
-    constexpr bool local = true;
 #endif
+    return saved;
+}
+
+bool localSnapshotPath(const std::filesystem::path& path) noexcept {
+#ifdef _WIN32
+    return localDiskPath(path.native());
+#else
+    static_cast<void>(path);
+    return true;
+#endif
+}
+
+} // namespace
+
+Status verifySourceSnapshot(const MediaInfo& expected) {
+    auto restored = savedSnapshot(expected);
+    if (const auto* error = errorIf(restored)) return *error;
+    const auto saved = std::get<FileSnapshot>(restored);
     FileSnapshot current;
-    if (!local || !snapshotPath(expected.sourcePath, current) || current != saved) {
+    if (!localSnapshotPath(expected.sourcePath) || !snapshotPath(expected.sourcePath, current) || current != saved) {
         auto error = makeError(ErrorCode::Conflict,
             "SourceChanged: the indexed source identity, size, or modification time changed or cannot be revalidated.");
         error.sourceId = expected.sourceId.value();
@@ -225,6 +244,77 @@ Status verifySourceSnapshot(const MediaInfo& expected) {
         return error;
     }
     return success();
+}
+
+Result<std::string> fingerprintSourceSnapshot(const MediaInfo& expected, std::stop_token stop) {
+    try {
+        const auto failure = [&expected](ErrorCode code, const char* message) {
+            auto error = makeError(code, message);
+            error.sourceId = expected.sourceId.value();
+            error.fieldPath = "source.snapshot";
+            return error;
+        };
+        const auto cancelled = [&] {
+            return failure(ErrorCode::Cancelled, "Source fingerprinting cancelled.");
+        };
+        const auto changed = [&] {
+            return failure(ErrorCode::Conflict,
+                "SourceChanged: fingerprint input identity, size, or modification time changed or cannot be revalidated.");
+        };
+        if (stop.stop_requested()) return cancelled();
+        auto restored = savedSnapshot(expected);
+        if (const auto* error = errorIf(restored)) return *error;
+        const auto saved = std::get<FileSnapshot>(restored);
+        FileSnapshot before;
+        if (!localSnapshotPath(expected.sourcePath) || !snapshotPath(expected.sourcePath, before)
+            || before != saved) return changed();
+
+        // In particular, the POSIX opener is nonblocking until fstat has
+        // established that this is a regular file. The Windows opener checks
+        // the final handle path and denies concurrent write/delete sharing.
+        auto file = openReadOnly(expected.sourcePath);
+        if (!file) return failure(ErrorCode::IoError, "Cannot reopen the source snapshot read-only for fingerprinting.");
+        const auto unchanged = [&] {
+            FileSnapshot handleState{}, pathState{};
+            return snapshotFile(file.get(), handleState) && handleState == saved
+                && snapshotPath(expected.sourcePath, pathState) && pathState == saved;
+        };
+        if (!unchanged()) return changed();
+        if (stop.stop_requested()) return cancelled();
+
+        const auto freeHash = [](AVSHA* hash) { av_free(hash); };
+        std::unique_ptr<AVSHA, decltype(freeHash)> hash{av_sha_alloc(), freeHash};
+        if (!hash) return failure(ErrorCode::ResourceExhausted, "Cannot allocate the source SHA-256 context.");
+        if (av_sha_init(hash.get(), 256) != 0)
+            return failure(ErrorCode::InternalError, "Source SHA-256 initialization failed.");
+        std::array<std::uint8_t, 65536> buffer{};
+        auto remaining = saved.size;
+        while (remaining != 0) {
+            if (stop.stop_requested()) return cancelled();
+            const auto wanted = static_cast<std::size_t>(std::min<std::uint64_t>(remaining, buffer.size()));
+            const auto read = std::fread(buffer.data(), 1, wanted, file.get());
+            if (stop.stop_requested()) return cancelled();
+            if (!unchanged()) return changed();
+            if (read != wanted || std::ferror(file.get()) != 0)
+                return failure(ErrorCode::IoError, "Cannot read all bytes of the source snapshot for SHA-256.");
+            av_sha_update(hash.get(), buffer.data(), read);
+            remaining -= static_cast<std::uint64_t>(read);
+        }
+        if (stop.stop_requested()) return cancelled();
+        if (!unchanged()) return changed();
+        std::array<std::uint8_t, 32> digest{};
+        av_sha_final(hash.get(), digest.data());
+        constexpr char hex[] = "0123456789abcdef";
+        std::string result;
+        result.reserve(64);
+        for (const auto byte : digest) {
+            result.push_back(hex[byte >> 4U]);
+            result.push_back(hex[byte & 15U]);
+        }
+        return result;
+    } catch (const std::bad_alloc&) {
+        return makeError(ErrorCode::ResourceExhausted, "Allocation failed while fingerprinting the source snapshot.");
+    }
 }
 
 Error ffmpegError(ErrorCode code, const char* operation, int result) {
@@ -553,3 +643,11 @@ Result<MatroskaTimelineReport> InputSession::timelineBlocks(const MatroskaTimeli
 }
 
 } // namespace acgv::media::detail
+
+namespace acgv::media {
+
+Result<std::string> sha256SourceSnapshot(const MediaInfo& expected, std::stop_token stop) {
+    return detail::fingerprintSourceSnapshot(expected, stop);
+}
+
+} // namespace acgv::media
