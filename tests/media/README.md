@@ -1,5 +1,12 @@
 # Synthetic media integration tests
 
+## 当前新增：源指纹与基础基准（2026-12-09）
+
+`media.source_fingerprint` 5组95检查覆盖原生句柄绑定SHA-256、已知答案、真实文件替换/修改、FIFO/设备及取消。生产快照与只读打开规则共享，输入不修改。
+
+启用 `ACGV_BUILD_BENCHMARK=ON` 后追加 `diagnostics.process_metrics`（4组75检查）和 `benchmark.probe_decode`（7组1730检查）；固定代码4bb57dd的完整Debug/Release各21/21、ASan/UBSan19/19通过。五尺寸作者仅显式扩展到4096像素/16帧，原小夹具默认仍512像素/16帧；Release实际1+5重复、原始采样及独立验真见 [基准证据](../../docs/evidence/2026-12-09-p1-probe-decode.md)。历史章节中的测试数量按对应检查点保留，不与当前计数混淆。
+
+
 Most playable fixtures are authored with the FFmpeg C API. The PCM native-timing
 fixtures directly author finite EBML/PCM structures. The video-end and complete
 presentation-audit fixtures

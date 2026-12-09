@@ -36,11 +36,11 @@ DEC-13/14 登记广泛分辨率兼容和默认 BALANCED，DEC-15 登记 Windows 
 
 文档覆盖 15 项 DEC、26 项有效 FR（FR-15 保留为撤销项）及 17 项 NFR。实施计划含 43 项稳定父任务（P1～P8 为 40 项实现/验证任务）；实际任务进度以 PROGRESS 为准，任务定义以 ROADMAP 为准。统一追踪和验收清单位于需求文档 §12；8 项开放问题及阻塞阶段位于 §11。首个工程增量已建立 C++20 core、诊断入口、单元测试、CMake presets 及 Windows 11 环境采集脚本。实际构建与测试结果见 [PROGRESS.md](docs/PROGRESS.md)，软件全项验收仍以需求 §12 为准。目标游戏及真实录像尚未指定，识别阈值、边界语义、准确率和加速性能均需验证。初始媒体依赖清单已固定，实际 Win11 依赖构建、项目许可证及分发验证尚待完成。
 
-当前处于首批代码实现阶段，尚无经过完整 Windows 11 验收的可发布应用；未提供实测性能或完整兼容性结论。
+当前处于首批代码实现阶段，尚无经过完整 Windows 11 验收的可发布应用；已有受限合成probe/decode实测，真实游戏、完整兼容性和质量/性能验收仍待完成。
 
 ## 首批代码
 
-新增 `acgv_bench probe-decode` 基准入口、进程CPU/RAM原始采样、绑定原生只读文件快照的SHA-256以及五尺寸合成生成器；用法与度量边界见 [BENCHMARK.md](docs/BENCHMARK.md)。P1-T06的最终重复矩阵和状态以PROGRESS为准，历史测试记录与新基准结果分开保留。
+新增 `acgv_bench probe-decode` 基准入口、进程CPU/RAM原始采样、绑定原生只读文件快照的SHA-256以及五尺寸合成生成器；用法与度量边界见 [BENCHMARK.md](docs/BENCHMARK.md)。P1-T06-S01宿主子项已完成：Debug/Release21/21、ASan/UBSan19/19，五尺寸Release各1+5次、65份原始结果及11,590项独立检查通过；[当前基准证据](docs/evidence/2026-12-09-p1-probe-decode.md)保留全部实际口径和限制。真实Win11独立待补。
 
 - `acgv_core`：带类型的稳定 ID、错误与 Result、受检整数运算、精确有理数时间比较/换算、半开帧区间、可选 PTS/帧身份、取消与 RAII。
 - `acgv_bootstrap --version / --self-check`：只验证工程启动与真实 core API；尚未实现最终 Win32 GUI 或视频工作流。
@@ -66,7 +66,7 @@ DEC-13/14 登记广泛分辨率兼容和默认 BALANCED，DEC-15 登记 Windows 
 - PCM完整样本区间：保留raw PTS、样本offset/rate和原生Block位置，精确计算leading/trailing丢弃后的有效起止；全丢弃Block不贡献起点/尾端，空流必须真EOF。每流最大有效排除末时刻可来自较早的物理Block。若声明 `BlockDuration`，它必须等于包含padding在内的完整解码样本时长；96samples/48kHz的2ms正例与1/3ms冲突反例分开验证。`audioIntervalsNotOrdered` 表示未满足“按时间顺序、互不相交”的区间条件，不能单独解释成实际重叠。
 - `revisedFromTimelineEvidence` / `reopenWithAuditedOrigin`：只接受真实不可伪造的完整审计句柄，重新核对文件快照、全流集合、raw时间及精确样本操作数，以严格新revision采用 `VerifiedPresentationMinimum` / `CompletePresentations`，重新创建独立reader和空索引。该状态只证明支持范围内全部有效呈现的最小值；重复/逆序告警、视频尾端审计和导出条件继续独立判断。修改公开报告副本不能修改证据，旧FrameKey不能进入新索引。
 
-本次完整呈现审计检查点，完整媒体配置Debug/Release各18/18项CTest通过；ASan/UBSan通过16/16项（core两项、media十四项，关闭bootstrap与依赖smoke）。九条configure/build/ctest命令均退出0，75份源码/构建输入前后一致；新增 `media.timeline_evidence` 十组346检查及全部既有测试在三配置通过。此前 `media.end_boundary` 也是十组346，二者为不同测试套件。LeakSanitizer关闭未验证，宿主第三方共享库未重新插桩；视频末边界17/17、17/17、15/15及更早结果保留为历史证据。
+上一完整呈现审计检查点，完整媒体配置Debug/Release各18/18项CTest通过；ASan/UBSan通过16/16项（core两项、media十四项，关闭bootstrap与依赖smoke）。九条configure/build/ctest命令均退出0，75份源码/构建输入前后一致；新增 `media.timeline_evidence` 十组346检查及全部既有测试在三配置通过。此前 `media.end_boundary` 也是十组346，二者为不同测试套件。LeakSanitizer关闭未验证，宿主第三方共享库未重新插桩；视频末边界17/17、17/17、15/15及更早结果保留为历史证据。
 
 P1-T05-S04已完成其宿主工程合同：在明确支持范围内证明共同minimum、视频/PCM边界，保留真实时间异常及delay限制，并提供已验证定位或从头回放。16个工程子项现为11项DONE、5项BLOCKED；父P1-T05仍为 `IN_PROGRESS`，S05真实Windows11验证仍阻塞，43项稳定父任务口径不变。下一可执行工作是P1-T06基础媒体基准与性能遥测，按路线图规则细分宿主工程及Win11采证条件；更广codec/容器支持与导出验收继续按后续任务补齐。
 

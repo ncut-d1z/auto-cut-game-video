@@ -1,0 +1,317 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-09",
+  "timezone": "Asia/Singapore",
+  "task": "P1-T06-S01",
+  "codeCommit": "4bb57ddc38eb20790dd7abafd8282bfd0a36f688",
+  "codeSourceCensusSha256": "f52efcf23439a935df1f3e5fca0532810dbd7f1ec114e59cfaf6e932b1a1a635",
+  "sourceInputs": 88,
+  "sourceInputsUnchanged": true,
+  "buildState": "clean-at-configure",
+  "buildTests": {
+    "Debug": {
+      "passed": 21,
+      "failed": 0
+    },
+    "Release": {
+      "passed": 21,
+      "failed": 0
+    },
+    "ASanUBSan": {
+      "passed": 19,
+      "failed": 0,
+      "leakSanitizer": false,
+      "externalSharedLibrariesInstrumented": false
+    }
+  },
+  "newSuites": {
+    "benchmark.probe_decode": {
+      "groups": 7,
+      "checks": 1730
+    },
+    "diagnostics.process_metrics": {
+      "groups": 4,
+      "checks": 75
+    },
+    "media.source_fingerprint": {
+      "groups": 5,
+      "checks": 95
+    }
+  },
+  "matrix": [
+    {
+      "fixtureId": "R02",
+      "width": 1280,
+      "height": 720,
+      "framesPerRun": 12,
+      "warmupRuns": 1,
+      "measuredRuns": 5,
+      "wallSeconds": {
+        "count": 5,
+        "min": 0.326547056,
+        "median": 0.331005961,
+        "max": 0.591291249,
+        "p95": 0.591291249
+      },
+      "cpuSeconds": {
+        "count": 5,
+        "min": 0.326995,
+        "median": 0.331422,
+        "max": 0.600165,
+        "p95": 0.600165
+      },
+      "decodeAndConvertSeconds": {
+        "count": 5,
+        "min": 0.279813299,
+        "median": 0.282956806,
+        "max": 0.536318773,
+        "p95": 0.536318773
+      },
+      "maximumMeasuredSampledWorkingSetBytes": "31182848",
+      "sourceSha256": "8f5c9b9e3831656f420945f13b53516ce6024a227750a2b552ae574f800ac15f",
+      "sourceBytes": "6740705",
+      "allRunsSuccess": true,
+      "sourceUnchanged": true
+    },
+    {
+      "fixtureId": "R05",
+      "width": 1920,
+      "height": 1080,
+      "framesPerRun": 12,
+      "warmupRuns": 1,
+      "measuredRuns": 5,
+      "wallSeconds": {
+        "count": 5,
+        "min": 0.727091587,
+        "median": 0.755403653,
+        "max": 1.009593395,
+        "p95": 1.009593395
+      },
+      "cpuSeconds": {
+        "count": 5,
+        "min": 0.728226,
+        "median": 0.756521,
+        "max": 1.003887,
+        "p95": 1.003887
+      },
+      "decodeAndConvertSeconds": {
+        "count": 5,
+        "min": 0.622083165,
+        "median": 0.63079268,
+        "max": 0.901454938,
+        "p95": 0.901454938
+      },
+      "maximumMeasuredSampledWorkingSetBytes": "45899776",
+      "sourceSha256": "8224634b0bfdce70808f3f483f4c51d840094034b2d221c723090035ce6747a9",
+      "sourceBytes": "15232441",
+      "allRunsSuccess": true,
+      "sourceUnchanged": true
+    },
+    {
+      "fixtureId": "R07",
+      "width": 2560,
+      "height": 1440,
+      "framesPerRun": 12,
+      "warmupRuns": 1,
+      "measuredRuns": 5,
+      "wallSeconds": {
+        "count": 5,
+        "min": 1.326629652,
+        "median": 1.476251772,
+        "max": 1.5454016,
+        "p95": 1.5454016
+      },
+      "cpuSeconds": {
+        "count": 5,
+        "min": 1.328645,
+        "median": 1.48653,
+        "max": 1.544724,
+        "p95": 1.544724
+      },
+      "decodeAndConvertSeconds": {
+        "count": 5,
+        "min": 1.140931058,
+        "median": 1.291320582,
+        "max": 1.338641487,
+        "p95": 1.338641487
+      },
+      "maximumMeasuredSampledWorkingSetBytes": "67325952",
+      "sourceSha256": "fb6a51215a6f116db8b7d488fad839ac87d8a89bf4dea0742a97f69645ee3c6c",
+      "sourceBytes": "27007533",
+      "allRunsSuccess": true,
+      "sourceUnchanged": true
+    },
+    {
+      "fixtureId": "R10",
+      "width": 3840,
+      "height": 2160,
+      "framesPerRun": 12,
+      "warmupRuns": 1,
+      "measuredRuns": 5,
+      "wallSeconds": {
+        "count": 5,
+        "min": 3.179465276,
+        "median": 3.378676202,
+        "max": 3.397251007,
+        "p95": 3.397251007
+      },
+      "cpuSeconds": {
+        "count": 5,
+        "min": 3.171206,
+        "median": 3.359541,
+        "max": 3.400798,
+        "p95": 3.400798
+      },
+      "decodeAndConvertSeconds": {
+        "count": 5,
+        "min": 2.752179604,
+        "median": 2.902501176,
+        "max": 2.950755373,
+        "p95": 2.950755373
+      },
+      "maximumMeasuredSampledWorkingSetBytes": "116330496",
+      "sourceSha256": "3e26143ea9293d6540841cb1741e13bb384639ef74f13738fc1ac71c02d4a25a",
+      "sourceBytes": "60717562",
+      "allRunsSuccess": true,
+      "sourceUnchanged": true
+    },
+    {
+      "fixtureId": "R14",
+      "width": 1001,
+      "height": 777,
+      "framesPerRun": 12,
+      "warmupRuns": 1,
+      "measuredRuns": 5,
+      "wallSeconds": {
+        "count": 5,
+        "min": 0.290435627,
+        "median": 0.291723647,
+        "max": 0.316784947,
+        "p95": 0.316784947
+      },
+      "cpuSeconds": {
+        "count": 5,
+        "min": 0.290943,
+        "median": 0.29217,
+        "max": 0.317237,
+        "p95": 0.317237
+      },
+      "decodeAndConvertSeconds": {
+        "count": 5,
+        "min": 0.249338566,
+        "median": 0.250077112,
+        "max": 0.275219243,
+        "p95": 0.275219243
+      },
+      "maximumMeasuredSampledWorkingSetBytes": "29499392",
+      "sourceSha256": "7aa239ff288ac01ff79f99b779a8cbdd2b734e4d77323cb6e27229af309063f3",
+      "sourceBytes": "5704405",
+      "allRunsSuccess": true,
+      "sourceUnchanged": true
+    }
+  ],
+  "totals": {
+    "batches": 5,
+    "runs": 30,
+    "warmupRuns": 5,
+    "measuredRuns": 25,
+    "decodedFramesIncludingWarmup": 360,
+    "decodedFramesMeasured": 300,
+    "resourceSamples": 229,
+    "periodicResourceSamples": 169,
+    "rawResultFiles": 65,
+    "independentChecks": 11590
+  },
+  "environment": {
+    "osName": "Linux",
+    "osVersion": "6.18.64 #1 SMP Fri Nov 20 00:21:14 UTC 2026",
+    "architecture": "x86_64",
+    "cpuModel": "First /proc/cpuinfo model name: AMD EPYC 9V74 80-Core Processor",
+    "logicalProcessors": 9,
+    "processorBasis": "sysconf(_SC_NPROCESSORS_ONLN): online logical system processors; not process affinity or cgroup CPU quotas.",
+    "totalPhysicalMemoryBytes": "10451402752",
+    "resourceMethod": "getrusage(RUSAGE_SELF): all process threads, cumulative user/kernel microseconds converted to ns; ru_maxrss KiB converted to bytes is a process-lifetime peak. /proc/self/statm resident pages times sysconf(_SC_PAGESIZE) is approximate kernel RSS. Private committed bytes unavailable. sysconf physical pages gives system RAM, not cgroup limits. Separate reads, not an atomic snapshot.",
+    "missing": [],
+    "gpu": null,
+    "storage": null,
+    "displayDpi": null,
+    "powerThermalState": null,
+    "backgroundLoad": null
+  },
+  "binaryIntegrity": {
+    "codeCommit": "4bb57ddc38eb20790dd7abafd8282bfd0a36f688",
+    "sourceBefore": {
+      "R02": "8f5c9b9e3831656f420945f13b53516ce6024a227750a2b552ae574f800ac15f",
+      "R05": "8224634b0bfdce70808f3f483f4c51d840094034b2d221c723090035ce6747a9",
+      "R07": "fb6a51215a6f116db8b7d488fad839ac87d8a89bf4dea0742a97f69645ee3c6c",
+      "R10": "3e26143ea9293d6540841cb1741e13bb384639ef74f13738fc1ac71c02d4a25a",
+      "R14": "7aa239ff288ac01ff79f99b779a8cbdd2b734e4d77323cb6e27229af309063f3"
+    },
+    "sourceAfter": {
+      "R02": "8f5c9b9e3831656f420945f13b53516ce6024a227750a2b552ae574f800ac15f",
+      "R05": "8224634b0bfdce70808f3f483f4c51d840094034b2d221c723090035ce6747a9",
+      "R07": "fb6a51215a6f116db8b7d488fad839ac87d8a89bf4dea0742a97f69645ee3c6c",
+      "R10": "3e26143ea9293d6540841cb1741e13bb384639ef74f13738fc1ac71c02d4a25a",
+      "R14": "7aa239ff288ac01ff79f99b779a8cbdd2b734e4d77323cb6e27229af309063f3"
+    },
+    "sourcesUnchanged": true,
+    "binaryBefore": {
+      "build/portable-dev-media-release/acgv_bench": "55631b7e813eef541d8e7da0ae89a915dd84665a0f05f0d7703d1239ba1e64ed",
+      "build/portable-dev-media-release/acgv_bench_fixture": "edd7abc88be784cc7d4c0698684f71f47ecb4598d563664495edce9a3c36b312"
+    },
+    "binaryAfter": {
+      "build/portable-dev-media-release/acgv_bench": "55631b7e813eef541d8e7da0ae89a915dd84665a0f05f0d7703d1239ba1e64ed",
+      "build/portable-dev-media-release/acgv_bench_fixture": "edd7abc88be784cc7d4c0698684f71f47ecb4598d563664495edce9a3c36b312"
+    },
+    "binariesUnchanged": true,
+    "censusSha256": "f52efcf23439a935df1f3e5fca0532810dbd7f1ec114e59cfaf6e932b1a1a635",
+    "rawResultFiles": 65
+  },
+  "independentDevelopment": {
+    "generatorCliCases": 14,
+    "generatorActualWriteFailure": "RLIMIT_FSIZE=1024, exit1, partial file, no completed manifest",
+    "earlyDebugVerifierChecks": 11435,
+    "verifierRefusalCases": 13,
+    "cliScenarios": 5,
+    "cliChecks": 23,
+    "sigintExit": 130,
+    "resourceWriteFailureExit": 1,
+    "scope": "Recorded separately; final Release raw data is the primary matrix."
+  },
+  "limitations": [
+    "Linux supplemental execution; no Windows 11/MSVC/SDK run.",
+    "Twelve synthetic FFV1/BGR0 frames per input; no real-game, long-duration, codec-wide or thermal steady-state acceptance.",
+    "SHA and preflight pre-read warm file caches; no cold-cache claim.",
+    "Five measured samples per fixture; nearest-rank P95 is the observed maximum.",
+    "Process CPU includes sampling overhead; logical basis is system online CPUs, not affinity/cgroup capacity.",
+    "Sampled RSS peaks can miss short spikes; OS peaks remain process-lifetime values.",
+    "GPU, private committed bytes on Linux, IO, power/thermal state and verified duration are unavailable with explicit reasons.",
+    "No AT/PT overall pass, platform support, BALANCED optimality or output quality claim."
+  ],
+  "frozenDocumentSha256": {
+    "docs/REQUIREMENTS.md": "6b179b30005cb98d6b1cc6b963ce33fa23a8825db9f10c99db3f6558382dffa0",
+    "docs/DESIGN.md": "8d5555bd334402e3bfb03f9382b4237344b281f8e8922130180cf21354cdbf6a",
+    "docs/DETAILED_DESIGN.md": "50db7f7f5f7734e9265254ae129b1ae87ca50b1d49722201df65a6eda590693a",
+    "docs/PERFORMANCE_TEST_PLAN.md": "aa4476e0b216315e238e50d8dbf66eff6f442c9c31ee6071a5028a2e084869fc"
+  },
+  "archives": [
+    {
+      "path": "docs/evidence/p1-probe-decode-final-builds.json",
+      "sha256": "e491b2e362477dc97c9f3ef66614dfe38649ce0f7ce6442c371e46083f779e07",
+      "fileCount": 17,
+      "bytes": 218786
+    },
+    {
+      "path": "docs/evidence/p1-probe-decode-release-raw.json",
+      "sha256": "44cee92056c56dcd5d425d457f220aab628a7519c1da0642bfd7e8e62fe8ec1d",
+      "fileCount": 84,
+      "bytes": 400659
+    },
+    {
+      "path": "docs/evidence/p1-probe-decode-development.json",
+      "sha256": "42fb313b080d6d0d9afd3a927246d269ccfd99db3487ff79f3806d94b06c3818",
+      "fileCount": 141,
+      "bytes": 318084
+    }
+  ]
+}

@@ -71,7 +71,7 @@ CPU 基数明确为系统在线/活动逻辑处理器数，不冒充进程 affin
 
 输入哈希、预检和终检在单次计时之外，预读会影响文件缓存，不能把这些运行称为冷缓存测量。采样线程启动/退出与周期 JSONL 写入包含在 CPU/墙钟区间，末行资源与最终报告序列化在区间外；没有独立隔离或扣除仪器开销。短任务的 `noPeriodicSamples` 与 `shorterThanSamplingInterval` 用于解释峰值局限。
 
-每轮复核实际源身份、大小、mtime，批次前后记录 SHA-256。只有 `outcome.status == "success"`、`postflight.sourceUnchanged == true`、全部请求运行完成时，汇总才可用于这个明确工作负载的比较；`summary.eligibleForComparison` 显式反映这一条件。失败、取消及未执行轮次分别计数；异常中断保留失败 manifest，可能只具有不完整原始采样。磁盘或内存完全耗尽时可能无法写齐记录，进程必须失败，不能据部分文件推断成功。
+每轮复核实际源身份、大小、mtime，批次前后记录 SHA-256。只有 `outcome.status == "success"`、`postflight.sourceUnchanged == true`、全部请求运行完成时，汇总才可用于这个明确工作负载的比较；`summary.eligibleForComparison` 显式反映这一条件。`outcome.allRunsCompleted` 表示请求轮次均已进入终态记录（包括失败/取消），不能单独用作全部解码成功的判断；成功必须同时检查 `outcome.status`。失败、取消及未执行轮次分别计数；异常中断保留失败 manifest，可能只具有不完整原始采样。磁盘或内存完全耗尽时可能无法写齐记录，进程必须失败，不能据部分文件推断成功。
 
 汇总仅包括成功的 measured runs，保留数量、最小值、中位数、最大值和 nearest-rank P95。五次时 P95 等于这五次的最大值，不能由此宣称长尾、长录像或热稳定性能。没有比较不同后端、功耗或 quality gates 的完整证据时，不声称资源效率最优或 BALANCED 已验证。
 

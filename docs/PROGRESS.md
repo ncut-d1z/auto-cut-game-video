@@ -1,7 +1,7 @@
 # 项目开发进度
 
 - 项目：auto-cut-game-video
-- 文档版本：v0.15
+- 文档版本：v0.16
 - 初始化日期：2026-12-08
 - 最近更新：2026-12-09（Asia/Singapore）
 - 任务定义：[ROADMAP.md](ROADMAP.md)
@@ -12,12 +12,12 @@
 
 - 当前阶段：P0 文档准备完成；P1 工程基础及媒体验证已按用户指令开始。
 - 授权及基线：用户于 2026-12-08（Asia/Singapore）明确要求将 ROADMAP/PROGRESS 移至 docs、冻结四份文档并开始代码实现；DF-01-2026-12-08 为冻结基线（详见详细设计 §16.1）。冻结前 HEAD：[e3778477](https://github.com/ncut-d1z/auto-cut-game-video/commit/e3778477e12701595101ac14fc5eef7185717848)。首次冻结记录与本次文档迁移在同一提交，不填尚不存在的自指 SHA。
-- 当前实现：P1-T05-S01～S04宿主工程子项完成。新增 `collectTimelineEvidenceSnapshot`，对全部普通A/V在有限Matroska/FFV1/unlaced PCM S16LE支持范围内完整解码至真实EOF/drain，逐原生Block、包和帧核对时间/位置/载荷及skip；取得不可伪造的共同minimum和精确PCM有效区间。`revisedFromTimelineEvidence` / `reopenWithAuditedOrigin`以严格新revision采用 `VerifiedPresentationMinimum` 并创建独立reader/空索引。最小值不消除时间异常，不代替既有显式视频末边界审计或导出资格；S04→DONE，父P1-T05仍IN_PROGRESS，S05真实Win11仍BLOCKED，见§4.1。
+- 当前实现：P1-T06-S01宿主基准/遥测完成；`acgv_bench probe-decode`复用生产probe/CPU reader，保留原生快照SHA-256、逐次时间/CPU/RAM原始记录、预热/失败/取消与安全输出。五种合成尺寸Release各1+5次全部通过，完整证据见[当前基准记录](evidence/2026-12-09-p1-probe-decode.md)。既有P1-T05-S01～S04成果及更广codec边界保留，Windows11平台条件独立待补。
 - P1～P8 实现/验证完成：0/40（0% 按任务数量）；P0 文档/过程完成 3/3。开始实施不等于任一软件任务完成或 AT 通过。
-- 实际验证宿主：Debian GNU/Linux 13 x86_64，GCC14.2.0、CMake4.5.1、FFmpeg7.1.5 / OpenCV4.10。Ninja实际为1.13.0.git.kitware.jobserver-pipe-1；2026-12-09环境恢复、18个固定宿主包校验及独立55127bc Debug16/16基线保留为历史，见[视频末边界证据](evidence/2026-12-09-p1-video-end.md)，本轮矩阵见[完整呈现审计证据](evidence/2026-12-09-p1-timeline-evidence.md)。未取得Windows11/MSVC/SDK/PowerShell或Windows vcpkg pin运行证据，依赖来源见[原依赖记录](evidence/2026-12-08-p1-dependencies.md)。
-- 正在实施：P1-T06-S01基础媒体基准与性能遥测，从已同步 `b79e251` 开始，开工登记已推送为 `102352d`。`acgv_bench probe-decode`、原生句柄SHA-256、进程CPU/RAM采集、逐次JSON/JSONL、安全失败留存及五尺寸生成器已实现；当前Debug完整21/21通过，新增benchmark 7组1730检查、fingerprint 5组95检查、metrics 4组75检查，见[实现检查点](evidence/p1-probe-decode-implementation-checkpoint.json)。S01保持IN_PROGRESS，最终Release重复矩阵与ASan/UBSan尚待执行；S02真实Win11独立BLOCKED。MP4/AAC/Opus、复杂priming及更广音视频时间语义继续按后续兼容/导出支持矩阵补证。继续按用户要求小增量提交推送并回读核验。
+- 实际验证宿主：Debian13 x86_64、GCC14.2.0、CMake4.5.1、Ninja1.13.0.git.kitware.jobserver-pipe-1、FFmpeg7.1.5 / OpenCV4.10。当前基准实际CPU基数为9个系统在线逻辑处理器，RAM口径及缺测见证据；不把系统值当容器配额。既有18个固定宿主包恢复记录保留。未取得Windows11/MSVC/SDK/PowerShell或Windows vcpkg pin运行证据，不能替代平台验收。
+- 当前检查点及下一步：开工102352d、实现4bb57dd均已推送回读；固定4bb57dd完成最终矩阵与归档，P1-T06-S01→DONE，S02真实Win11保持BLOCKED。下一可独立任务P2-T01 GameProfile schema/模板资产及校验，开始前按ROADMAP细分，不因平台采证缺口停止已满足工程依赖的工作。继续小增量提交推送并回读核验。
 - 原始真实录像/模板：尚未指定，OP-01/02/03/08 保留；不阻止 P1/P2 合成工程工作。其他开放项见需求 §11。
-- 实际测试：本完整呈现审计检查点，完整媒体Debug/Release各18/18 CTest通过；ASan/UBSan通过16/16（core两项、media十四项，关闭bootstrap/依赖smoke），九条configure/build/ctest命令全部exit0。新增 `media.timeline_evidence` 10组346检查及全部既有测试在三配置回归，75份源码/构建输入前后SHA256一致。旧 `media.end_boundary` 同样为10组346，二者分列；独立原生/夹具检查另见[当前证据](evidence/2026-12-09-p1-timeline-evidence.md)，不与生产测试数量混合。历史视频末边界17/17、17/17、15/15及更早记录保留；核心独立配置仍3项，既有时间oracle未声称本轮重跑。LeakSanitizer关闭未验证，宿主第三方共享库未重新插桩，完整AT状态仍以需求矩阵为准。
+- 实际测试：开启benchmark的完整Debug/Release各21/21，ASan/UBSan19/19；九条configure/build/ctest均exit0，88份C++/CMake输入前后SHA一致。新增benchmark7组1730、fingerprint5组95、metrics4组75检查均通过；五尺寸共30轮、360帧、229资源样本（169 periodic），65份原始结果，独立验真11,590检查通过。CLI实际SIGINT/写入失败等5场景23检查、验真器13种拒绝另列。此前完整呈现审计18/18、18/18、16/16等历史结果保留；LeakSanitizer关闭，第三方共享库未重新插桩，完整AT状态不变。
 
 ## 2. 状态定义及维护规则
 
@@ -37,7 +37,7 @@
 | 阶段 | 任务数 | DONE | 阶段状态 | 说明 |
 |---|---:|---:|---|---|
 | P0 | 3 | 3 | DONE | 四份文档已冻结为 DF-01-2026-12-08，实现授权已记录 |
-| P1 | 6 | 0 | IN_PROGRESS | 18个工程子项为11 DONE、6 BLOCKED、1 IN_PROGRESS；P1-T06-S01基准/遥测已开工，真实Win11独立待补 |
+| P1 | 6 | 0 | IN_PROGRESS | 18个工程子项为12 DONE、6 BLOCKED、0 IN_PROGRESS；宿主P1-T06-S01完成，真实Win11独立待补 |
 | P2 | 5 | 0 | NOT_STARTED | 未开始，按路线图依赖推进 |
 | P3 | 5 | 0 | NOT_STARTED | 未开始，按路线图依赖推进 |
 | P4 | 6 | 0 | NOT_STARTED | 未开始，按路线图依赖推进 |
@@ -56,11 +56,11 @@
 | P0-T02 | 登记 Windows 11 强制目标并建立路线图/进度台账 | DONE | 2026-12-08 | e3778477；DEC-15/NFR-01 与两文件；本次迁至 docs 并修正引用 |
 | P0-T03 | DF-01 文档基线冻结（仅用户确认） | DONE | 2026-12-08 | 用户明确冻结指令；DF-01-2026-12-08 及四份版本见详细设计 §16.1；本次冻结登记提交 |
 | P1-T01 | 盘点 Windows 11 开发环境与工具链 | BLOCKED | 2026-12-08 | 宿主盘点/环境采集脚本完成；缺可执行 Windows 11 渠道，见 §4.1 和首批证据 |
-| P1-T02 | 搭建最小 C++20 构建工程与依赖锁定 | IN_PROGRESS | 2026-12-09 | CMake/CTest/core及固定依赖清单保留；重置环境恢复后独立旧版本Debug16/16，当前完整媒体配置18项结果见§1；Win11/固定vcpkg实际构建待补 |
+| P1-T02 | 搭建最小 C++20 构建工程与依赖锁定 | IN_PROGRESS | 2026-12-09 | 工程及固定依赖保留；开启benchmark的Debug/Release21/21、ASan/UBSan19/19，当前证据见§1；Win11/固定vcpkg实际构建待补 |
 | P1-T03 | 公共类型、错误/Result、时间/ID/资源所有权 | IN_PROGRESS | 2026-12-08 | 公共core及精确时间差各6组单测、独立oracle和ASan/UBSan通过；核心配置3项；待Win11/MSVC同代码验证 |
 | P1-T04 | FFmpeg 探测、Unicode 只读路径、解码和帧转换 | IN_PROGRESS | 2026-12-08 | 探测/解码、元数据及[异常输入回归](evidence/2026-12-08-p1-media-robustness.md)在宿主通过；S01～S03完成，S04真实Win11待补；广泛尺寸/性能仍按后续专项验证 |
 | P1-T05 | 统一媒体原点、显示帧索引、seek 和 EOF 边界 | IN_PROGRESS | 2026-12-09 | 从已同步视频末边界基线67437c4继续；受限全普通A/V完整审计、VerifiedPresentationMinimum严格revision采用、PCM有效区间/最大末时刻通过[当前证据](evidence/2026-12-09-p1-timeline-evidence.md)，既有定位/异常/视频尾端回归。S01～S04宿主工程完成，S05真实Win11阻塞；更广codec语义保留后续兼容/导出范围 |
-| P1-T06 | 基础媒体基准与性能遥测 | IN_PROGRESS | 2026-12-09 | 基线b79e251；S01宿主probe-decode、原始CPU/RAM遥测和五尺寸重复验证已开工；S02真实Win11待补 |
+| P1-T06 | 基础媒体基准与性能遥测 | IN_PROGRESS | 2026-12-09 | 实现4bb57dd；S01宿主基准/遥测、五尺寸Release重复及原始证据完成，S02真实Win11仍BLOCKED；[证据](evidence/2026-12-09-p1-probe-decode.md) |
 | P2-T01 | GameProfile schema、模板资产及校验 | NOT_STARTED | 2026-12-08 | — |
 | P2-T02 | 源坐标、模板/搜索 ROI、尺度和空间映射 | NOT_STARTED | 2026-12-08 | — |
 | P2-T03 | CPU 模板匹配、有效性检查和试匹配服务 | NOT_STARTED | 2026-12-08 | — |
@@ -118,10 +118,10 @@
 | P1-T05-S03 | DONE | 顺序reader+索引、源快照和逐前缀FrameKey/epoch核对的独立从头重放；CFR/VFR/B帧、重复/负PTS、显式多流、预算/取消/冲突十组755检查；Debug/Release11/11、ASan/UBSan9/9，[证据](evidence/2026-12-08-p1-media-indexed.md) |
 | P1-T05-S04 | DONE | 支持范围内的全普通A/V完整呈现minimum及严格revision、精确PCM有效边界/最大末时刻，结合既有显式视频末边界、真实重复/缺失/逆序与delay反例、可验证局部seek/从头回放，完成本宿主证据合同；未知范围明确限制。Debug/Release18/18、ASan/UBSan16/16，新增timeline evidence10组346，[完整呈现审计证据](evidence/2026-12-09-p1-timeline-evidence.md)及[视频末边界证据](evidence/2026-12-09-p1-video-end.md)。不授予单调时间线、全部codec或导出资格 |
 | P1-T05-S05 | BLOCKED | S04宿主工程完成；仍缺真实Windows11原生渠道及P1-T04-S04平台证据 |
-| P1-T06-S01 | IN_PROGRESS | 基线b79e251/开工102352d；CLI、原生SHA、CPU/RAM、五尺寸生成器及独立验真已实现，Debug21/21通过，88份C++/CMake输入census核对一致；[实现检查点](evidence/p1-probe-decode-implementation-checkpoint.json)。最终Release/ASan与五尺寸重复仍待完成 |
+| P1-T06-S01 | DONE | 固定4bb57dd完成Debug/Release21/21、ASan/UBSan19/19，88源码输入不变；R02/R05/R07/R10/R14各1预热+5测量、360真实帧和229资源样本，65原始结果，独立11,590检查；[完整证据](evidence/2026-12-09-p1-probe-decode.md) |
 | P1-T06-S02 | BLOCKED | 依赖S01及P1-T05-S05；缺真实Windows11原生运行渠道，宿主结果不能替代 |
 
-当前子项为11/18 DONE、6/18 BLOCKED、1/18 IN_PROGRESS；新增P1-T06两个稳定子项按ROADMAP §3.2.1定义。这些工程子项不改变43项稳定父任务和P1～P8的0/40完成统计，也不关闭Windows11平台门禁。
+当前子项为12/18 DONE、6/18 BLOCKED、0/18 IN_PROGRESS；P1-T06两个稳定子项按ROADMAP §3.2.1定义。这些工程子项不改变43项稳定父任务和P1～P8的0/40完成统计，也不关闭Windows11平台门禁。
 
 ## 5. 人类决策、阻塞和交接
 
@@ -137,6 +137,8 @@
 这些为当前交接提示，不另建 OP 状态。P1 环境盘点已经启动，工具链/权限/设备以实际探测记录为准；缺失条件只阻塞对应子项，按 ROADMAP §2.2 说明缺口并继续可独立的工程工作。
 
 ## 6. 证据及执行记录
+
+基础媒体基准收尾（2026-12-09，P1-T06-S01）：代码检查点4bb57dd已推送，远端提交/树/23个改动blob回读一致，本地干净fast-forward。随后固定源码执行最终三配置九条命令全部0；Debug/Release21/21、ASan/UBSan19/19，88输入前后不变，三配置clean-at-configure。最终Release五尺寸每份12帧、1预热+5测量，共360帧、229资源样本；65原始结果及独立11,590检查全部通过，输入/执行文件SHA不变。独立CLI中断与实际写错证明失败留存，生成器和验真器的负向检查另列；[当前证据](evidence/2026-12-09-p1-probe-decode.md)附原始记录和限制。S01→DONE，S02 Win11仍BLOCKED；四冻结文件与6996d35逐字节不变。
 
 基础媒体基准实现检查点（2026-12-09，P1-T06-S01）：开工登记 `102352d` 已推送并回读。本增量复用生产probe/CPU reader，记录端点同窗CPU与原始内存采样；预热/失败/取消留存，JSON精确64位字段、Unicode路径和新目录拒绝覆盖。独立审查修复native哈希打开边界、reader预算上限不一致、异常轮次登记和未执行阶段不能写零的问题。完整Debug21/21，新增三套测试分别7组1730、5组95、4组75检查；88份构建census当前字节吻合。先提交代码及[原始Debug检查点](evidence/p1-probe-decode-implementation-checkpoint.json)，随后在固定源码上运行Release/ASan和五尺寸至少1+5次最终矩阵；该检查点不提前标S01 DONE。
 
