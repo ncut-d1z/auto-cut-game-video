@@ -75,7 +75,7 @@ displayTransform必需status（UNSPECIFIED/IDENTITY/REQUIRES_NORMALIZATION），
 
 image为UTF-8斜杠分隔相对`.png`路径；拒绝绝对路径、盘符/UNC、反斜杠、空/点/上级组件、Windows保留名、尾点/空格、特殊文件以及符号链接/reparse组件。根目录使用原生锚定句柄，读取前后核对同一文件身份/大小/修改时间。assetHash为64位小写十六进制SHA-256，针对编码PNG字节。
 
-当前受验证PNG策略：非交错8-bit灰度或RGB。逐chunk CRC、IHDR/尺寸/结构和预算先于OpenCV解码；明确拒绝alpha/tRNS、palette、16-bit、交错、APNG及未验证颜色/压缩附加语义。tEXt/pHYs/tIME仅保留为被忽略的安全附加chunk，不能改变像素方向、色彩或坐标。实际解码结果再次验证类型/尺寸并独立复制为只读BGR raster。单资产默认16MiB编码、16Mi像素、64MiB显式raster总预算（native+BGR），路径最多32组件；快照默认64MiB总编码及128MiB保留像素预算。
+当前受验证PNG策略：非交错8-bit灰度或RGB。逐chunk CRC、IHDR/尺寸/结构和预算先于OpenCV解码；明确拒绝alpha/tRNS、palette、16-bit、交错、APNG及未验证颜色/压缩附加语义。tEXt/pHYs/tIME仅保留为被忽略的安全附加chunk，不能改变像素方向、色彩或坐标。IDAT经zlib流式预检，以固定64KiB scratch确认展开总长恰好为声明扫描线（每行filter字节加像素），验证filter字节、Adler/流尾并拒绝多余展开或尾部压缩字节；逐块检查取消，再交给OpenCV解码。实际解码结果再次验证类型/尺寸并独立复制为只读BGR raster。单资产默认16MiB编码、16Mi像素、64MiB显式raster总预算（native+BGR），路径最多32组件；快照默认累计引用编码字节64MiB及受控raster同时存活峰值128MiB（先前保留BGR加当前native/BGR或BGR/GRAY）。固定inflate scratch、库状态/分配器开销另计，不承诺RSS上限。
 
 每个引用逐一校验，不能因hash相同而跳过另一个路径或sourceRoi尺寸。禁用模板仍保留并验证资产，但不参加START/END和方法相关退化检查。CCOEFF拒绝各通道空间上均为常量的输入，CCORR/SQDIFF拒绝全零能量；灰度路径先按OpenCV BGR→GRAY预处理。此处只判精确数学退化，尚未定义低纹理epsilon或目标候选资格。
 
@@ -83,6 +83,6 @@ ProfileSnapshot私有构造，持有独立GameProfile值拷贝及shared_ptr<cons
 
 ## 6. 规范化与内容hash
 
-项目canonical v1先按typed schema补齐以上缺省、去重尺度，随后固定对象键排序、保持数组顺序、规范有限数字及UTF-8转义，浮点负零规范为正零。extensions内部整数1与浮点1.0保留类型差异；不保留输入空白、键次序和数值字面拼写。它不是RFC8785承诺。canonical输出再次受预算限制。
+项目canonical v1先按typed schema补齐以上缺省、去重尺度，随后固定对象键排序、保持数组顺序、规范有限数字及UTF-8转义，浮点负零规范为正零。extensions内部整数1与浮点1.0保留类型差异；不保留输入空白、键次序和数值字面拼写。它不是RFC8785承诺。canonical输出再次受预算限制。直接编辑typed对象产生的extensions也先做不复制的迭代预算检查，避免拒绝前的深DOM复制耗尽栈；修订replacement同样先检查再复制。
 
 内容hash为 `serializeGameProfile` 返回UTF-8字节的SHA-256；覆盖profileId/revision、参数、来源和各assetHash。快照只有在实际资产哈希校验后产生。固定schemaVersion和规范化规则，不因容器偶然迭代顺序改变hash；修改原配置不能改变旧快照hash。

@@ -9,11 +9,15 @@ option(ACGV_PORTABLE_DEV "Build only the developer subset on a non-Windows host"
 option(ACGV_WARNINGS_AS_ERRORS "Treat project compiler warnings as errors" ON)
 option(ACGV_BUILD_DEPENDENCY_SMOKE "Compile and run the FFmpeg/OpenCV C API smoke" OFF)
 option(ACGV_BUILD_MEDIA "Build the local read-only FFmpeg media module" OFF)
+option(ACGV_BUILD_PROFILES "Build bounded profile JSON, verified assets, and immutable snapshots" OFF)
 option(ACGV_BUILD_BOOTSTRAP "Build the diagnostic bootstrap (not the finished GUI)" ON)
 option(ACGV_BUILD_BENCHMARK "Build the production-module probe-decode benchmark" OFF)
 
 if(ACGV_BUILD_BENCHMARK AND NOT ACGV_BUILD_MEDIA)
     message(FATAL_ERROR "ACGV_BUILD_BENCHMARK requires ACGV_BUILD_MEDIA=ON.")
+endif()
+if(ACGV_BUILD_PROFILES AND NOT ACGV_BUILD_MEDIA)
+    message(FATAL_ERROR "ACGV_BUILD_PROFILES requires ACGV_BUILD_MEDIA=ON.")
 endif()
 
 if(NOT WIN32 AND NOT ACGV_PORTABLE_DEV)
@@ -74,7 +78,7 @@ if(BUILD_TESTING)
     endif()
 endif()
 
-if(ACGV_BUILD_DEPENDENCY_SMOKE OR ACGV_BUILD_MEDIA)
+if(ACGV_BUILD_DEPENDENCY_SMOKE OR ACGV_BUILD_MEDIA OR ACGV_BUILD_PROFILES)
     include(cmake/Dependencies.cmake)
 endif()
 
@@ -205,6 +209,35 @@ else()
     set(ACGV_MEDIA_SCOPE "disabled")
 endif()
 
+if(ACGV_BUILD_PROFILES)
+    add_library(acgv_profile STATIC
+        src/profile/json_document.cpp src/profile/template_asset.cpp
+        src/profile/profile.cpp src/profile/snapshot.cpp)
+    add_library(acgv::profile ALIAS acgv_profile)
+    target_link_libraries(acgv_profile PUBLIC acgv::core acgv::json PRIVATE acgv::ffmpeg acgv::opencv ZLIB::ZLIB)
+    acgv_project_options(acgv_profile)
+    if(BUILD_TESTING)
+        add_executable(acgv_profile_json_document_tests tests/profile/json_document_tests.cpp)
+        target_link_libraries(acgv_profile_json_document_tests PRIVATE acgv::profile acgv::core)
+        acgv_project_options(acgv_profile_json_document_tests)
+        add_test(NAME profile.json_document COMMAND acgv_profile_json_document_tests)
+        set_tests_properties(profile.json_document PROPERTIES LABELS "unit;profile" TIMEOUT 30)
+
+        add_executable(acgv_profile_template_asset_tests tests/profile/template_asset_tests.cpp)
+        target_link_libraries(acgv_profile_template_asset_tests PRIVATE
+            acgv::profile acgv::core acgv::ffmpeg acgv::opencv ZLIB::ZLIB)
+        acgv_project_options(acgv_profile_template_asset_tests)
+        add_test(NAME profile.template_asset COMMAND acgv_profile_template_asset_tests)
+        set_tests_properties(profile.template_asset PROPERTIES LABELS "unit;integration;profile" TIMEOUT 30)
+
+        add_executable(acgv_profile_tests tests/profile/profile_tests.cpp)
+        target_link_libraries(acgv_profile_tests PRIVATE acgv::profile acgv::core acgv::ffmpeg acgv::opencv)
+        acgv_project_options(acgv_profile_tests)
+        add_test(NAME profile.contracts COMMAND acgv_profile_tests)
+        set_tests_properties(profile.contracts PROPERTIES LABELS "unit;integration;profile" TIMEOUT 30)
+    endif()
+endif()
+
 if(ACGV_BUILD_BENCHMARK)
     include(cmake/BenchmarkBuildInfo.cmake)
     add_library(acgv_diagnostics STATIC src/diagnostics/process_metrics.cpp)
@@ -250,6 +283,6 @@ else()
 endif()
 
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/build-manifest-$<CONFIG>.txt" CONTENT
-"project=auto-cut-game-video\nproject_version=${PROJECT_VERSION}\nconfiguration=$<CONFIG>\nhost_system=${CMAKE_HOST_SYSTEM_NAME}\ntarget_system=${CMAKE_SYSTEM_NAME}\ntarget_processor=${CMAKE_SYSTEM_PROCESSOR}\ncompiler=${CMAKE_CXX_COMPILER_ID}\ncompiler_version=${CMAKE_CXX_COMPILER_VERSION}\ncmake_version=${CMAKE_VERSION}\ncxx_standard=20\ncxx_extensions=OFF\npointer_bytes=${CMAKE_SIZEOF_VOID_P}\nportable_dev=${ACGV_PORTABLE_DEV}\nmsvc_runtime=${ACGV_RUNTIME_DESCRIPTION}\ndependency_smoke=${ACGV_BUILD_DEPENDENCY_SMOKE}\nvcpkg_manifest_mode=${VCPKG_MANIFEST_MODE}\nmedia_scope=${ACGV_MEDIA_SCOPE}\ngui=not-implemented\nwindows11_runtime_acceptance=not-established-by-build\n")
-message(STATUS "Building the P1 core; media scope: ${ACGV_MEDIA_SCOPE}; full workflow and GUI pending.")
+"project=auto-cut-game-video\nproject_version=${PROJECT_VERSION}\nconfiguration=$<CONFIG>\nhost_system=${CMAKE_HOST_SYSTEM_NAME}\ntarget_system=${CMAKE_SYSTEM_NAME}\ntarget_processor=${CMAKE_SYSTEM_PROCESSOR}\ncompiler=${CMAKE_CXX_COMPILER_ID}\ncompiler_version=${CMAKE_CXX_COMPILER_VERSION}\ncmake_version=${CMAKE_VERSION}\ncxx_standard=20\ncxx_extensions=OFF\npointer_bytes=${CMAKE_SIZEOF_VOID_P}\nportable_dev=${ACGV_PORTABLE_DEV}\nmsvc_runtime=${ACGV_RUNTIME_DESCRIPTION}\ndependency_smoke=${ACGV_BUILD_DEPENDENCY_SMOKE}\nvcpkg_manifest_mode=${VCPKG_MANIFEST_MODE}\nmedia_scope=${ACGV_MEDIA_SCOPE}\nprofiles=${ACGV_BUILD_PROFILES}\ngui=not-implemented\nwindows11_runtime_acceptance=not-established-by-build\n")
+message(STATUS "Building core; media scope: ${ACGV_MEDIA_SCOPE}; profiles: ${ACGV_BUILD_PROFILES}; full workflow and GUI pending.")
 message(STATUS "Build success does not establish Windows 11 runtime or release acceptance.")

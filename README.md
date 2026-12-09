@@ -16,6 +16,7 @@
 | [项目进度 PROGRESS.md](docs/PROGRESS.md) | 唯一实施任务状态台账、证据引用、当前任务、人类决策和交接记录 |
 | [构建与验证](docs/BUILDING.md) | Windows 11 环境盘点、Debug/Release presets、补充宿主测试命令 |
 | [媒体基准与性能遥测](docs/BENCHMARK.md) | probe-decode 命令、五尺寸合成输入、原始采样、统计口径及缺测说明 |
+| [GameProfile schema](docs/PROFILE_SCHEMA.md) | 配置字段/缺省、精确来源、PNG支持范围、不可变快照与内容hash |
 | [依赖清单](docs/DEPENDENCIES.md) | 固定 vcpkg 基线、CPU 媒体库 features 及依赖 smoke 范围 |
 
 ## 技术路线
@@ -30,7 +31,7 @@
 
 ## 项目进度
 
-**四份文档已按用户指令冻结为 DF-01-2026-12-08：需求分析 v0.5、概要设计 v0.5、详细设计 v0.4、性能测试计划 v0.3。代码实现已获授权并进入 P1；路线图及进度台账现位于 docs/。**
+**四份文档已按用户指令冻结为 DF-01-2026-12-08：需求分析 v0.5、概要设计 v0.5、详细设计 v0.4、性能测试计划 v0.3。代码实现已获授权，已推进到 P2 的配置与模板资产工程；路线图及进度台账现位于 docs/。**
 
 DEC-13/14 登记广泛分辨率兼容和默认 BALANCED，DEC-15 登记 Windows 11 必需运行平台；DF-01 已登记为 FROZEN（见详细设计 §16.1），与业务 DEC/OP 独立；冻结不代表待验证参数或软件验收通过。专项方案定义 18 种候选录像尺寸、GUI/DPI 场景及 PT-01～PT-11；其 §4.3 提供 R/G/S→PT→AT 覆盖导航。这些是计划，不是实测支持声明或性能数据。复审请从本页文档索引打开完整 Markdown（GitHub Raw 可获取全文），勿以聊天预览或截断片段替代原文件。
 
@@ -39,6 +40,8 @@ DEC-13/14 登记广泛分辨率兼容和默认 BALANCED，DEC-15 登记 Windows 
 当前处于首批代码实现阶段，尚无经过完整 Windows 11 验收的可发布应用；已有受限合成probe/decode实测，真实游戏、完整兼容性和质量/性能验收仍待完成。
 
 ## 首批代码
+
+新增 `acgv::profile`：严格JSON与schema v1、精确来源元数据、canonical内容hash、相对PNG资产校验和不可变配置快照；支持合法草稿、显式revision修订及复制隔离。字段和边界见[PROFILE_SCHEMA](docs/PROFILE_SCHEMA.md)，当前实际验证进度见[PROGRESS](docs/PROGRESS.md)。
 
 新增 `acgv_bench probe-decode` 基准入口、进程CPU/RAM原始采样、绑定原生只读文件快照的SHA-256以及五尺寸合成生成器；用法与度量边界见 [BENCHMARK.md](docs/BENCHMARK.md)。P1-T06-S01宿主子项已完成：Debug/Release21/21、ASan/UBSan19/19，五尺寸Release各1+5次、65份原始结果及11,590项独立检查通过；[当前基准证据](docs/evidence/2026-12-09-p1-probe-decode.md)保留全部实际口径和限制。真实Win11独立待补。
 

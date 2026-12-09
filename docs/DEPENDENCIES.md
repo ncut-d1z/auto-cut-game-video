@@ -1,6 +1,6 @@
 # 初始依赖与验证范围
 
-本文件记录 P1-T02 的工程选择与可复现入口；任务状态见 [PROGRESS.md](PROGRESS.md)。冻结的需求与设计不因选择构建版本而变更。项目许可证与最终分发材料仍按需求 OP-07 处理。
+本文件记录 P1-T02 及 P2-T01 的工程选择与可复现入口；任务状态见 [PROGRESS.md](PROGRESS.md)。冻结的需求与设计不因选择构建版本而变更。项目许可证与最终分发材料仍按需求 OP-07 处理。
 
 ## 1. 本轮可独立构建的 core
 
@@ -72,3 +72,25 @@ ctest --test-dir build/dependency-host-debug --output-on-failure
 Release 使用独立目录并将 `CMAKE_BUILD_TYPE` 改为 `Release`。准备脚本生成 `prepared.json`（包清单哈希、实际宿主 FFmpeg 库哈希/API 版本、前缀和 OpenCV 配置位置）以及显式加载的 `environment.sh`。FFmpeg 动态库使用已经核对版本的宿主运行库；OpenCV 三个直接依赖来自解压包，其他间接运行依赖仍来自宿主。此目录不是独立可分发包，也不意味着构建可脱离该宿主复现。
 
 已实际执行的依赖 smoke、Debug/Release 及编译/运行版本核对，见 [P1 依赖证据](evidence/2026-12-08-p1-dependencies.md)；任务状态仍由 PROGRESS 维护。宿主的 FFmpeg 构建选项与 Windows 候选清单不同，包括宿主已经启用的 GPL/外部库选项；不能将这些结果作为 Windows vcpkg pin、Windows 11 实机、目标编码器选择或分发许可的验证。
+
+
+## 6. GameProfile JSON 与 PNG 预检（2026-12-09）
+
+`ACGV_BUILD_PROFILES=ON` 增加 `acgv::profile`，并要求 `ACGV_BUILD_MEDIA=ON`。`profiles` vcpkg feature显式选择nlohmann-json、zlib及既有FFmpeg/OpenCV的必要features；registry baseline保持本文件§2原值。四个media presets同时开启profile，core-only presets仍不引入这些依赖。OpenCV查找由profile或smoke任一需求触发，关闭smoke仍可运行profile测试。
+
+固定baseline中的nlohmann-json版本为3.12.0、port-version 2、MIT；Windows使用 `find_package(nlohmann_json 3.12.0 EXACT CONFIG REQUIRED)`。宿主准备脚本从官方v3.12.0单头文件和许可证建立独立缓存，不将第三方大文件加入仓库。两个输入必须符合以下固定内容：
+
+| 文件 | 字节数 | SHA-256 |
+|---|---:|---|
+| single_include/nlohmann/json.hpp | 953436 | aaf127c04cb31c406e5b04a63f1ae89369fccde6d8fa7cdda1ed4f32dfc5de63 |
+| LICENSE.MIT | 1076 | 46a65cffd1ea955132d95a8dd921640714a8d6b537d2e4e482d31145ae95b603 |
+
+```sh
+python3 scripts/prepare_profile_json_dependency.py
+```
+
+默认输出 `artifacts/host-dependencies/nlohmann-json-3.12.0/`，支持 `--output-dir`。已具有官方文件时，可同时提供 `--header-file /path/json.hpp --license-file /path/LICENSE.MIT` 离线准备；两者必须成对、仍核验固定size/hash。所有目标先检查，既有不同字节拒绝覆盖。`prepared.json`记录版本、来源及hash；CMake再次核验头文件版本宏和SHA，并通过 `ACGV_JSON_INCLUDE_DIR` 以SYSTEM include传播。Python仅用于开发准备，不是应用运行依赖。
+
+zlib用于流式核验PNG IDAT解压长度及结束状态，固定scratch后再调用OpenCV解码；CMake显式链接 `ZLIB::ZLIB`。当前宿主已安装zlib1.3.1，实际头/运行库及哈希随本轮证据记录；它与OpenCV/libpng版本同样不能替代Windows固定vcpkg实际构建证据。此预检只接受[PROFILE_SCHEMA](PROFILE_SCHEMA.md)列出的PNG语义，不把第三方库的广泛解码能力等同于本工程已验证范围。
+
+官方来源：[nlohmann v3.12.0 release](https://github.com/nlohmann/json/releases/tag/v3.12.0)、[固定vcpkg port](https://github.com/microsoft/vcpkg/blob/a06f181f28277b10436c3d239af078d6d0c1bc32/ports/nlohmann-json/vcpkg.json)、[SAX API](https://json.nlohmann.me/api/basic_json/sax_parse/)、[数字行为](https://json.nlohmann.me/features/types/number_handling/)、[zlib manual](https://zlib.net/manual.html)。

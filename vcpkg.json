@@ -11,12 +11,43 @@
         {
           "name": "ffmpeg",
           "default-features": false,
-          "features": ["avcodec", "avformat", "swresample", "swscale"]
+          "features": [
+            "avcodec",
+            "avformat",
+            "swresample",
+            "swscale"
+          ]
         },
         {
           "name": "opencv4",
           "default-features": false,
-          "features": ["png"]
+          "features": [
+            "png"
+          ]
+        }
+      ]
+    },
+    "profiles": {
+      "description": "Bounded profile JSON, verified template assets, and immutable snapshots",
+      "dependencies": [
+        "nlohmann-json",
+        "zlib",
+        {
+          "name": "ffmpeg",
+          "default-features": false,
+          "features": [
+            "avcodec",
+            "avformat",
+            "swresample",
+            "swscale"
+          ]
+        },
+        {
+          "name": "opencv4",
+          "default-features": false,
+          "features": [
+            "png"
+          ]
         }
       ]
     }

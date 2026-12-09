@@ -1,6 +1,6 @@
-# 构建与 P1 验证
+# 构建与工程验证
 
-本文件记录 P1 工程的操作方法。目标产品是 Windows 11 原生 C++ 应用；当前可构建公共核心、诊断入口和显式启用的本地只读媒体探测、CPU顺序解码、有预算元数据索引、精确时间查找、带证明校验的独立定位、有限音视频起点证据、受限原点采用、显式视频末边界审计及全部普通音视频呈现时间审计模块。`acgv_bootstrap` 只提供版本与核心自检，尚不提供 Win32 GUI 或分析/导出工作流。
+本文件记录 P1 媒体及 P2 配置工程的操作方法。目标产品是 Windows 11 原生 C++ 应用；当前可构建公共核心、诊断入口和显式启用的本地只读媒体探测、CPU顺序解码、有预算元数据索引、精确时间查找、带证明校验的独立定位、有限音视频起点证据、受限原点采用、显式视频末边界审计及全部普通音视频呈现时间审计模块。`acgv_bootstrap` 只提供版本与核心自检，尚不提供 Win32 GUI 或分析/导出工作流。
 
 完整的 P1-T02 还需要 FFmpeg/OpenCV 依赖 smoke、实际 Windows 11 的 Debug/Release 构建及运行证据。构建脚本存在、主机单元测试通过或依赖版本已写入清单，都不能单独使该任务完成。任务和实际结果见 [ROADMAP.md](ROADMAP.md)、[PROGRESS.md](PROGRESS.md)。
 
@@ -68,7 +68,7 @@ cmake --build --preset win11-x64-media-release
 ctest --preset win11-x64-media-release
 ```
 
-媒体 preset 打开 `ACGV_BUILD_DEPENDENCY_SMOKE` 与 `ACGV_BUILD_MEDIA`，启用 vcpkg `media-smoke` feature 和 `x64-windows` triplet，增加依赖 smoke、`acgv_media`、实际媒体夹具及十四项媒体 CTest：`media.probe`、`media.decode`、`media.metadata`、`media.robustness`、`media.container_bounds`、`media.timeline`、`media.indexed_reader`、`media.frame_locator`、`media.locate`、`media.start_evidence`、`media.origin_adoption`、`media.timing_policy`、`media.end_boundary`、`media.timeline_evidence`。加上三项核心/启动检查和依赖 smoke，完整配置共18项。只想使用 FFmpeg 媒体模块时可单独设置 `ACGV_BUILD_MEDIA=ON`、`ACGV_BUILD_DEPENDENCY_SMOKE=OFF`，不查找 OpenCV。库 smoke 与媒体集成仍需分别运行；原生 presets 尚待实际 Win11 验证。
+媒体 preset 打开 `ACGV_BUILD_DEPENDENCY_SMOKE`、`ACGV_BUILD_MEDIA` 和 `ACGV_BUILD_PROFILES`，启用vcpkg `media-smoke;profiles` features与 `x64-windows` triplet。当前默认包括3项core/bootstrap、1项dependency smoke、15项media及3项profile测试，共22项；另开benchmark增加diagnostics与benchmark两项，共24项。只使用FFmpeg媒体模块时需同时设置 `ACGV_BUILD_DEPENDENCY_SMOKE=OFF` 和 `ACGV_BUILD_PROFILES=OFF`，此时不查找OpenCV/JSON/zlib。原生presets仍待实际Win11验证。
 
 ## 5. 非 Windows 主机的补充开发检查
 
@@ -91,13 +91,14 @@ ctest --preset portable-dev-release
 媒体模块可用 `portable-dev-media-debug/release`。在当前 Debian 13 宿主，先按 [DEPENDENCIES §5](DEPENDENCIES.md) 运行准备脚本、加载 `environment.sh`，再执行：
 
 ```sh
+python3 scripts/prepare_profile_json_dependency.py
 cmake --preset portable-dev-media-debug \
   -DOpenCV_DIR="$ACGV_HOST_DEPENDENCY_PREFIX/lib/x86_64-linux-gnu/cmake/opencv4"
 cmake --build --preset portable-dev-media-debug --parallel 2
 ctest --preset portable-dev-media-debug --verbose
 ```
 
-Release 换用对应 preset。当前完整媒体配置注册18项，新增 `media.timeline_evidence`；无媒体依赖的核心配置仍为3项。本轮完整呈现审计检查点Debug/Release各18/18通过，ASan/UBSan为16/16（core两项、media十四项，关闭bootstrap与依赖smoke），九条configure/build/ctest命令全部exit0；75份源码/构建输入前后SHA一致。新 `media.timeline_evidence` 十组346检查与全部既有项目在三配置通过，旧 `media.end_boundary` 自身也为十组346，二者是不同测试程序。完整记录见[呈现审计证据](evidence/2026-12-09-p1-timeline-evidence.md)。上一视频末边界增量完整Debug/Release各17/17通过，ASan/UBSan为15/15（core两项、media十三项，关闭bootstrap与依赖smoke），九条configure/build/ctest命令退出码均为0；69份源码/构建输入在最终验证前后保持一致。新增末边界十组346检查及其余既有测试均回归。Sanitizer使用 `ASAN_OPTIONS=detect_leaks=0`，未做LeakSanitizer，宿主第三方共享库未重新插桩；完整命令与结果见[视频末边界证据](evidence/2026-12-09-p1-video-end.md)。此前原点采用16/16、16/16、14/14见[历史证据](evidence/2026-12-08-p1-origin-adoption.md)，起点证据14/14、14/14、12/12及定位检查点13/13、13/13、11/11分别保留在[起点记录](evidence/2026-12-08-p1-media-start-evidence.md)和[定位记录](evidence/2026-12-08-p1-media-locate.md)。大部分可解码媒体夹具由C API生成，部分再按规范重组容器而保持编码/PCM载荷；原生时间夹具直接编写有限EBML/PCM，末边界夹具使用C API编码FFV1载荷再直接编写有限EBML。独立原始字段检查和C API解复用/解码验证作者真值。容器单元测试另用手工明确字节结构，原始录像不是测试输入；覆盖限制见[测试说明](../tests/media/README.md)。
+Release换用对应preset。当前media/profile preset注册22项，开启benchmark为24项；core-only仍为3项。以下完整呈现审计的18项矩阵为当时历史检查点，不是当前测试数量。本轮完整呈现审计检查点Debug/Release各18/18通过，ASan/UBSan为16/16（core两项、media十四项，关闭bootstrap与依赖smoke），九条configure/build/ctest命令全部exit0；75份源码/构建输入前后SHA一致。新 `media.timeline_evidence` 十组346检查与全部既有项目在三配置通过，旧 `media.end_boundary` 自身也为十组346，二者是不同测试程序。完整记录见[呈现审计证据](evidence/2026-12-09-p1-timeline-evidence.md)。上一视频末边界增量完整Debug/Release各17/17通过，ASan/UBSan为15/15（core两项、media十三项，关闭bootstrap与依赖smoke），九条configure/build/ctest命令退出码均为0；69份源码/构建输入在最终验证前后保持一致。新增末边界十组346检查及其余既有测试均回归。Sanitizer使用 `ASAN_OPTIONS=detect_leaks=0`，未做LeakSanitizer，宿主第三方共享库未重新插桩；完整命令与结果见[视频末边界证据](evidence/2026-12-09-p1-video-end.md)。此前原点采用16/16、16/16、14/14见[历史证据](evidence/2026-12-08-p1-origin-adoption.md)，起点证据14/14、14/14、12/12及定位检查点13/13、13/13、11/11分别保留在[起点记录](evidence/2026-12-08-p1-media-start-evidence.md)和[定位记录](evidence/2026-12-08-p1-media-locate.md)。大部分可解码媒体夹具由C API生成，部分再按规范重组容器而保持编码/PCM载荷；原生时间夹具直接编写有限EBML/PCM，末边界夹具使用C API编码FFV1载荷再直接编写有限EBML。独立原始字段检查和C API解复用/解码验证作者真值。容器单元测试另用手工明确字节结构，原始录像不是测试输入；覆盖限制见[测试说明](../tests/media/README.md)。
 
 当前每次媒体打开会执行有界的容器声明/块头扫描；它读取头部并跳过不透明编码载荷，扫描成本随所检查元素数量增长。固定上限为1,048,576次头检查、1,048,576字节lacing头、4,096条轨道编号和64MiB重复Tracks比较位置（每位置读取两个副本）。超过任一上限返回ResourceExhausted。此为P1明确限制，尚未验证长录像打开耗时或设备自适应预算，不能从小夹具推导性能结论。
 
@@ -223,6 +224,21 @@ PCM用原生精确整数DiscardPadding与decoder manual-skip字段交叉核对�
 在媒体 preset 的 configure 命令追加 `-DACGV_BUILD_BENCHMARK=ON`，即可构建 `acgv_bench probe-decode`。它复用生产探测/顺序CPU解码，输出每轮时间、CPU/RAM原始资源序列、输入SHA-256、构建census和失败记录。`BUILD_TESTING=ON` 同时提供五尺寸的本地C++合成生成器与相关CTest。原有不启用该选项的构建范围保留。
 
 完整的Windows候选命令、可用宿主命令、默认一次预热/五次测量、200ms采样、独立验真和缺测/缓存/生命周期峰值口径见 [BENCHMARK.md](BENCHMARK.md)。原生Windows运行仍须按§2记录真实OS/MSVC/SDK，不能由Linux结果替代。
+
+### 5.8 GameProfile与PNG资产
+
+media presets现在一并启用profile。宿主在首次configure前按[DEPENDENCIES §6](DEPENDENCIES.md#6-gameprofile-json-与-png-预检2026-12-09)准备固定JSON头文件；可用 `-DACGV_JSON_INCLUDE_DIR=/absolute/include` 指向经验证的目录。需要已安装zlib开发包（当前宿主为1.3.1）；Windows由固定vcpkg清单解析。
+
+```sh
+python3 scripts/prepare_profile_json_dependency.py
+cmake --preset portable-dev-media-debug -DACGV_BUILD_BENCHMARK=ON
+cmake --build --preset portable-dev-media-debug --parallel 3
+ctest --preset portable-dev-media-debug --verbose
+```
+
+诊断时可用 `ctest --preset portable-dev-media-debug -R '^profile\.' --verbose`，最终变更仍回归完整配置。三个测试为 `profile.json_document`、`profile.template_asset`、`profile.contracts`；使用本地合成无损PNG及明确负向输入，不需要真实游戏录像。所有检查在Release仍执行。
+
+公开接口在 `include/acgv/profile/profile.hpp`：`parseGameProfile`/`serializeGameProfile`/`profileContentHash`负责有界严格schema及规范化；`freezeProfile`加载实际资产并取得独立只读快照；`copyProfile`/`reviseProfile`提供显式ID/revision与配置隔离。完整字段、缺省和来源格式见[PROFILE_SCHEMA](PROFILE_SCHEMA.md)。这一步不提供配置编辑GUI、磁盘原子保存或完整匹配流程。
 
 ## 6. 记录与故障定位
 
