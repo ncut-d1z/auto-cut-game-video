@@ -238,6 +238,23 @@ if(ACGV_BUILD_PROFILES)
     endif()
 endif()
 
+
+# P2-T02 geometry: pure CPU coordinate/ROI/scale planning, backed by typed profiles.
+# This is not yet a template matcher, image sampler, or approved optimization.
+if(ACGV_BUILD_PROFILES)
+    add_library(acgv_vision STATIC src/vision/geometry.cpp)
+    add_library(acgv::vision ALIAS acgv_vision)
+    target_link_libraries(acgv_vision PUBLIC acgv::profile)
+    acgv_project_options(acgv_vision)
+    if(BUILD_TESTING)
+        add_executable(acgv_vision_geometry_tests tests/vision/geometry_tests.cpp)
+        target_link_libraries(acgv_vision_geometry_tests PRIVATE acgv::vision)
+        acgv_project_options(acgv_vision_geometry_tests)
+        add_test(NAME vision.geometry COMMAND acgv_vision_geometry_tests)
+        set_tests_properties(vision.geometry PROPERTIES LABELS "unit;vision;profile" TIMEOUT 30)
+    endif()
+endif()
+
 if(ACGV_BUILD_BENCHMARK)
     include(cmake/BenchmarkBuildInfo.cmake)
     add_library(acgv_diagnostics STATIC src/diagnostics/process_metrics.cpp)

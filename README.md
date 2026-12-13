@@ -41,7 +41,7 @@ DEC-13/14 登记广泛分辨率兼容和默认 BALANCED，DEC-15 登记 Windows 
 
 ## 首批代码
 
-新增 `acgv::profile`：严格JSON与schema v1、精确来源元数据、canonical内容hash、相对PNG资产/IDAT展开校验和规范化不可变配置快照；支持合法草稿、显式revision修订及复制隔离。P2-T01-S01/S02宿主子项已完成：固定a2ac6b1的Debug/Release24/24、ASan/UBSan22/22通过，98源码输入不变；JSON7组含256混合树、asset10组1143、profile12组1083检查通过。字段见[PROFILE_SCHEMA](docs/PROFILE_SCHEMA.md)，[完整证据](docs/evidence/2026-12-09-p2-profile.md)记录支持范围；下一工程为P2-T02坐标/ROI/尺度映射，真实Win11仍独立待补。
+新增 `acgv::profile`：严格JSON与schema v1、精确来源元数据、canonical内容hash、相对PNG资产/IDAT展开校验和规范化不可变配置快照；支持合法草稿、显式revision修订及复制隔离。P2-T01-S01/S02宿主子项已完成：固定a2ac6b1的Debug/Release24/24、ASan/UBSan22/22通过，98源码输入不变；JSON7组含256混合树、asset10组1143、profile12组1083检查通过。字段见[PROFILE_SCHEMA](docs/PROFILE_SCHEMA.md)，[完整证据](docs/evidence/2026-12-09-p2-profile.md)记录支持范围；P2-T02坐标/ROI/尺度映射已新增首批`acgv::vision`纯几何实现与受限隔离测试；全工程依赖回归和真实Win11仍待补，见[几何增量证据](docs/evidence/2026-12-13-p2-geometry.md)。
 
 新增 `acgv_bench probe-decode` 基准入口、进程CPU/RAM原始采样、绑定原生只读文件快照的SHA-256以及五尺寸合成生成器；用法与度量边界见 [BENCHMARK.md](docs/BENCHMARK.md)。P1-T06-S01宿主子项已完成：Debug/Release21/21、ASan/UBSan19/19，五尺寸Release各1+5次、65份原始结果及11,590项独立检查通过；[当前基准证据](docs/evidence/2026-12-09-p1-probe-decode.md)保留全部实际口径和限制。真实Win11独立待补。
 
