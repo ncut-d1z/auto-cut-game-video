@@ -239,12 +239,11 @@ if(ACGV_BUILD_PROFILES)
 endif()
 
 
-# P2-T02 geometry: pure CPU coordinate/ROI/scale planning, backed by typed profiles.
-# This is not yet a template matcher, image sampler, or approved optimization.
+# P2-T02 source geometry and CPU sampling of immutable frames and assets.
 if(ACGV_BUILD_PROFILES)
-    add_library(acgv_vision STATIC src/vision/geometry.cpp)
+    add_library(acgv_vision STATIC src/vision/geometry.cpp src/vision/sampling.cpp)
     add_library(acgv::vision ALIAS acgv_vision)
-    target_link_libraries(acgv_vision PUBLIC acgv::profile)
+    target_link_libraries(acgv_vision PUBLIC acgv::profile acgv::media PRIVATE acgv::opencv)
     acgv_project_options(acgv_vision)
     if(BUILD_TESTING)
         add_executable(acgv_vision_geometry_tests tests/vision/geometry_tests.cpp)
@@ -253,6 +252,13 @@ if(ACGV_BUILD_PROFILES)
         acgv_project_options(acgv_vision_geometry_tests)
         add_test(NAME vision.geometry COMMAND acgv_vision_geometry_tests)
         set_tests_properties(vision.geometry PROPERTIES LABELS "unit;vision;profile" TIMEOUT 30)
+
+        add_executable(acgv_vision_sampling_tests tests/vision/sampling_tests.cpp)
+        target_link_libraries(acgv_vision_sampling_tests PRIVATE
+            acgv::vision acgv_media_fixtures acgv::ffmpeg acgv::opencv)
+        acgv_project_options(acgv_vision_sampling_tests)
+        add_test(NAME vision.sampling COMMAND acgv_vision_sampling_tests)
+        set_tests_properties(vision.sampling PROPERTIES LABELS "integration;vision;profile;media" TIMEOUT 30)
     endif()
 endif()
 
