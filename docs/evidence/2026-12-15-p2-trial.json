@@ -1,0 +1,318 @@
+{
+  "schemaVersion": 1,
+  "dateAsiaSingapore": "2026-12-15",
+  "work": "P2-T03-S02 multi-template and trial matching host checks",
+  "implementation": "6628be6be5a474bcf1a15728e8c7279fd4b5e9b6",
+  "limitsRegistration": "aa6a15751d30d72aab93ca7dcdfc764a9603bbd8",
+  "environmentAsIn": "2026-12-15-p2-sampling.json",
+  "frozenBlobs": [
+    {
+      "path": "docs/DESIGN.md",
+      "sha": "cfd8b43c27a6a9ff968c1fab33d125c558049344"
+    },
+    {
+      "path": "docs/DETAILED_DESIGN.md",
+      "sha": "be3f84671ac8d7ab048cb0a6a9b2b19f8fb33551"
+    },
+    {
+      "path": "docs/PERFORMANCE_TEST_PLAN.md",
+      "sha": "f550bc964024b1c8b624f5648cf6b564ed7bdc81"
+    },
+    {
+      "path": "docs/REQUIREMENTS.md",
+      "sha": "ef209a34cdfc0a2e7fa02a66385e10f9de1ba5d3"
+    }
+  ],
+  "build": "Reconfigure existing host directories with unchanged flags. Every command uses a clean Git worktree. Not a fresh build directory.",
+  "sourceCensus": {
+    "files": 112,
+    "sha256": "66276188fa1dd11f13b35b121e9937258c75240094895763efe9a429cd74ef72",
+    "format": "SHA256(bytes), two spaces, path, LF in sorted order."
+  },
+  "configurations": {
+    "debug": {
+      "configureState": "clean-at-configure",
+      "inputsBeforeAndAfterAndCMakeMatchGit": true,
+      "commandsRelativeToRepository": [
+        {
+          "action": "configure",
+          "argv": [
+            "cmake",
+            "--preset",
+            "portable-dev-media-debug",
+            "-B",
+            "build/p2-geometry-debug",
+            "-DOpenCV_DIR=artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu/cmake/opencv4",
+            "-DACGV_BUILD_BENCHMARK=ON"
+          ],
+          "exit": 0,
+          "elapsed": 0.253,
+          "originalLogSha256": "0d251129af32fa0e677b8142f6e8fd7a04d4af21f37f3308b15d19dc3594c395"
+        },
+        {
+          "action": "build",
+          "argv": [
+            "cmake",
+            "--build",
+            "build/p2-geometry-debug",
+            "--parallel",
+            "6"
+          ],
+          "exit": 0,
+          "elapsed": 17.646,
+          "originalLogSha256": "9c4367504fc4aefad7b8d0488f577edeb60ca0c3ef3aa68e147373c799620950"
+        },
+        {
+          "action": "ctest",
+          "argv": [
+            "ctest",
+            "--test-dir",
+            "build/p2-geometry-debug",
+            "--verbose",
+            "--no-tests=error",
+            "--output-junit",
+            "artifacts/run/trial-debug/results.xml"
+          ],
+          "exit": 0,
+          "elapsed": 10.416,
+          "originalLogSha256": "62a8d5394a5c29c522dde7db91a083c95a4a27c35d13a8c739258933959db36b"
+        }
+      ],
+      "tests": 28,
+      "failures": 0,
+      "skipped": 0,
+      "disabled": 0,
+      "passedSecondsByName": {
+        "core.contracts": 0.0866244,
+        "core.time_difference": 0.00543313,
+        "bootstrap.self_check": 0.00251009,
+        "dependencies.api_smoke": 0.178397,
+        "media.probe": 0.0430073,
+        "media.source_fingerprint": 0.191294,
+        "media.decode": 0.0723744,
+        "media.metadata": 0.112204,
+        "media.robustness": 0.0686552,
+        "media.container_bounds": 0.93736,
+        "media.timeline": 0.0825068,
+        "media.indexed_reader": 0.182246,
+        "media.frame_locator": 0.043221,
+        "media.locate": 0.168001,
+        "media.start_evidence": 0.0989879,
+        "media.origin_adoption": 0.0825784,
+        "media.timing_policy": 0.244303,
+        "media.end_boundary": 0.196865,
+        "media.timeline_evidence": 0.252377,
+        "profile.json_document": 0.042576,
+        "profile.template_asset": 0.111629,
+        "profile.contracts": 1.54416,
+        "vision.geometry": 0.149857,
+        "vision.sampling": 4.28049,
+        "vision.matcher": 0.586191,
+        "vision.trial": 0.356351,
+        "diagnostics.process_metrics": 0.0200197,
+        "benchmark.probe_decode": 0.220654
+      },
+      "outputExcerpts": [
+        "4: FFmpeg 7.1.6-0+deb13u1: five C API libraries linked",
+        "4: OpenCV 4.10.0: CPU match and PNG round trip passed",
+        "22: Profile test groups: 12 passed, 0 failed; 1095 checks.",
+        "23: Geometry checks passed: 729",
+        "24: Sampling checks passed: 620078",
+        "25: Matcher checks passed: 301, double comparisons: 13, max absolute error: 2.16676e-08",
+        "26: Trial checks passed: 178",
+        "100% tests passed out of 28",
+        "Total Test time (real) =  10.39 sec"
+      ]
+    },
+    "release": {
+      "configureState": "clean-at-configure",
+      "inputsBeforeAndAfterAndCMakeMatchGit": true,
+      "commandsRelativeToRepository": [
+        {
+          "action": "configure",
+          "argv": [
+            "cmake",
+            "--preset",
+            "portable-dev-media-release",
+            "-B",
+            "build/p2-geometry-release",
+            "-DOpenCV_DIR=artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu/cmake/opencv4",
+            "-DACGV_BUILD_BENCHMARK=ON"
+          ],
+          "exit": 0,
+          "elapsed": 0.254,
+          "originalLogSha256": "42ed65180e2115ff1e0e457ced89998f19267ce06d4ef379adfa3d55187d1a57"
+        },
+        {
+          "action": "build",
+          "argv": [
+            "cmake",
+            "--build",
+            "build/p2-geometry-release",
+            "--parallel",
+            "6"
+          ],
+          "exit": 0,
+          "elapsed": 21.78,
+          "originalLogSha256": "d3b5f92184b09ad8a609b32a4bba3bd98febbc72f9042eb5ec29130acd768b05"
+        },
+        {
+          "action": "ctest",
+          "argv": [
+            "ctest",
+            "--test-dir",
+            "build/p2-geometry-release",
+            "--verbose",
+            "--no-tests=error",
+            "--output-junit",
+            "artifacts/run/trial-release/results.xml"
+          ],
+          "exit": 0,
+          "elapsed": 6.102,
+          "originalLogSha256": "9157188616be72a7468be5e19da24ad906c31b03da57e0e0a179642bd2093845"
+        }
+      ],
+      "tests": 28,
+      "failures": 0,
+      "skipped": 0,
+      "disabled": 0,
+      "passedSecondsByName": {
+        "core.contracts": 0.00524624,
+        "core.time_difference": 0.0025568,
+        "bootstrap.self_check": 0.00236224,
+        "dependencies.api_smoke": 0.533871,
+        "media.probe": 0.0700568,
+        "media.source_fingerprint": 0.0689539,
+        "media.decode": 0.076058,
+        "media.metadata": 0.0799217,
+        "media.robustness": 0.0503541,
+        "media.container_bounds": 0.239772,
+        "media.timeline": 0.0467338,
+        "media.indexed_reader": 0.108559,
+        "media.frame_locator": 0.0360547,
+        "media.locate": 0.121995,
+        "media.start_evidence": 0.0836324,
+        "media.origin_adoption": 0.0686646,
+        "media.timing_policy": 0.141771,
+        "media.end_boundary": 0.1095,
+        "media.timeline_evidence": 0.142962,
+        "profile.json_document": 0.00549366,
+        "profile.template_asset": 0.120447,
+        "profile.contracts": 0.179373,
+        "vision.geometry": 0.12973,
+        "vision.sampling": 3.23051,
+        "vision.matcher": 0.179011,
+        "vision.trial": 0.171273,
+        "diagnostics.process_metrics": 0.0188985,
+        "benchmark.probe_decode": 0.0581063
+      },
+      "outputExcerpts": [
+        "4: FFmpeg 7.1.6-0+deb13u1: five C API libraries linked",
+        "4: OpenCV 4.10.0: CPU match and PNG round trip passed",
+        "22: Profile test groups: 12 passed, 0 failed; 1095 checks.",
+        "23: Geometry checks passed: 729",
+        "24: Sampling checks passed: 620078",
+        "25: Matcher checks passed: 301, double comparisons: 13, max absolute error: 2.16676e-08",
+        "26: Trial checks passed: 178",
+        "100% tests passed out of 28",
+        "Total Test time (real) =   6.09 sec"
+      ]
+    },
+    "sanitized": {
+      "configureState": "clean-at-configure",
+      "inputsBeforeAndAfterAndCMakeMatchGit": true,
+      "commandsRelativeToRepository": [
+        {
+          "action": "configure",
+          "argv": [
+            "cmake",
+            "--preset",
+            "portable-dev-media-debug",
+            "-B",
+            "build/p2-geometry-sanitized",
+            "-DOpenCV_DIR=artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu/cmake/opencv4",
+            "-DACGV_BUILD_BENCHMARK=ON",
+            "-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie",
+            "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined -no-pie"
+          ],
+          "exit": 0,
+          "elapsed": 0.28,
+          "originalLogSha256": "af288383ce7e9edac4d492834f54a9a1b07e6e5b41043959493ccb400d28579c"
+        },
+        {
+          "action": "build",
+          "argv": [
+            "cmake",
+            "--build",
+            "build/p2-geometry-sanitized",
+            "--parallel",
+            "6"
+          ],
+          "exit": 0,
+          "elapsed": 25.053,
+          "originalLogSha256": "e04a2c3c3dfec270e71527f9a72ed09b9b7f814ed6f224a01a6551d017313011"
+        },
+        {
+          "action": "ctest",
+          "argv": [
+            "ctest",
+            "--test-dir",
+            "build/p2-geometry-sanitized",
+            "--verbose",
+            "--no-tests=error",
+            "--output-junit",
+            "artifacts/run/trial-sanitized/results.xml"
+          ],
+          "exit": 0,
+          "elapsed": 23.168,
+          "originalLogSha256": "3d7a5747176c8d5c384a2b405ba2633ffd2792cc46be7a0718e178b3ac75ec4a"
+        }
+      ],
+      "tests": 28,
+      "failures": 0,
+      "skipped": 0,
+      "disabled": 0,
+      "passedSecondsByName": {
+        "core.contracts": 0.237823,
+        "core.time_difference": 0.0165944,
+        "bootstrap.self_check": 0.00595918,
+        "dependencies.api_smoke": 0.209817,
+        "media.probe": 0.0776395,
+        "media.source_fingerprint": 0.71602,
+        "media.decode": 0.62559,
+        "media.metadata": 0.301654,
+        "media.robustness": 0.165287,
+        "media.container_bounds": 2.61004,
+        "media.timeline": 0.12578,
+        "media.indexed_reader": 0.299404,
+        "media.frame_locator": 0.0879679,
+        "media.locate": 0.314219,
+        "media.start_evidence": 0.180745,
+        "media.origin_adoption": 0.170324,
+        "media.timing_policy": 1.02051,
+        "media.end_boundary": 0.614055,
+        "media.timeline_evidence": 0.750675,
+        "profile.json_document": 0.631347,
+        "profile.template_asset": 0.244613,
+        "profile.contracts": 3.78627,
+        "vision.geometry": 0.323653,
+        "vision.sampling": 6.47807,
+        "vision.matcher": 1.66493,
+        "vision.trial": 1.18955,
+        "diagnostics.process_metrics": 0.0288736,
+        "benchmark.probe_decode": 0.259189
+      },
+      "outputExcerpts": [
+        "4: FFmpeg 7.1.6-0+deb13u1: five C API libraries linked",
+        "4: OpenCV 4.10.0: CPU match and PNG round trip passed",
+        "22: Profile test groups: 12 passed, 0 failed; 1095 checks.",
+        "23: Geometry checks passed: 729",
+        "24: Sampling checks passed: 620078",
+        "25: Matcher checks passed: 301, double comparisons: 13, max absolute error: 2.16676e-08",
+        "26: Trial checks passed: 178",
+        "100% tests passed out of 28",
+        "Total Test time (real) =  23.16 sec"
+      ]
+    }
+  }
+}

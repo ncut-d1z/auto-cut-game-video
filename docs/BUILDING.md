@@ -1,6 +1,6 @@
 # 构建与工程验证
 
-本文件记录 P1 媒体及 P2 配置工程的操作方法。目标产品是 Windows 11 原生 C++ 应用；当前可构建公共核心、诊断入口和显式启用的本地只读媒体探测、CPU顺序解码、有预算元数据索引、精确时间查找、带证明校验的独立定位、有限音视频起点证据、受限原点采用、显式视频末边界审计及全部普通音视频呈现时间审计模块。`acgv_bootstrap` 只提供版本与核心自检，尚不提供 Win32 GUI 或分析/导出工作流。
+本文件记录 P1 媒体及 P2 配置与匹配工程的操作方法。目标产品是 Windows 11 原生 C++ 应用；当前可构建公共核心、诊断入口和显式启用的本地只读媒体探测、CPU顺序解码、有预算元数据索引、精确时间查找、带证明校验的独立定位、有限音视频起点证据、受限原点采用、显式视频末边界审计及全部普通音视频呈现时间审计模块。`acgv_bootstrap` 只提供版本与核心自检，尚不提供 Win32 GUI 或分析/导出工作流。
 
 完整的 P1-T02 还需要 FFmpeg/OpenCV 依赖 smoke、实际 Windows 11 的 Debug/Release 构建及运行证据。构建脚本存在、主机单元测试通过或依赖版本已写入清单，都不能单独使该任务完成。任务和实际结果见 [ROADMAP.md](ROADMAP.md)、[PROGRESS.md](PROGRESS.md)。
 
@@ -68,7 +68,7 @@ cmake --build --preset win11-x64-media-release
 ctest --preset win11-x64-media-release
 ```
 
-媒体 preset 打开 `ACGV_BUILD_DEPENDENCY_SMOKE`、`ACGV_BUILD_MEDIA` 和 `ACGV_BUILD_PROFILES`，启用vcpkg `media-smoke;profiles` features与 `x64-windows` triplet。当前默认包括3项core/bootstrap、1项dependency smoke、15项media、3项profile和3项vision测试，共25项。另开benchmark增加diagnostics与benchmark两项，共27项。只使用FFmpeg媒体模块时需同时设置 `ACGV_BUILD_DEPENDENCY_SMOKE=OFF` 和 `ACGV_BUILD_PROFILES=OFF`，此时不查找OpenCV/JSON/zlib。原生presets仍待实际Win11验证。
+媒体 preset 打开 `ACGV_BUILD_DEPENDENCY_SMOKE`、`ACGV_BUILD_MEDIA` 和 `ACGV_BUILD_PROFILES`，启用vcpkg `media-smoke;profiles` features与 `x64-windows` triplet。当前默认包括3项core/bootstrap、1项dependency smoke、15项media、3项profile和4项vision测试，共26项。另开benchmark增加diagnostics与benchmark两项，共28项。只使用FFmpeg媒体模块时需同时设置 `ACGV_BUILD_DEPENDENCY_SMOKE=OFF` 和 `ACGV_BUILD_PROFILES=OFF`，此时不查找OpenCV/JSON/zlib。原生presets仍待实际Win11验证。
 
 ## 5. 非 Windows 主机的补充开发检查
 
@@ -98,7 +98,7 @@ cmake --build --preset portable-dev-media-debug --parallel 2
 ctest --preset portable-dev-media-debug --verbose
 ```
 
-Release换用对应preset。当前media/profile preset注册25项，开启benchmark为27项；core-only仍为3项。以下完整呈现审计的18项矩阵为当时历史检查点，不是当前测试数量。本轮完整呈现审计检查点Debug/Release各18/18通过，ASan/UBSan为16/16（core两项、media十四项，关闭bootstrap与依赖smoke），九条configure/build/ctest命令全部exit0；75份源码/构建输入前后SHA一致。新 `media.timeline_evidence` 十组346检查与全部既有项目在三配置通过，旧 `media.end_boundary` 自身也为十组346，二者是不同测试程序。完整记录见[呈现审计证据](evidence/2026-12-09-p1-timeline-evidence.md)。上一视频末边界增量完整Debug/Release各17/17通过，ASan/UBSan为15/15（core两项、media十三项，关闭bootstrap与依赖smoke），九条configure/build/ctest命令退出码均为0；69份源码/构建输入在最终验证前后保持一致。新增末边界十组346检查及其余既有测试均回归。Sanitizer使用 `ASAN_OPTIONS=detect_leaks=0`，未做LeakSanitizer，宿主第三方共享库未重新插桩；完整命令与结果见[视频末边界证据](evidence/2026-12-09-p1-video-end.md)。此前原点采用16/16、16/16、14/14见[历史证据](evidence/2026-12-08-p1-origin-adoption.md)，起点证据14/14、14/14、12/12及定位检查点13/13、13/13、11/11分别保留在[起点记录](evidence/2026-12-08-p1-media-start-evidence.md)和[定位记录](evidence/2026-12-08-p1-media-locate.md)。大部分可解码媒体夹具由C API生成，部分再按规范重组容器而保持编码/PCM载荷；原生时间夹具直接编写有限EBML/PCM，末边界夹具使用C API编码FFV1载荷再直接编写有限EBML。独立原始字段检查和C API解复用/解码验证作者真值。容器单元测试另用手工明确字节结构，原始录像不是测试输入；覆盖限制见[测试说明](../tests/media/README.md)。
+Release换用对应preset。当前media/profile preset注册26项，开启benchmark为28项；core-only仍为3项。以下完整呈现审计的18项矩阵为当时历史检查点，不是当前测试数量。本轮完整呈现审计检查点Debug/Release各18/18通过，ASan/UBSan为16/16（core两项、media十四项，关闭bootstrap与依赖smoke），九条configure/build/ctest命令全部exit0；75份源码/构建输入前后SHA一致。新 `media.timeline_evidence` 十组346检查与全部既有项目在三配置通过，旧 `media.end_boundary` 自身也为十组346，二者是不同测试程序。完整记录见[呈现审计证据](evidence/2026-12-09-p1-timeline-evidence.md)。上一视频末边界增量完整Debug/Release各17/17通过，ASan/UBSan为15/15（core两项、media十三项，关闭bootstrap与依赖smoke），九条configure/build/ctest命令退出码均为0；69份源码/构建输入在最终验证前后保持一致。新增末边界十组346检查及其余既有测试均回归。Sanitizer使用 `ASAN_OPTIONS=detect_leaks=0`，未做LeakSanitizer，宿主第三方共享库未重新插桩；完整命令与结果见[视频末边界证据](evidence/2026-12-09-p1-video-end.md)。此前原点采用16/16、16/16、14/14见[历史证据](evidence/2026-12-08-p1-origin-adoption.md)，起点证据14/14、14/14、12/12及定位检查点13/13、13/13、11/11分别保留在[起点记录](evidence/2026-12-08-p1-media-start-evidence.md)和[定位记录](evidence/2026-12-08-p1-media-locate.md)。大部分可解码媒体夹具由C API生成，部分再按规范重组容器而保持编码/PCM载荷；原生时间夹具直接编写有限EBML/PCM，末边界夹具使用C API编码FFV1载荷再直接编写有限EBML。独立原始字段检查和C API解复用/解码验证作者真值。容器单元测试另用手工明确字节结构，原始录像不是测试输入；覆盖限制见[测试说明](../tests/media/README.md)。
 
 当前每次媒体打开会执行有界的容器声明/块头扫描；它读取头部并跳过不透明编码载荷，扫描成本随所检查元素数量增长。固定上限为1,048,576次头检查、1,048,576字节lacing头、4,096条轨道编号和64MiB重复Tracks比较位置（每位置读取两个副本）。超过任一上限返回ResourceExhausted。此为P1明确限制，尚未验证长录像打开耗时或设备自适应预算，不能从小夹具推导性能结论。
 
@@ -244,11 +244,16 @@ ctest --preset portable-dev-media-debug --verbose
 
 ### 5.9 几何、采样与 CPU 匹配
 
-媒体 preset 随 `ACGV_BUILD_PROFILES=ON` 构建 `acgv::vision` 和三项测试。按上一节准备环境并构建后，可用 `ctest --preset portable-dev-media-debug -R '^vision[.]' --verbose` 单独诊断。完整回归使用[三配置命令](evidence/2026-12-15-p2-sampling.md)。
+媒体 preset 随 `ACGV_BUILD_PROFILES=ON` 构建 `acgv::vision` 和四项测试。按上一节准备环境并构建后，可用 `ctest --preset portable-dev-media-debug -R '^vision[.]' --verbose` 单独诊断。完整回归使用[三配置命令](evidence/2026-12-15-p2-sampling.md)。
 
 `vision.geometry` 检查源栅格、有效区域、ROI、尺度和 GUI 仿射坐标。`vision.sampling` 在测试临时目录生成 PNG 和 FFV1/MKV，核对解码后的帧身份、原生与降采样像素、候选位置、取消及内存预算。测试需要 FFV1 编解码、Matroska 读写和可写临时目录。无需外部游戏录像。原生 Win11 仍按 §2、§4 另行验证。
 
 `vision.matcher` 用三种归一化方法验证单模板多尺度、多通道与灰度、分母有效性、命中阈值和源框。可单独运行 `ctest --preset portable-dev-media-debug -R '^vision[.]matcher$' --verbose`，详见[匹配验证](evidence/2026-12-15-p2-cpu.md)。
+
+`vision.trial` 在三个非等间隔 FFV1 帧上检查多模板顺序、同帧冲突、逐模板错误和试用隔离。入口见 [frame_matcher.hpp](../include/acgv/vision/frame_matcher.hpp)，复现见[试匹配证据](evidence/2026-12-15-p2-trial.md)。
+
+- 正式分析通过 `freezeProfile` 获取快照，逐帧调用 `matchFrame`。读取每条 `TemplateOutcome::status()` 后再取结果。Failed 需保留错误及原模板索引，InvalidCandidate 没有有效分数，两者都不能作为 Miss。
+- 编辑器通过 `freezeTrialProfile` 固定当前草稿，向 `matchTrial` 传入同一时间线的一帧或多帧。默认最多 128 帧及 1,024 条启用模板结果，可通过 `TrialLimits` 调整。试用不修改配置、revision 或已返回的正式结果。界面接入归 P5。
 
 ## 6. 记录与故障定位
 
