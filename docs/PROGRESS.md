@@ -1,7 +1,7 @@
 # 项目开发进度
 
 - 项目：auto-cut-game-video
-- 文档版本：v0.19
+- 文档版本：v0.20
 - 初始化日期：2026-12-08
 - 最近更新：2026-12-15（Asia/Singapore）
 - 任务定义：[ROADMAP.md](ROADMAP.md)
@@ -15,7 +15,7 @@
 - 当前实现：P2-T01-S01/S02完成严格GameProfile schema v1、精确来源、canonical hash、有界PNG/路径/hash/尺寸及IDAT校验、规范化不可变快照与revision/copy隔离；[当前证据](evidence/2026-12-09-p2-profile.md)固定a2ac6b1三配置验证。既有P1媒体、时间线、基准成果与支持边界保留。
 - P1～P8 实现/验证完成：0/40（0% 按任务数量）；P0 文档/过程完成 3/3。开始实施不等于任一软件任务完成或 AT 通过。
 - 实际验证宿主：Debian13 x86_64、GCC14.2.0、CMake4.5.1、Ninja1.13.0.git.kitware.jobserver-pipe-1、FFmpeg 7.1.5 开发包 + 7.1.6 运行库（五库 API 一致）/ OpenCV 4.10。当前基准实际CPU基数为9个系统在线逻辑处理器，RAM口径及缺测见证据；不把系统值当容器配额。既有18个固定宿主包恢复记录保留。未取得Windows11/MSVC/SDK/PowerShell或Windows vcpkg pin运行证据，不能替代平台验收。
-- 当前检查点及下一步：从 d15e4bd 恢复 P2-T02。生产配置编译问题已定位并修复，完整 Debug 25/25。下一步补源帧身份、真实采样、几何负向与三配置回归。
+- 当前检查点及下一步：从 d15e4bd 恢复 P2-T02。生产配置编译问题已定位并修复，完整 Debug 25/25。已补 R01～R18 坐标不变量与五例边界修复。下一步补源帧身份、真实采样与三配置回归。
 - 原始真实录像/模板：尚未指定，OP-01/02/03/08 保留；不阻止 P1/P2 合成工程工作。其他开放项见需求 §11。
 - P2-T01 历史测试：Debug/Release各24/24、ASan/UBSan22/22，0失败/跳过；九条产品configure/build/ctest均exit0，三配置clean-at-configure，98份C++/CMake输入前后相同。新增JSON7组含256次混合树round-trip、asset10组1143、profile12组1083检查在三配置通过，既有core/media/diagnostics/benchmark全回归。[原始矩阵](evidence/p2-profile-final-builds.json)如实保留辅助runner在测试成功后的后处理错误及修正，未更改源码或重跑结果。历史P1基准21/21、21/21、19/19与五尺寸矩阵保留；LSan关闭、外部库未插桩、Win11未测，完整AT状态不变。
 
@@ -137,7 +137,7 @@ P2独立统计为2/3 DONE、0/3 IN_PROGRESS、0/3 NOT_STARTED、1/3 BLOCKED；�
 
 | 子项 | 状态 | 证据/下一步 |
 |---|---|---|
-| P2-T02-S01 | IN_PROGRESS | 真实配置、四种搜索组合、有效区域、部分裁剪及仿射逆映射已通过 Debug，待复核退化输入与独立真值 |
+| P2-T02-S01 | IN_PROGRESS | 四种搜索组合、有效区域、仿射逆映射、退化输入与 R01～R18 坐标真值已通过 Debug，待固定版本三配置回归 |
 | P2-T02-S02 | IN_PROGRESS | 已写入 NATIVE/MAX_FIT 阶段、SOURCE/ACTIVE 尺度、合格候选与拒绝理由及源框逆映射；完整项目回归、同一 FrameKey 源媒体集成与像素采样尚待验证 |
 | P2-T02-S03 | BLOCKED | 真实 Windows 11 / MSVC / vcpkg / DPI 运行渠道尚不可用 |
 
@@ -157,6 +157,8 @@ P2独立统计为2/3 DONE、0/3 IN_PROGRESS、0/3 NOT_STARTED、1/3 BLOCKED；�
 这些为当前交接提示，不另建 OP 状态。P1 环境盘点已经启动，工具链/权限/设备以实际探测记录为准；缺失条件只阻塞对应子项，按 ROADMAP §2.2 说明缺口并继续可独立的工程工作。
 
 ## 6. 证据及执行记录
+
+P2-T02 边界复核（2026-12-15）。从已推送并回读的 4704d01 继续。在真实类型上新增 18 种尺寸 × 3 阶段的坐标验证，用整数交叉乘积检查正反向最小包围框、边缘单像素、上下限和比例。仅测栅格数学，不宣称 8K 解码、匹配或导出通过。Debug 的 `ctest --preset portable-dev-media-debug -R '^vision.geometry$' --verbose` 初次退出 8，复现五项失败。零宽/零高的小数拖动产生像素、未知阶段被视为 refine、归一化锚点 0.1×100 经扩展精度上取整得到 11、3×3 源 ROI 在 1/4 降采样后错误接受 4×3 模板。修复前置检查、统一 binary64 坐标乘积并检查源和分析两个栅格的尺寸。补充非法枚举、单尺度及预算检查。严格 Debug 全量构建、CTest（命令同下）均退出 0，25/25（4.53 s），vision.geometry 含夹具 729 项检查。102 项构建输入清单 SHA-256 为 `98bb33f8afcb31a484532f57977a03e188e73c26ccb9549e05b7d1ba00041607`。
 
 P2-T02 真实配置回归（2026-12-15）。从本地与远端一致的 d15e4bd 开始。两份依赖脚本成功，18 包及 JSON 3.12.0 头文件/许可哈希通过。Debian 13 的 FFmpeg 运行库为 7.1.6，五库 API 与固定开发包匹配。使用 portable-dev-media-debug、OpenCV_DIR 指向已准备的前缀、ACGV_BUILD_BENCHMARK=ON。CMake 配置成功，首次构建 acgv_vision_geometry_tests 退出 1。原测试在第 17 行尝试默认构造 GameProfile、TemplateDefinition，真实 StableId 禁止空 ID，历史隔离验证未涵盖这一点。抽出既有 PNG 和 schema 夹具，改从 parseGameProfile 获得真实类型，按运行期 check/take/expectError 进行验证。未改生产 ID、校验或编译选项。
 

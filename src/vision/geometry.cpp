@@ -71,30 +71,39 @@ using profile::PixelSize;
     if (!std::isfinite(a.offsetX) || !std::isfinite(a.offsetY) ||
         !std::isfinite(a.width) || !std::isfinite(a.height) ||
         a.width <= 0.0 || a.height <= 0.0) return invalid("Invalid searchAnchor values");
+    if ((a.region != profile::AnchorRegion::Source && a.region != profile::AnchorRegion::Active) ||
+        (a.units != profile::AnchorUnits::Normalized && a.units != profile::AnchorUnits::Pixels) ||
+        (a.xAnchor != profile::XAnchor::Left && a.xAnchor != profile::XAnchor::Center &&
+            a.xAnchor != profile::XAnchor::Right) ||
+        (a.yAnchor != profile::YAnchor::Top && a.yAnchor != profile::YAnchor::Center &&
+            a.yAnchor != profile::YAnchor::Bottom)) return invalid("Unknown search anchor setting");
     const PixelRect region = a.region == profile::AnchorRegion::Active ? active :
         PixelRect{0, 0, source.width, source.height};
-    const long double rw = static_cast<long double>(region.width);
-    const long double rh = static_cast<long double>(region.height);
+    // Use the same binary64 products as normalizedRect on every platform.
+    // Promoting a binary64 0.1 before multiplying by 100 makes ceil return
+    // 11 on extended-precision hosts, but 10 where long double == double.
+    const double rw = static_cast<double>(region.width);
+    const double rh = static_cast<double>(region.height);
     const bool normalized = a.units == profile::AnchorUnits::Normalized;
-    const long double w = normalized ? a.width * rw : a.width;
-    const long double h = normalized ? a.height * rh : a.height;
-    const long double dx = normalized ? a.offsetX * rw : a.offsetX;
-    const long double dy = normalized ? a.offsetY * rh : a.offsetY;
-    const auto ax = a.xAnchor == profile::XAnchor::Left ? 0.0L :
-        (a.xAnchor == profile::XAnchor::Center ? 0.5L : 1.0L);
-    const auto ay = a.yAnchor == profile::YAnchor::Top ? 0.0L :
-        (a.yAnchor == profile::YAnchor::Center ? 0.5L : 1.0L);
-    const long double x = region.x + ax * (rw - w) + dx;
-    const long double y = region.y + ay * (rh - h) + dy;
-    const long double rawL = std::floor(x), rawT = std::floor(y);
-    const long double rawR = std::ceil(x + w), rawB = std::ceil(y + h);
+    const double w = normalized ? a.width * rw : a.width;
+    const double h = normalized ? a.height * rh : a.height;
+    const double dx = normalized ? a.offsetX * rw : a.offsetX;
+    const double dy = normalized ? a.offsetY * rh : a.offsetY;
+    const auto ax = a.xAnchor == profile::XAnchor::Left ? 0.0 :
+        (a.xAnchor == profile::XAnchor::Center ? 0.5 : 1.0);
+    const auto ay = a.yAnchor == profile::YAnchor::Top ? 0.0 :
+        (a.yAnchor == profile::YAnchor::Center ? 0.5 : 1.0);
+    const double x = region.x + ax * (rw - w) + dx;
+    const double y = region.y + ay * (rh - h) + dy;
+    const double rawL = std::floor(x), rawT = std::floor(y);
+    const double rawR = std::ceil(x + w), rawB = std::ceil(y + h);
     if (!std::isfinite(rawL) || !std::isfinite(rawT) ||
         !std::isfinite(rawR) || !std::isfinite(rawB))
         return invalid("SearchAnchor produces non-finite bounds");
-    const long double left = std::max(rawL, static_cast<long double>(region.x));
-    const long double top = std::max(rawT, static_cast<long double>(region.y));
-    const long double right = std::min(rawR, static_cast<long double>(region.x) + region.width);
-    const long double bottom = std::min(rawB, static_cast<long double>(region.y) + region.height);
+    const double left = std::max(rawL, static_cast<double>(region.x));
+    const double top = std::max(rawT, static_cast<double>(region.y));
+    const double right = std::min(rawR, static_cast<double>(region.x) + region.width);
+    const double bottom = std::min(rawB, static_cast<double>(region.y) + region.height);
     if (right <= left || bottom <= top) return invalid("SearchAnchor is outside its region");
     clipped = left != rawL || top != rawT || right != rawR || bottom != rawB;
     return PixelRect{static_cast<std::int32_t>(left), static_cast<std::int32_t>(top),
@@ -161,6 +170,8 @@ Result<AnalysisGeometry> makeAnalysisGeometry(const profile::GameProfile& game,
     if (!validSize(sourceSize) || !std::isfinite(limits.aspectTolerance) ||
         limits.aspectTolerance < 0.0 || limits.maxScales == 0)
         return invalid("Invalid source size or geometry limits");
+    if (phase != Phase::Dense && phase != Phase::Coarse && phase != Phase::Refine)
+        return invalid("Unknown analysis phase");
     PixelRect active;
     if (!fullRect(sourceSize, active)) return invalid("Invalid source dimensions");
     if (game.activeRegionNormalized) {
@@ -205,6 +216,12 @@ Result<TemplateGeometry> planTemplateGeometry(const profile::GameProfile& game,
         !validRect(sourceRoi, templ.referenceFrame.displaySize))
         return invalid("Invalid original template sourceRoiPx");
     const PixelSize original{sourceRoi.width, sourceRoi.height};
+    if ((templ.scaleBasis != profile::ScaleBasis::Source &&
+            templ.scaleBasis != profile::ScaleBasis::Active) ||
+        (templ.scaleMode != profile::ScaleMode::Fixed &&
+            templ.scaleMode != profile::ScaleMode::ReferenceSize &&
+            templ.scaleMode != profile::ScaleMode::MultiScale))
+        return invalid("Unknown template scale setting");
     double base = 1.0;
     if (templ.scaleMode != profile::ScaleMode::Fixed) {
         const PixelSize reference = templ.scaleBasis == profile::ScaleBasis::Active ?
@@ -218,8 +235,11 @@ Result<TemplateGeometry> planTemplateGeometry(const profile::GameProfile& game,
             return makeError(ErrorCode::Unsupported, "Reference/target aspect mismatch; explicit tolerance or variant required");
         base = sx;
     }
-    if (templ.scales.empty() || templ.scales.size() > limits.maxScales)
-        return invalid("Invalid scale candidate count");
+    if (templ.scales.size() > limits.maxScales)
+        return makeError(ErrorCode::ResourceExhausted, "Scale candidate budget exceeded");
+    if (templ.scales.empty() || (templ.scaleMode != profile::ScaleMode::MultiScale &&
+        (templ.scales.size() != 1 || templ.scales.front() != 1.0)))
+        return invalid("Invalid scale candidate list");
     const auto search = plan.geometry.analysisSearchRect;
     for (std::size_t i = 0; i < templ.scales.size(); ++i) {
         const double factor = templ.scaleMode == profile::ScaleMode::Fixed ? 1.0 :
@@ -229,8 +249,15 @@ Result<TemplateGeometry> planTemplateGeometry(const profile::GameProfile& game,
             plan.rejected.push_back({i, std::get<Error>(native).message});
             continue;
         }
-        auto reduced = nearestAnalysisScale(std::get<PixelSize>(native), sourceSize,
-            plan.geometry.analysisSize);
+        // The enclosing analysis ROI may gain edge pixels. It cannot turn a
+        // template that never fit the native search area into a legal scale.
+        const auto physical = std::get<PixelSize>(native);
+        if (physical.width > plan.geometry.sourceSearchRect.width ||
+            physical.height > plan.geometry.sourceSearchRect.height) {
+            plan.rejected.push_back({i, "Template larger than source search ROI"});
+            continue;
+        }
+        auto reduced = nearestAnalysisScale(physical, sourceSize, plan.geometry.analysisSize);
         if (!isSuccess(reduced)) {
             plan.rejected.push_back({i, std::get<Error>(reduced).message});
             continue;
@@ -249,11 +276,11 @@ Result<TemplateGeometry> planTemplateGeometry(const profile::GameProfile& game,
             plan.rejected.push_back({i, "Duplicate analysis-raster dimensions"});
             continue;
         }
-        plan.candidates.push_back({i, factor, std::get<PixelSize>(native), candidate});
+        plan.candidates.push_back({i, factor, physical, candidate});
         if (templ.scaleMode != profile::ScaleMode::MultiScale) break;
     }
     if (plan.candidates.empty())
-        return makeError(ErrorCode::Unsupported, "No template scale fits the analysis search ROI");
+        return makeError(ErrorCode::Unsupported, "No template scale fits both source and analysis search ROIs");
     return plan;
 }
 
@@ -278,6 +305,8 @@ Result<profile::PixelRect> guiSelectionToSource(PixelSize source, const Affine2d
     if (!validSize(source) || !std::all_of(values.begin(), values.end(),
         [](double x) { return std::isfinite(x); }))
         return invalid("Invalid GUI affine or coordinates");
+    if (p.x == q.x || p.y == q.y)
+        return invalid("GUI selection must have positive area before rounding");
     const double determinant = m.a * m.e - m.b * m.d;
     if (!std::isfinite(determinant) || determinant == 0.0)
         return makeError(ErrorCode::Unsupported, "Non-invertible display transform");

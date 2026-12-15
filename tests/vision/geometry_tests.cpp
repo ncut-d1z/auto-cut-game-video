@@ -1,6 +1,7 @@
 #include "acgv/vision/geometry.hpp"
 #include "../profile/profile_fixture.hpp"
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <exception>
@@ -136,6 +137,93 @@ void displayMapping() {
     expectError(guiSelectionToSource(source, gui, {-1e20, -1e20}, {-1e18, -1e18}),
         ErrorCode::InvalidConfig, "Outside content");
 }
+// A downsampled box must cover the continuous projection, but dropping one
+// pixel from any side must lose coverage. Check cross-products, independently
+// of the implementation's integer division, on both axes in both directions.
+void minimalCover(int x, int length, int from, int u, int extent, int to) {
+    const auto left = static_cast<std::int64_t>(x) * to;
+    const auto right = static_cast<std::int64_t>(x + length) * to;
+    const auto lo = static_cast<std::int64_t>(u) * from;
+    const auto hi = static_cast<std::int64_t>(u + extent) * from;
+    check(lo <= left && left < lo + from && hi - from < right && right <= hi,
+        "Expected minimal enclosing half-open interval.");
+}
+
+void rasterMatrix(GameProfile game) {
+    // R01-R18 are coordinate inputs only. No codec or 8K performance claim.
+    constexpr std::array<PixelSize, 18> sizes{{
+        {640, 480}, {1280, 720}, {1280, 800}, {1366, 768}, {1920, 1080},
+        {1920, 1200}, {2560, 1440}, {2560, 1600}, {3440, 1440}, {3840, 2160},
+        {4096, 2160}, {5120, 1440}, {1080, 1920}, {1001, 777}, {7680, 4320},
+        {960, 540}, {1080, 1080}, {853, 479}}};
+    game.analysis.coarse = {SpatialMode::MaxFit, 641, 359};
+    game.analysis.refine = {SpatialMode::MaxFit, {}, 600};
+    auto& t = game.templates.at(0);
+    t.searchAnchor = SearchAnchor{XAnchor::Right, YAnchor::Bottom, -7, -13, 253, 109,
+        AnchorUnits::Pixels, AnchorRegion::Source};
+    for (const auto source : sizes) {
+        for (const auto phase : {Phase::Dense, Phase::Coarse, Phase::Refine}) {
+            const auto g = take(makeAnalysisGeometry(game, t, source, phase), "Matrix phase");
+            const auto w = source.width, h = source.height;
+            const auto aw = g.analysisSize.width, ah = g.analysisSize.height;
+            if (phase == Phase::Dense) sizeIs(g.analysisSize, w, h);
+            if (phase == Phase::Coarse) {
+                check(aw <= 641 && ah <= 359 && (aw == 641 || ah == 359), "Coarse bounds.");
+            }
+            if (phase == Phase::Refine) check(ah == std::min(h, 600), "Height cap.");
+            check(aw <= w && ah <= h && aw > 0 && ah > 0, "Never upscale.");
+            const int residual = aw * h - ah * w;
+            check(-h < residual && residual < w, "Fit differs by less than one pixel.");
+            const auto a = g.analysisSearchRect;
+            rect(g.sourceSearchRect, w - 260, h - 122, 253, 109);
+            minimalCover(w - 260, 253, w, a.x, a.width, aw);
+            minimalCover(h - 122, 109, h, a.y, a.height, ah);
+            for (const auto box : {a, PixelRect{a.x, a.y, 1, 1},
+                    PixelRect{a.x + a.width - 1, a.y + a.height - 1, 1, 1}}) {
+                const auto back = take(analysisBBoxToSource(g, box), "Enclosing source box");
+                minimalCover(box.x, box.width, aw, back.x, back.width, w);
+                minimalCover(box.y, box.height, ah, back.y, back.height, h);
+            }
+        }
+    }
+}
+
+void edgeCases(GameProfile game) {
+    auto& t = game.templates.at(0);
+    expectError(guiSelectionToSource({100, 100}, {}, {1.5, 2.5}, {1.5, 12.5}),
+        ErrorCode::InvalidConfig, "Zero-width fractional drag");
+    expectError(guiSelectionToSource({100, 100}, {}, {1.5, 2.5}, {12.5, 2.5}),
+        ErrorCode::InvalidConfig, "Zero-height fractional drag");
+    expectError(makeAnalysisGeometry(game, t, {100, 100}, static_cast<Phase>(99)),
+        ErrorCode::InvalidConfig, "Unknown phase");
+    t.searchAnchor = SearchAnchor{XAnchor::Left, YAnchor::Top, 0, 0, .1, .2,
+        AnchorUnits::Normalized, AnchorRegion::Source};
+    const auto anchor = take(makeAnalysisGeometry(game, t, {100, 100}, Phase::Dense), "Decimal anchor");
+    rect(anchor.sourceSearchRect, 0, 0, 10, 20);
+    t.searchAnchor->units = static_cast<AnchorUnits>(99);
+    expectError(makeAnalysisGeometry(game, t, {100, 100}, Phase::Dense), ErrorCode::InvalidConfig,
+        "Unknown anchor units");
+    game.analysis.coarse = {SpatialMode::MaxFit, 10, 10};
+    t.searchAnchor = SearchAnchor{XAnchor::Left, YAnchor::Top, 1, 1, 3, 3,
+        AnchorUnits::Pixels, AnchorRegion::Source};
+    // A 4x3 template is wider than the 3x3 source ROI even if both round to 1x1.
+    expectError(planTemplateGeometry(game, t, {40, 40}, Phase::Coarse),
+        ErrorCode::Unsupported, "Oversize template after downsampling");
+    t.searchAnchor.reset();
+    t.scaleMode = static_cast<ScaleMode>(99);
+    expectError(planTemplateGeometry(game, t, {1920, 1080}, Phase::Dense),
+        ErrorCode::InvalidConfig, "Unknown scale mode");
+    t.scaleMode = ScaleMode::Fixed;
+    t.scales = {.5};
+    expectError(planTemplateGeometry(game, t, {1920, 1080}, Phase::Dense),
+        ErrorCode::InvalidConfig, "FIXED requires unit scale");
+    t.scaleMode = ScaleMode::MultiScale;
+    t.scales = {1, .5};
+    GeometryLimits limits;
+    limits.maxScales = 1;
+    expectError(planTemplateGeometry(game, t, {1920, 1080}, Phase::Dense, 0, limits),
+        ErrorCode::ResourceExhausted, "Scale budget");
+}
 } // namespace
 
 int main() {
@@ -146,6 +234,8 @@ int main() {
         spatialModes(game);
         scaleCandidates(game);
         displayMapping();
+        rasterMatrix(game);
+        edgeCases(game);
         std::cout << "Geometry checks passed: " << testmedia::checks << '\n';
         return 0;
     } catch (const std::exception& e) {
