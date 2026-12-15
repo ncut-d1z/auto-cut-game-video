@@ -1,0 +1,837 @@
+{
+  "schemaVersion": 1,
+  "dateAsiaSingapore": "2026-12-15",
+  "work": "P2-T02-S01/S02 host geometry and sampling",
+  "implementation": "c874a6d27a694588bc0b262d67949a0afb6c4d3d",
+  "base": "d15e4bd4156b640102a19a764cc884120dc558a6",
+  "freezeCommit": "6996d352a5bc173a7bf704bdbc8865242772f7da",
+  "frozenBlobs": [
+    {
+      "path": "docs/DESIGN.md",
+      "sha": "cfd8b43c27a6a9ff968c1fab33d125c558049344"
+    },
+    {
+      "path": "docs/DETAILED_DESIGN.md",
+      "sha": "be3f84671ac8d7ab048cb0a6a9b2b19f8fb33551"
+    },
+    {
+      "path": "docs/PERFORMANCE_TEST_PLAN.md",
+      "sha": "f550bc964024b1c8b624f5648cf6b564ed7bdc81"
+    },
+    {
+      "path": "docs/REQUIREMENTS.md",
+      "sha": "ef209a34cdfc0a2e7fa02a66385e10f9de1ba5d3"
+    }
+  ],
+  "system": "Debian 13, Linux x86_64, GCC 14.2.0, CMake 4.5.1, Ninja 1.13.0.git.kitware.jobserver-pipe-1",
+  "dependencies": {
+    "checkedDebianPackages": 18,
+    "ffmpegHeaders": "7.1.5",
+    "ffmpegRuntime": "7.1.6-0+deb13u1",
+    "opencv": "4.10.0",
+    "nlohmannJson": "3.12.0",
+    "zlib": "1.3.1",
+    "manifestSha256": "b7b3a25d7ee860d53c1ce584cc2a6a76e23e4844a58dc332e3dbf5c3abf3a04e",
+    "hostRuntimeLibraries": [
+      {
+        "path": "/usr/lib/x86_64-linux-gnu/libavformat.so.61.7.103",
+        "apiVersion": [
+          61,
+          7,
+          103
+        ],
+        "sha256": "b07be591d2aab871a0c2d35ecc209f537e7e0efa9c12a3a993711e802527cf08"
+      },
+      {
+        "path": "/usr/lib/x86_64-linux-gnu/libavcodec.so.61.19.101",
+        "apiVersion": [
+          61,
+          19,
+          101
+        ],
+        "sha256": "803ea982000b1a105ff853d2718a82e154e7b8624fe647da743fd2b922b8f7c7"
+      },
+      {
+        "path": "/usr/lib/x86_64-linux-gnu/libavutil.so.59.39.100",
+        "apiVersion": [
+          59,
+          39,
+          100
+        ],
+        "sha256": "f68557ea26affa7f3a974feccefdf84c097aed8b695f132a6acb8cabc35077a2"
+      },
+      {
+        "path": "/usr/lib/x86_64-linux-gnu/libswscale.so.8.3.100",
+        "apiVersion": [
+          8,
+          3,
+          100
+        ],
+        "sha256": "02f8d2d03bba5904361cb2e474708ad156dbd66d66b3ee0db188010e4703ec79"
+      },
+      {
+        "path": "/usr/lib/x86_64-linux-gnu/libswresample.so.5.3.100",
+        "apiVersion": [
+          5,
+          3,
+          100
+        ],
+        "sha256": "789c7a327134652a0219719cba9d78adb5b7eccd0829f95ac6c30489587bf765"
+      }
+    ]
+  },
+  "environment": {
+    "ASAN_OPTIONS": "detect_leaks=0",
+    "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
+  },
+  "scope": {
+    "windows11": "NOT_RUN",
+    "msvcVcpkg": "NOT_RUN",
+    "matcher": "NOT_RUN (dependency smoke only)",
+    "realGames": "NOT_RUN",
+    "leaks": "NOT_RUN",
+    "thirdPartySanitized": false
+  },
+  "sourceCensus": {
+    "files": 105,
+    "sha256": "a53443368619181cb9573384ca7dddfa2c9f3c2a9892f4173e77a60bf63b7bee",
+    "format": "SHA256(bytes), two spaces, path, LF in sorted order",
+    "fromGit": {
+      "CMakeLists.txt": "c6f845809d2a6f000bc95f4ee9a4f67806b866e854ced61a90a2446890aaa882",
+      "CMakePresets.json": "92767556b644f5da95b5ee48ce6157777d24372f9970cd7b21a4c662bb7e02bd",
+      "cmake/BenchmarkBuildInfo.cmake": "b775a6bcb5341a36775cb7b7a25c1281bcbe11e19d51a506e32b91889ec063f3",
+      "cmake/BenchmarkBuildInfo.hpp.in": "20b4b9143362730a8c188ba6c3d64c2aac771d2a485bebb9a044a1227d0adb0f",
+      "cmake/Dependencies.cmake": "19a2b90fe0f9076d09251b3617cef97807dbd0f05d93b75258eb1ea91b4a7215",
+      "cmake/ProjectOptions.cmake": "755a08a339fcd19366cafb28b38fc2d8083c7c026dbae4236a8c6bc17f7ddf60",
+      "include/acgv/benchmark/probe_decode.hpp": "77871f2cccc3758b1c8bb4dd46a6cd7a4b4475af9d90750a9c1581916eedfc5e",
+      "include/acgv/core/cancellation.hpp": "9df7781ffb9ab7aa9f9a1d34acffbca153687f8da3b0b21f842661edfe420a2a",
+      "include/acgv/core/checked.hpp": "06ae7c65dd697ae1aeaf27e2ab07c557b944e78175869d984adec5e20885092d",
+      "include/acgv/core/error.hpp": "c0d684b3d6366aa27cc03b20f48b2b93a1f9ef1115e9fb4d08134c04ed40b45a",
+      "include/acgv/core/ids.hpp": "418f30de7d9eb25e6cf544ce15f83eb07e716a1e0c1857dfd9a501895103eb05",
+      "include/acgv/core/model.hpp": "53e4a0b4f0557ce2cc28447ebfcdb075af62f84752fd8ca785e5c5a92d5faed9",
+      "include/acgv/core/resource.hpp": "48bb6f2bd38eb06d4254c2c7547838059918d442d7157e9edc83f3fa18ccf63d",
+      "include/acgv/core/result.hpp": "1539c2f7c3361798f52ee0e123f0ceb27cb8fae3f782282709bef1443a0496a6",
+      "include/acgv/core/time.hpp": "274bdd5e1442b0fd492174f80c84754730335df6f06bf6d54ff7e8dba92a6ac0",
+      "include/acgv/diagnostics/process_metrics.hpp": "9783cad980942879b5436cf1439b313d1049f301d96c5b42611b004ba2110031",
+      "include/acgv/media/frame_locator.hpp": "873fcba1592ddf68e0920b6d7d3196cb784f21db03810dfca2e16ca4bd85e836",
+      "include/acgv/media/indexed_reader.hpp": "8c5d8a73eecb6d106f6923231a5808dfa2d1f08f75ac15ee8ba54247f348868e",
+      "include/acgv/media/probe.hpp": "cb949c9eeb850629c1196bcdc503efb43dabe3f4083d11c255d6048d418a409e",
+      "include/acgv/media/reader.hpp": "b9c96de62734cb2fa205e78239ba4f21850b3a3714000adc02a7f004d4b25009",
+      "include/acgv/media/source_fingerprint.hpp": "14ea28ad1e5a57361dd4562298977d2f6c0307246494e68038d63867df84850a",
+      "include/acgv/media/start_evidence.hpp": "f94a1d941dc9fdf3a1c18e25d56cf0ff4104f242c31794744059b77dd4eb9ca1",
+      "include/acgv/media/timeline.hpp": "2d8e27d154c96e118d7ea42209177a803342d30a481735941a04ebc660f9e82d",
+      "include/acgv/media/timeline_evidence.hpp": "1fc0dc9b1bdf7ed11074896d24242e55e01bda4930e3938d89a0c8c58f2f5980",
+      "include/acgv/profile/json_document.hpp": "2915272894e2beff1f1ff18563ecfd9f0d1f944093ad44c913829028af590374",
+      "include/acgv/profile/profile.hpp": "85c9fbcfdd9d6cb3aec70b5b93214e2b987d06d535550a8ead2f645aff778093",
+      "include/acgv/profile/template_asset.hpp": "2a868f79cbd9e768a06d9c09835ad1e46d5448e40ed6f379ac708f47b523458f",
+      "include/acgv/vision/geometry.hpp": "6e21c9de43258dd0f814f41ae738b6ec505f5582ed8c6598fa7bb023f4c6925f",
+      "include/acgv/vision/sampling.hpp": "5e9ec7e4a06328d2d09f507fa1ab1c0083c93226f1542deec3da03eab351e0d9",
+      "src/app/main.cpp": "a7736070bcb72252108b1879f84821ccf6da14ac0a93c91febfa1124d40ae174",
+      "src/benchmark/json.hpp": "5baef2180f19faca34d633e039a47d84701b839d27bb2bd61e92b9fb03d6cde4",
+      "src/benchmark/main.cpp": "8641be7554a61bae3e5dc348dac7f9e978102313be6e7499ddaa809d2c5de155",
+      "src/benchmark/probe_decode.cpp": "40d487c8e3eaafb857fa4b170738685fe8d197531de8fdaef73d61bc11cf5088",
+      "src/core/model.cpp": "85c9b8c5605a881b3e3b8d33d6a7a4092001f7489c3e0839f99698fc29097b2e",
+      "src/core/time.cpp": "7cf1f808a1cd9164047be02bc0b82f01e707110d51bc3a18717f70e7a5180e2d",
+      "src/diagnostics/process_metrics.cpp": "072e0f454a2e40e90a1f7b08ac6b8efc276f00cbc81ec654186dbae5063745f9",
+      "src/media/container_bounds.cpp": "9d0fa93e3187c37262ea34fcdaa30eb3a72154ace5a0c6007cd9807a28b844f6",
+      "src/media/container_bounds.hpp": "6e9fae6936372e8c6a46d4345301a6622909f95a029dafd4c9b2db119ae8adc8",
+      "src/media/ffmpeg_internal.hpp": "1b896d97d4681cc0f9df1aab44b7b64dd00e567b9e0c1d80b9d150a9b49cd5d7",
+      "src/media/frame_locator.cpp": "ca87be00ff005627859398cfe9097b04cb501ab93f872a5922a568873f22dba2",
+      "src/media/indexed_reader.cpp": "fbb2b39bf70b9eddba2576df727c937db5d631ce65e9788b7dab60ebc850de4b",
+      "src/media/input.cpp": "81e07e931c4beacd409df266c54522bb2c4b40397a04e90fa55b3d7635f31996",
+      "src/media/matroska_timing.cpp": "8ba89fa94d1fe54d7a32e1774c6b00f85c4f7b0c0a43ea0c5c1254820c570704",
+      "src/media/matroska_timing.hpp": "71505fcb51893435708179f23f95c58952fe17c94a61acb1a6f39fad83b339ed",
+      "src/media/metadata.cpp": "a11dd245c3accab3b3233424eaf8636ad7eed6b5f7f6dd083042d3fb9a26d290",
+      "src/media/probe.cpp": "96ada223982693dc7bed1ad03ee779755cbb10c46d48c9cbf3f13b2a7e670dac",
+      "src/media/reader.cpp": "601f2bbac6b917000d9affb48e3404023b7d4101e3147128628d359a2d483f82",
+      "src/media/start_evidence.cpp": "e1d7cbdb176ee0096b14e0bbb33328a63dfaeda04dc4388557768287d144811a",
+      "src/media/timeline.cpp": "f8dca069c0c796f5929e9be272c24dde69659ef03c0353c15054af2b4e25fb9e",
+      "src/media/timeline_evidence.cpp": "f12f560e5960b447138fa73691c567c119f44fad6a677d03b7865b32d96e1323",
+      "src/profile/json_document.cpp": "01f1f47a9d45d69646043d2995c55149aed678192b35db91593367892c86f3a0",
+      "src/profile/profile.cpp": "c2246a0516d79f3a3fdf0d07101b51a2daa90135049c3c65791d0feb4e55b444",
+      "src/profile/snapshot.cpp": "d48ba58c0bb5e6b5dd34869599651aa6b140cc365dcaa1919169c9df668ed669",
+      "src/profile/template_asset.cpp": "086aa8e5a04fa6f3bc333258b98dae3f4bc594fc232f13a7a7692f26067e2c94",
+      "src/vision/geometry.cpp": "d6d4710af15a59ab8f6b45e7290daad9214179584501d8a85930bf2bf1f34b6e",
+      "src/vision/sampling.cpp": "6a6c9d253f37ca3e8ad4a74ba97a8ac57877884e5858e4272cbcf81ee17e638d",
+      "tests/benchmark/benchmark_tests.cpp": "67b5e58a14a24567e2ab3d1eb5ff985771dde0dffba8ef4a0326ff42cceabda7",
+      "tests/core/core_tests.cpp": "3dedde1e798afdf9f51ac45228752a652f825af5cc1676ba773cf8c7727f179a",
+      "tests/core/time_difference_tests.cpp": "7bee9b542b765638e31ff58f0adf63190254eb2b7cf3ca20cab46ac47ad523e0",
+      "tests/diagnostics/process_metrics_tests.cpp": "9b6c24c8ca2cf35e7c901eda8c47b77090d1e0755f43e4e0bdccb5eab008c01f",
+      "tests/integration/dependency_smoke.cpp": "fd7399941e17aa1759060a37d672205ec0c5c417a86a8f1d0bed037f967b31c4",
+      "tests/media/adversarial_timeline_fixture.cpp": "ee6372cb8e115eecf76903be692ce6500d932806bed12148af08f5bee6d98628",
+      "tests/media/adversarial_timeline_fixture.hpp": "067d70c3d7c0c1c53ced8d03c1ce869982841f9e45ad01caa1ccb4afe03a154a",
+      "tests/media/container_bounds_tests.cpp": "b5c786350f957c75ae62096773a4dc5c6cd2b9abad2b9ab75b3bf858c1f6d31a",
+      "tests/media/decode_tests.cpp": "3d5b54bfa15bcd2227b0384624a2d0891cc1d48f09d12089d8371226110c9471",
+      "tests/media/end_boundary_fixture.cpp": "9676b4e5ed16af803f0a3d4a83b1e6b5ea4c02801eb39392a4fa18ac5cde4db4",
+      "tests/media/end_boundary_fixture.hpp": "c5609619e6a4b9baee0be93cb4a50bb9a04c2a8784f4eb987880818511c66240",
+      "tests/media/end_boundary_tests.cpp": "d7943129d04cb695a871f7b17c2a5c01d28d57dba57dce5f2704b30d41ffac25",
+      "tests/media/fixture.cpp": "f9461f588c48a34c9646b6b650612791f75dc2fc707ad2c442f1a3ea2713e76e",
+      "tests/media/fixture.hpp": "dcdbaff10aec3129db092a3bafe709a2f1c198246cc20a6dfd2eaac3ca4281d6",
+      "tests/media/frame_locator_tests.cpp": "7e484415cb0e2c08c17cbaad77483d3e950850a612601272aa7b77af2e491df7",
+      "tests/media/indexed_reader_tests.cpp": "293ffac0938581caf5b442d6390bcce3d83f9d2c226594267ca396684815b19f",
+      "tests/media/locate_tests.cpp": "97f1060e3eadff673e754fd7fa959e9970d254e08a978bdd1bf83f63f0ea9eab",
+      "tests/media/metadata_fixture.cpp": "6beec313540964302757374fd3f7ab41f3d5acec22f34a1184e03c20f60d4baa",
+      "tests/media/metadata_fixture.hpp": "99396bb00bd740b573ccc49fb7bd2ac3dee10b69acb92c9c9f1f7fea229dea5a",
+      "tests/media/metadata_tests.cpp": "8823f5a66089771e9a6c8137960f648785b83673dc73d73c726ddd4ad5432b16",
+      "tests/media/origin_adoption_tests.cpp": "45ea2c660dd7c652368a109318ebca3f2e4523a019e058ee26ef752cb5fd7cbd",
+      "tests/media/probe_tests.cpp": "bfe781518f5c0d232cf8714df87c972930a2d74bef1edbf3dcb5d89af291acf0",
+      "tests/media/robustness_tests.cpp": "7cb8c67eb697565c88954fad39aaa304b1f0b6818cec85d0466f3de16ddddc69",
+      "tests/media/source_fingerprint_tests.cpp": "029b0c6a883fd45ce63b4aa6c27aec021c2343229cfeedb53332aff8b9ab4fd1",
+      "tests/media/start_evidence_fixture.cpp": "484a946af489266f86a6a3b21cb1b15315d3f10b18889a6b1a635aee98d743ce",
+      "tests/media/start_evidence_fixture.hpp": "c9f5ca10de6fdd4b2b8ac8886eb2803eb5d724899ae2416195eeb8219506b4d9",
+      "tests/media/start_evidence_tests.cpp": "256e36a56bfd5080c4c696ecd0ac8d12350ef68061caaeb8b79151ad982b6bde",
+      "tests/media/test_support.hpp": "fe9ce583a1c44d326349adda0a4f63e515e4292df351eda5a2de5910cc863c49",
+      "tests/media/timeline_audit_fixture.cpp": "986903ccdf4e2236107b43f0343a05e1d10dba810d13ac22c8c702fe9054e52a",
+      "tests/media/timeline_audit_fixture.hpp": "6989738291ac704597f70f2f647cb7b2a64737437448d14de7edac5a7dcbd857",
+      "tests/media/timeline_evidence_tests.cpp": "cfc695d43dfb6e28056c08459b15afac8e5467bf2c6a8e040166923338fce514",
+      "tests/media/timeline_fixture.cpp": "9d31867f39474ec406a3b03875c31a091bafcae3172fe669698393c9172e0502",
+      "tests/media/timeline_fixture.hpp": "8dc96009a67532582c24ccd00365c67b1d65d77ebd36572c1f7ca083e5eb637d",
+      "tests/media/timeline_tests.cpp": "5de03634124d3410e762cfd63a25f774c1211412ff2927075490d35b137bb1de",
+      "tests/media/timing_policy_fixture.cpp": "0a17c47a461f773f01153c5d2b0674ae64065ad55897c58f9e637c105e1e658b",
+      "tests/media/timing_policy_fixture.hpp": "06bd0b98a0eebfcbac64454e39a656b401e82dc70efc4a944d9d133961e2087f",
+      "tests/media/timing_policy_tests.cpp": "07726fc4d5ec906d9461ca9a39805937484486924feff024506766163ae961ee",
+      "tests/profile/json_document_tests.cpp": "7e08f07d75a8eb078ca875eaab4e6feec218a5781d47b7dc9aafd8d4f6829b15",
+      "tests/profile/profile_fixture.hpp": "9f2f3b9c05b3a98d9950128254d5db2942ba2388775322f143d47fa74ad36dd6",
+      "tests/profile/profile_tests.cpp": "8e9bf050f8354a84458e2f59252fbc1fdb61833a6db5cdfb85e24c48608697d1",
+      "tests/profile/template_asset_tests.cpp": "6360aa01eb81b4925f192f50c60a86a52b38a5a2dfef54e77f40dd646f94f648",
+      "tests/tools/adversarial_timeline_inspector.cpp": "78b7f00a84fc8e013fb712be897c0a461fff406b075a2410fa9e010df47e9081",
+      "tests/tools/benchmark_fixture_generator.cpp": "619da69ac0c2fefa3bc8b7f88ff80700e43a680a353a10571dcd1f4baf85b178",
+      "tests/tools/end_boundary_inspector.cpp": "d0fe0c9a4a9dea0f3781c79660b93795362df5bd5894c63b4e3caa8cb1175f39",
+      "tests/tools/time_difference_oracle_driver.cpp": "9cd8fcd248177fa50d2c0938a0470a53d88d74d33aa53c46ebe6c8f31823cd26",
+      "tests/tools/time_oracle_driver.cpp": "0ebf8468dd61b477f5036af3299355a740bb9b614a5264822bc9d786c3db8c55",
+      "tests/tools/timeline_audit_inspector.cpp": "0479ff374c63065731ec3d797d67569738c3bd366584d4828e34e848ff48e6a0",
+      "tests/vision/geometry_tests.cpp": "53e431e4f1c2cc32ff0fc1d6f7a6e556455eae03ed40dedbfcc8b0faac66da1c",
+      "tests/vision/sampling_tests.cpp": "e47812be62b125c1ed9b087d9f1d0e01674e70a81f3cf5c171bb5102c58af12d"
+    }
+  },
+  "developmentFailures": [
+    {
+      "step": "d15e4bd geometry build",
+      "exit": 1,
+      "originalLogSha256": "167b39158aabe9e4b52687a61449dedde139c53783d1e664e3fbebe891c0d997",
+      "diagnostics": [
+        "tests/vision/geometry_tests.cpp:17:14: error: use of deleted function ‘acgv::profile::GameProfile::GameProfile()’",
+        "tests/vision/geometry_tests.cpp:17:36: error: use of deleted function ‘acgv::profile::TemplateDefinition::TemplateDefinition()’",
+        "include/acgv/profile/profile.hpp:55:8: error: use of deleted function ‘acgv::profile::ReferenceFrame::ReferenceFrame()’",
+        "include/acgv/profile/profile.hpp:45:8: error: use of deleted function ‘acgv::FrameKey::FrameKey()’"
+      ]
+    },
+    {
+      "step": "4704d01 plus new boundary tests",
+      "exit": 8,
+      "originalLogSha256": "aa665cee780a19f13cc81e802d1aeff04013fb178300b44fbc7dfa2d7531319b",
+      "diagnostics": [
+        "23: Regression: Fractional zero-width drag created area",
+        "23: Regression: Fractional zero-height drag created area",
+        "23: Regression: Invalid phase silently used refine",
+        "23: Regression: Decimal anchor differs from normalized ROI",
+        "23: Regression: Oversize template admitted by downsampling"
+      ]
+    },
+    {
+      "step": "9fb84d2 plus first area sampling implementation and R14",
+      "exit": 8,
+      "originalLogSha256": "363dea6eebba0868ece85d11699ce0982c0349e2cfcf4ffb98785fb5371e5e27",
+      "diagnostics": [
+        "24: Sampling failure: BGR sample differs from independently weighted source pixels."
+      ]
+    }
+  ],
+  "configurations": {
+    "debug": {
+      "configureState": "clean-at-configure",
+      "inputsBeforeAndAfterAndCMakeMatchGit": true,
+      "commandsRelativeToRepository": [
+        {
+          "action": "configure",
+          "argv": [
+            "cmake",
+            "--preset",
+            "portable-dev-media-debug",
+            "-B",
+            "build/p2-geometry-debug",
+            "-DOpenCV_DIR=artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu/cmake/opencv4",
+            "-DACGV_BUILD_BENCHMARK=ON"
+          ],
+          "exit": 0,
+          "elapsed": 0.693,
+          "originalLogSha256": "e5b56869009a95e0623328c9819f81390d1b2715325ade6047e9bc4e82a32b01"
+        },
+        {
+          "action": "build",
+          "argv": [
+            "cmake",
+            "--build",
+            "build/p2-geometry-debug",
+            "--parallel",
+            "6"
+          ],
+          "exit": 0,
+          "elapsed": 35.562,
+          "originalLogSha256": "894ff639066d87c07687d204e2d3f9f39ce09eb254c5e20d17c060e09f8841bd"
+        },
+        {
+          "action": "ctest",
+          "argv": [
+            "ctest",
+            "--test-dir",
+            "build/p2-geometry-debug",
+            "--verbose",
+            "--no-tests=error",
+            "--output-junit",
+            "artifacts/run/final-debug/results.xml"
+          ],
+          "exit": 0,
+          "elapsed": 8.461,
+          "originalLogSha256": "9500f3c6be53c1731ea3c25bcd87180c6ede7cf74644a84d816b6399b9fd06c5"
+        }
+      ],
+      "tests": 26,
+      "failures": 0,
+      "skipped": 0,
+      "disabled": 0,
+      "results": [
+        {
+          "test": "core.contracts",
+          "passed": true,
+          "seconds": 0.0968819
+        },
+        {
+          "test": "core.time_difference",
+          "passed": true,
+          "seconds": 0.00508977
+        },
+        {
+          "test": "bootstrap.self_check",
+          "passed": true,
+          "seconds": 0.00225022
+        },
+        {
+          "test": "dependencies.api_smoke",
+          "passed": true,
+          "seconds": 0.154397
+        },
+        {
+          "test": "media.probe",
+          "passed": true,
+          "seconds": 0.0401255
+        },
+        {
+          "test": "media.source_fingerprint",
+          "passed": true,
+          "seconds": 0.443141
+        },
+        {
+          "test": "media.decode",
+          "passed": true,
+          "seconds": 0.0851526
+        },
+        {
+          "test": "media.metadata",
+          "passed": true,
+          "seconds": 0.104048
+        },
+        {
+          "test": "media.robustness",
+          "passed": true,
+          "seconds": 0.0640411
+        },
+        {
+          "test": "media.container_bounds",
+          "passed": true,
+          "seconds": 0.722083
+        },
+        {
+          "test": "media.timeline",
+          "passed": true,
+          "seconds": 0.0477432
+        },
+        {
+          "test": "media.indexed_reader",
+          "passed": true,
+          "seconds": 0.127227
+        },
+        {
+          "test": "media.frame_locator",
+          "passed": true,
+          "seconds": 0.0355658
+        },
+        {
+          "test": "media.locate",
+          "passed": true,
+          "seconds": 0.145117
+        },
+        {
+          "test": "media.start_evidence",
+          "passed": true,
+          "seconds": 0.0851303
+        },
+        {
+          "test": "media.origin_adoption",
+          "passed": true,
+          "seconds": 0.0999864
+        },
+        {
+          "test": "media.timing_policy",
+          "passed": true,
+          "seconds": 0.262993
+        },
+        {
+          "test": "media.end_boundary",
+          "passed": true,
+          "seconds": 0.388078
+        },
+        {
+          "test": "media.timeline_evidence",
+          "passed": true,
+          "seconds": 0.364954
+        },
+        {
+          "test": "profile.json_document",
+          "passed": true,
+          "seconds": 0.0477285
+        },
+        {
+          "test": "profile.template_asset",
+          "passed": true,
+          "seconds": 0.124895
+        },
+        {
+          "test": "profile.contracts",
+          "passed": true,
+          "seconds": 0.952361
+        },
+        {
+          "test": "vision.geometry",
+          "passed": true,
+          "seconds": 0.0990968
+        },
+        {
+          "test": "vision.sampling",
+          "passed": true,
+          "seconds": 3.81364
+        },
+        {
+          "test": "diagnostics.process_metrics",
+          "passed": true,
+          "seconds": 0.0235749
+        },
+        {
+          "test": "benchmark.probe_decode",
+          "passed": true,
+          "seconds": 0.0979844
+        }
+      ],
+      "outputExcerpts": [
+        "4: FFmpeg 7.1.6-0+deb13u1: five C API libraries linked",
+        "4: OpenCV 4.10.0: CPU match and PNG round trip passed",
+        "22: Profile test groups: 12 passed, 0 failed; 1083 checks.",
+        "23: Geometry checks passed: 729",
+        "24: Sampling checks passed: 620078",
+        "100% tests passed out of 26",
+        "Total Test time (real) =   8.45 sec"
+      ]
+    },
+    "release": {
+      "configureState": "clean-at-configure",
+      "inputsBeforeAndAfterAndCMakeMatchGit": true,
+      "commandsRelativeToRepository": [
+        {
+          "action": "configure",
+          "argv": [
+            "cmake",
+            "--preset",
+            "portable-dev-media-release",
+            "-B",
+            "build/p2-geometry-release",
+            "-DOpenCV_DIR=artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu/cmake/opencv4",
+            "-DACGV_BUILD_BENCHMARK=ON"
+          ],
+          "exit": 0,
+          "elapsed": 0.844,
+          "originalLogSha256": "15d0c69cd8cf264258a7130041bc712452fad4ee894a0b5d320d08ae3a6379d4"
+        },
+        {
+          "action": "build",
+          "argv": [
+            "cmake",
+            "--build",
+            "build/p2-geometry-release",
+            "--parallel",
+            "6"
+          ],
+          "exit": 0,
+          "elapsed": 47.649,
+          "originalLogSha256": "08e799747694fc9eed61d12b07fbb5efbde47b6fde16b1ebab4b9c92d8338297"
+        },
+        {
+          "action": "ctest",
+          "argv": [
+            "ctest",
+            "--test-dir",
+            "build/p2-geometry-release",
+            "--verbose",
+            "--no-tests=error",
+            "--output-junit",
+            "artifacts/run/final-release/results.xml"
+          ],
+          "exit": 0,
+          "elapsed": 4.564,
+          "originalLogSha256": "f4fa971088abd7a6f4d6c524452ef38b560a8f2c9d390c2e3f93d3ecef8e21f8"
+        }
+      ],
+      "tests": 26,
+      "failures": 0,
+      "skipped": 0,
+      "disabled": 0,
+      "results": [
+        {
+          "test": "core.contracts",
+          "passed": true,
+          "seconds": 0.00482047
+        },
+        {
+          "test": "core.time_difference",
+          "passed": true,
+          "seconds": 0.00210895
+        },
+        {
+          "test": "bootstrap.self_check",
+          "passed": true,
+          "seconds": 0.00188174
+        },
+        {
+          "test": "dependencies.api_smoke",
+          "passed": true,
+          "seconds": 0.155489
+        },
+        {
+          "test": "media.probe",
+          "passed": true,
+          "seconds": 0.0358179
+        },
+        {
+          "test": "media.source_fingerprint",
+          "passed": true,
+          "seconds": 0.0501872
+        },
+        {
+          "test": "media.decode",
+          "passed": true,
+          "seconds": 0.0527332
+        },
+        {
+          "test": "media.metadata",
+          "passed": true,
+          "seconds": 0.0605788
+        },
+        {
+          "test": "media.robustness",
+          "passed": true,
+          "seconds": 0.047122
+        },
+        {
+          "test": "media.container_bounds",
+          "passed": true,
+          "seconds": 0.196136
+        },
+        {
+          "test": "media.timeline",
+          "passed": true,
+          "seconds": 0.0378619
+        },
+        {
+          "test": "media.indexed_reader",
+          "passed": true,
+          "seconds": 0.0857129
+        },
+        {
+          "test": "media.frame_locator",
+          "passed": true,
+          "seconds": 0.0311773
+        },
+        {
+          "test": "media.locate",
+          "passed": true,
+          "seconds": 0.143636
+        },
+        {
+          "test": "media.start_evidence",
+          "passed": true,
+          "seconds": 0.0583159
+        },
+        {
+          "test": "media.origin_adoption",
+          "passed": true,
+          "seconds": 0.0631649
+        },
+        {
+          "test": "media.timing_policy",
+          "passed": true,
+          "seconds": 0.134667
+        },
+        {
+          "test": "media.end_boundary",
+          "passed": true,
+          "seconds": 0.0914699
+        },
+        {
+          "test": "media.timeline_evidence",
+          "passed": true,
+          "seconds": 0.13128
+        },
+        {
+          "test": "profile.json_document",
+          "passed": true,
+          "seconds": 0.00470394
+        },
+        {
+          "test": "profile.template_asset",
+          "passed": true,
+          "seconds": 0.532378
+        },
+        {
+          "test": "profile.contracts",
+          "passed": true,
+          "seconds": 0.167403
+        },
+        {
+          "test": "vision.geometry",
+          "passed": true,
+          "seconds": 0.113622
+        },
+        {
+          "test": "vision.sampling",
+          "passed": true,
+          "seconds": 2.27239
+        },
+        {
+          "test": "diagnostics.process_metrics",
+          "passed": true,
+          "seconds": 0.0142135
+        },
+        {
+          "test": "benchmark.probe_decode",
+          "passed": true,
+          "seconds": 0.0598824
+        }
+      ],
+      "outputExcerpts": [
+        "4: FFmpeg 7.1.6-0+deb13u1: five C API libraries linked",
+        "4: OpenCV 4.10.0: CPU match and PNG round trip passed",
+        "22: Profile test groups: 12 passed, 0 failed; 1083 checks.",
+        "23: Geometry checks passed: 729",
+        "24: Sampling checks passed: 620078",
+        "100% tests passed out of 26",
+        "Total Test time (real) =   4.56 sec"
+      ]
+    },
+    "sanitized": {
+      "configureState": "clean-at-configure",
+      "inputsBeforeAndAfterAndCMakeMatchGit": true,
+      "commandsRelativeToRepository": [
+        {
+          "action": "configure",
+          "argv": [
+            "cmake",
+            "--preset",
+            "portable-dev-media-debug",
+            "-B",
+            "build/p2-geometry-sanitized",
+            "-DOpenCV_DIR=artifacts/host-dependencies/prefix/usr/lib/x86_64-linux-gnu/cmake/opencv4",
+            "-DACGV_BUILD_BENCHMARK=ON",
+            "-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie",
+            "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined -no-pie"
+          ],
+          "exit": 0,
+          "elapsed": 0.584,
+          "originalLogSha256": "2c3174d402be6da2201d182a6216969fcdcd5cf60e2f7c4cc6447c9a3a03ccac"
+        },
+        {
+          "action": "build",
+          "argv": [
+            "cmake",
+            "--build",
+            "build/p2-geometry-sanitized",
+            "--parallel",
+            "6"
+          ],
+          "exit": 0,
+          "elapsed": 53.601,
+          "originalLogSha256": "718fb3023ec0255ea7fccdb0d7fedb184c88b06439291ba34b96a44f510ac0b7"
+        },
+        {
+          "action": "ctest",
+          "argv": [
+            "ctest",
+            "--test-dir",
+            "build/p2-geometry-sanitized",
+            "--verbose",
+            "--no-tests=error",
+            "--output-junit",
+            "artifacts/run/final-sanitized/results.xml"
+          ],
+          "exit": 0,
+          "elapsed": 20.699,
+          "originalLogSha256": "8367c6119d134572303fa00256ad59356389cf8d8e4251423fa9077bce75461c"
+        }
+      ],
+      "tests": 26,
+      "failures": 0,
+      "skipped": 0,
+      "disabled": 0,
+      "results": [
+        {
+          "test": "core.contracts",
+          "passed": true,
+          "seconds": 0.244888
+        },
+        {
+          "test": "core.time_difference",
+          "passed": true,
+          "seconds": 0.0141674
+        },
+        {
+          "test": "bootstrap.self_check",
+          "passed": true,
+          "seconds": 0.0041278
+        },
+        {
+          "test": "dependencies.api_smoke",
+          "passed": true,
+          "seconds": 0.186475
+        },
+        {
+          "test": "media.probe",
+          "passed": true,
+          "seconds": 0.0589249
+        },
+        {
+          "test": "media.source_fingerprint",
+          "passed": true,
+          "seconds": 1.35438
+        },
+        {
+          "test": "media.decode",
+          "passed": true,
+          "seconds": 0.174629
+        },
+        {
+          "test": "media.metadata",
+          "passed": true,
+          "seconds": 0.267014
+        },
+        {
+          "test": "media.robustness",
+          "passed": true,
+          "seconds": 0.125564
+        },
+        {
+          "test": "media.container_bounds",
+          "passed": true,
+          "seconds": 2.54129
+        },
+        {
+          "test": "media.timeline",
+          "passed": true,
+          "seconds": 0.115353
+        },
+        {
+          "test": "media.indexed_reader",
+          "passed": true,
+          "seconds": 0.287704
+        },
+        {
+          "test": "media.frame_locator",
+          "passed": true,
+          "seconds": 0.0475119
+        },
+        {
+          "test": "media.locate",
+          "passed": true,
+          "seconds": 0.922936
+        },
+        {
+          "test": "media.start_evidence",
+          "passed": true,
+          "seconds": 0.231342
+        },
+        {
+          "test": "media.origin_adoption",
+          "passed": true,
+          "seconds": 0.171624
+        },
+        {
+          "test": "media.timing_policy",
+          "passed": true,
+          "seconds": 0.576579
+        },
+        {
+          "test": "media.end_boundary",
+          "passed": true,
+          "seconds": 0.660661
+        },
+        {
+          "test": "media.timeline_evidence",
+          "passed": true,
+          "seconds": 1.39608
+        },
+        {
+          "test": "profile.json_document",
+          "passed": true,
+          "seconds": 0.389993
+        },
+        {
+          "test": "profile.template_asset",
+          "passed": true,
+          "seconds": 0.22207
+        },
+        {
+          "test": "profile.contracts",
+          "passed": true,
+          "seconds": 3.95496
+        },
+        {
+          "test": "vision.geometry",
+          "passed": true,
+          "seconds": 0.239005
+        },
+        {
+          "test": "vision.sampling",
+          "passed": true,
+          "seconds": 6.22814
+        },
+        {
+          "test": "diagnostics.process_metrics",
+          "passed": true,
+          "seconds": 0.0399318
+        },
+        {
+          "test": "benchmark.probe_decode",
+          "passed": true,
+          "seconds": 0.219786
+        }
+      ],
+      "outputExcerpts": [
+        "4: FFmpeg 7.1.6-0+deb13u1: five C API libraries linked",
+        "4: OpenCV 4.10.0: CPU match and PNG round trip passed",
+        "22: Profile test groups: 12 passed, 0 failed; 1083 checks.",
+        "23: Geometry checks passed: 729",
+        "24: Sampling checks passed: 620078",
+        "100% tests passed out of 26",
+        "Total Test time (real) =  20.69 sec"
+      ]
+    }
+  },
+  "areaProbe": {
+    "scope": "OpenCV INTER_AREA on a directly generated 8-bit BGR ramp, separate from the decoder",
+    "formula": "(3*x + 5*y + 41*c) modulo 256",
+    "stdout": [
+      "89,74,2 val=82 expected=81.49999549999551 exact=63388822/777777 cv64=81.4999973186395",
+      "src=1001x777 dst=500x388 pixels*3=582000 errors=1 maxAbs=388892/777777 0.5000045000045 maxdiff=1 max_float64_err=1.482501289729043e-05",
+      "src=65x49 dst=32x24 pixels*3=2304 errors=0 maxAbs=1592/3185 0.4998430141287284 maxdiff=0 max_float64_err=9.220567278589442e-06",
+      "231,91,1 val=174 expected=174.5000135000135 exact=135722097/777777 cv64=174.5000096050784",
+      "src=1001x777 dst=333x258 pixels*3=257742 errors=1 maxAbs=388899/777777 0.5000135000135 maxdiff=1 max_float64_err=1.384484534128205e-05"
+    ]
+  }
+}

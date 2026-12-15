@@ -68,7 +68,7 @@ cmake --build --preset win11-x64-media-release
 ctest --preset win11-x64-media-release
 ```
 
-媒体 preset 打开 `ACGV_BUILD_DEPENDENCY_SMOKE`、`ACGV_BUILD_MEDIA` 和 `ACGV_BUILD_PROFILES`，启用vcpkg `media-smoke;profiles` features与 `x64-windows` triplet。当前默认包括3项core/bootstrap、1项dependency smoke、15项media及3项profile测试，共22项；另开benchmark增加diagnostics与benchmark两项，共24项。只使用FFmpeg媒体模块时需同时设置 `ACGV_BUILD_DEPENDENCY_SMOKE=OFF` 和 `ACGV_BUILD_PROFILES=OFF`，此时不查找OpenCV/JSON/zlib。原生presets仍待实际Win11验证。
+媒体 preset 打开 `ACGV_BUILD_DEPENDENCY_SMOKE`、`ACGV_BUILD_MEDIA` 和 `ACGV_BUILD_PROFILES`，启用vcpkg `media-smoke;profiles` features与 `x64-windows` triplet。当前默认包括3项core/bootstrap、1项dependency smoke、15项media、3项profile和2项vision测试，共24项。另开benchmark增加diagnostics与benchmark两项，共26项。只使用FFmpeg媒体模块时需同时设置 `ACGV_BUILD_DEPENDENCY_SMOKE=OFF` 和 `ACGV_BUILD_PROFILES=OFF`，此时不查找OpenCV/JSON/zlib。原生presets仍待实际Win11验证。
 
 ## 5. 非 Windows 主机的补充开发检查
 
@@ -98,7 +98,7 @@ cmake --build --preset portable-dev-media-debug --parallel 2
 ctest --preset portable-dev-media-debug --verbose
 ```
 
-Release换用对应preset。当前media/profile preset注册22项，开启benchmark为24项；core-only仍为3项。以下完整呈现审计的18项矩阵为当时历史检查点，不是当前测试数量。本轮完整呈现审计检查点Debug/Release各18/18通过，ASan/UBSan为16/16（core两项、media十四项，关闭bootstrap与依赖smoke），九条configure/build/ctest命令全部exit0；75份源码/构建输入前后SHA一致。新 `media.timeline_evidence` 十组346检查与全部既有项目在三配置通过，旧 `media.end_boundary` 自身也为十组346，二者是不同测试程序。完整记录见[呈现审计证据](evidence/2026-12-09-p1-timeline-evidence.md)。上一视频末边界增量完整Debug/Release各17/17通过，ASan/UBSan为15/15（core两项、media十三项，关闭bootstrap与依赖smoke），九条configure/build/ctest命令退出码均为0；69份源码/构建输入在最终验证前后保持一致。新增末边界十组346检查及其余既有测试均回归。Sanitizer使用 `ASAN_OPTIONS=detect_leaks=0`，未做LeakSanitizer，宿主第三方共享库未重新插桩；完整命令与结果见[视频末边界证据](evidence/2026-12-09-p1-video-end.md)。此前原点采用16/16、16/16、14/14见[历史证据](evidence/2026-12-08-p1-origin-adoption.md)，起点证据14/14、14/14、12/12及定位检查点13/13、13/13、11/11分别保留在[起点记录](evidence/2026-12-08-p1-media-start-evidence.md)和[定位记录](evidence/2026-12-08-p1-media-locate.md)。大部分可解码媒体夹具由C API生成，部分再按规范重组容器而保持编码/PCM载荷；原生时间夹具直接编写有限EBML/PCM，末边界夹具使用C API编码FFV1载荷再直接编写有限EBML。独立原始字段检查和C API解复用/解码验证作者真值。容器单元测试另用手工明确字节结构，原始录像不是测试输入；覆盖限制见[测试说明](../tests/media/README.md)。
+Release换用对应preset。当前media/profile preset注册24项，开启benchmark为26项；core-only仍为3项。以下完整呈现审计的18项矩阵为当时历史检查点，不是当前测试数量。本轮完整呈现审计检查点Debug/Release各18/18通过，ASan/UBSan为16/16（core两项、media十四项，关闭bootstrap与依赖smoke），九条configure/build/ctest命令全部exit0；75份源码/构建输入前后SHA一致。新 `media.timeline_evidence` 十组346检查与全部既有项目在三配置通过，旧 `media.end_boundary` 自身也为十组346，二者是不同测试程序。完整记录见[呈现审计证据](evidence/2026-12-09-p1-timeline-evidence.md)。上一视频末边界增量完整Debug/Release各17/17通过，ASan/UBSan为15/15（core两项、media十三项，关闭bootstrap与依赖smoke），九条configure/build/ctest命令退出码均为0；69份源码/构建输入在最终验证前后保持一致。新增末边界十组346检查及其余既有测试均回归。Sanitizer使用 `ASAN_OPTIONS=detect_leaks=0`，未做LeakSanitizer，宿主第三方共享库未重新插桩；完整命令与结果见[视频末边界证据](evidence/2026-12-09-p1-video-end.md)。此前原点采用16/16、16/16、14/14见[历史证据](evidence/2026-12-08-p1-origin-adoption.md)，起点证据14/14、14/14、12/12及定位检查点13/13、13/13、11/11分别保留在[起点记录](evidence/2026-12-08-p1-media-start-evidence.md)和[定位记录](evidence/2026-12-08-p1-media-locate.md)。大部分可解码媒体夹具由C API生成，部分再按规范重组容器而保持编码/PCM载荷；原生时间夹具直接编写有限EBML/PCM，末边界夹具使用C API编码FFV1载荷再直接编写有限EBML。独立原始字段检查和C API解复用/解码验证作者真值。容器单元测试另用手工明确字节结构，原始录像不是测试输入；覆盖限制见[测试说明](../tests/media/README.md)。
 
 当前每次媒体打开会执行有界的容器声明/块头扫描；它读取头部并跳过不透明编码载荷，扫描成本随所检查元素数量增长。固定上限为1,048,576次头检查、1,048,576字节lacing头、4,096条轨道编号和64MiB重复Tracks比较位置（每位置读取两个副本）。超过任一上限返回ResourceExhausted。此为P1明确限制，尚未验证长录像打开耗时或设备自适应预算，不能从小夹具推导性能结论。
 
@@ -241,6 +241,12 @@ ctest --preset portable-dev-media-debug --verbose
 公开接口在 `include/acgv/profile/profile.hpp`：`parseGameProfile`/`serializeGameProfile`/`profileContentHash`负责有界严格schema及规范化；`freezeProfile`加载实际资产并取得独立只读快照；`copyProfile`/`reviseProfile`提供显式ID/revision与配置隔离。完整字段、缺省和来源格式见[PROFILE_SCHEMA](PROFILE_SCHEMA.md)。这一步不提供配置编辑GUI、磁盘原子保存或完整匹配流程。
 
 固定a2ac6b1的最终完整Debug/Release各24/24、ASan/UBSan22/22通过，98输入前后不变；新增JSON7组含256混合树、asset10组1143、profile12组1083。实际命令、失败修复及平台限制见[本轮证据](evidence/2026-12-09-p2-profile.md)。
+
+### 5.9 几何与采样
+
+媒体 preset 随 `ACGV_BUILD_PROFILES=ON` 构建 `acgv::vision` 和两项测试。按上一节准备环境并构建后，可用 `ctest --preset portable-dev-media-debug -R '^vision[.]' --verbose` 单独诊断。完整回归使用[三配置命令](evidence/2026-12-15-p2-sampling.md)。
+
+`vision.geometry` 检查源栅格、有效区域、ROI、尺度和 GUI 仿射坐标。`vision.sampling` 在测试临时目录生成 PNG 和 FFV1/MKV，核对解码后的帧身份、原生与降采样像素、候选位置、取消及内存预算。测试需要 FFV1 编解码、Matroska 读写和可写临时目录。无需外部游戏录像。原生 Win11 仍按 §2、§4 另行验证。
 
 ## 6. 记录与故障定位
 
