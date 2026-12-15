@@ -42,6 +42,7 @@ struct FrameDetection {
     AnalysisId analysisId;
     FrameKey key;
     std::string profileHash;
+    profile::SnapshotPurpose purpose;
     profile::TemplateId templateId;
     profile::EventType eventType;
     profile::MatchingMethod method;

@@ -125,12 +125,26 @@ void normalRoundTripAndReadiness() {
     const auto empty = parse(emptyDocument);
     check(!inspectProfileReadiness(empty).hasRequiredEvents(), "An empty draft is not ready.");
     rejected(freezeProfile(empty, asset.directory.path()), "Freeze an empty draft");
+    expectError(freezeTrialProfile(empty, asset.directory.path()), ErrorCode::InvalidConfig,
+        "An empty draft cannot be tried");
     auto disabledDocument = document;
     disabledDocument["templates"][1]["enabled"] = false;
     const auto disabled = parse(disabledDocument);
     check(inspectProfileReadiness(disabled).enabledEnds == 0,
         "A disabled END does not satisfy readiness.");
     rejected(freezeProfile(disabled, asset.directory.path()), "Freeze a START-only draft");
+    const auto trial = take(freezeTrialProfile(disabled, asset.directory.path()), "Try START only");
+    check(trial->purpose() == SnapshotPurpose::Trial && trial->assets().size() == 2 &&
+        trial->contentHash() == take(profileContentHash(disabled), "Draft hash"),
+        "Trial retains all verified assets without adding END or editing the draft.");
+    auto endOnly = disabled;
+    endOnly.templates[0].enabled = false;
+    expectError(freezeTrialProfile(endOnly, asset.directory.path()), ErrorCode::InvalidConfig,
+        "All templates disabled");
+    endOnly.templates[1].enabled = true;
+    check(isSuccess(freezeTrialProfile(endOnly, asset.directory.path())), "An END-only trial is allowed.");
+    endOnly.templates[0].assetHash = std::string(64, '0');
+    rejected(freezeTrialProfile(endOnly, asset.directory.path()), "Verify disabled assets during a trial");
     disabledDocument["templates"][1]["threshold"] = 2.0;
     rejectDocument(disabledDocument, "A disabled template still requires valid fields");
 
@@ -817,8 +831,12 @@ void snapshotAssociationBudgetsAndCancellation() {
     --limits.maxTotalPixelBytes;
     expectError(freezeProfile(profile, asset.directory.path(), limits), ErrorCode::ResourceExhausted,
         "Aggregate retained plus decode raster budget one byte short");
+    expectError(freezeTrialProfile(profile, asset.directory.path(), limits), ErrorCode::ResourceExhausted,
+        "Trial uses the same aggregate pixel budget");
     std::stop_source cancellation;
     cancellation.request_stop();
+    expectError(freezeTrialProfile(profile, asset.directory.path(), {}, cancellation.get_token()),
+        ErrorCode::Cancelled, "Cancelled trial cannot be published");
     expectError(freezeProfile(profile, asset.directory.path(), {}, cancellation.get_token()),
         ErrorCode::Cancelled, "Cancelled snapshot cannot be published");
     check(fileBytes(asset.path()) == before, "All failed/cancelled snapshot attempts leave PNG bytes intact.");

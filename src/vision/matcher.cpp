@@ -211,8 +211,8 @@ Result<FrameDetection> matchCpu(const AnalysisId& id, const AnalysisInput& input
         return makeError(ErrorCode::InternalError, "Incomplete response coverage.");
     const auto threshold = plan.geometry.phase == Phase::Coarse ?
         t.coarseThreshold.value_or(t.threshold) : t.threshold;
-    FrameDetection result{id, input.key(), input.snapshot().contentHash(), t.templateId,
-        t.eventType, t.method, t.preprocess, plan.geometry,
+    FrameDetection result{id, input.key(), input.snapshot().contentHash(), input.snapshot().purpose(),
+        t.templateId, t.eventType, t.method, t.preprocess, plan.geometry,
         minimize ? ScoreDirection::LowerIsBetter : ScoreDirection::HigherIsBetter,
         threshold, DetectionStatus::InvalidCandidate, {}, std::move(stats), plan.rejected, {}};
     if (!winner) {

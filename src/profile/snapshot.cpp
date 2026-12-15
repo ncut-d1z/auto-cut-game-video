@@ -113,12 +113,23 @@ ProfileReadiness inspectProfileReadiness(const GameProfile& profile) noexcept {
     return result;
 }
 
-ProfileSnapshot::ProfileSnapshot(GameProfile profile, std::string hash,
+ProfileSnapshot::ProfileSnapshot(SnapshotPurpose purpose, GameProfile profile, std::string hash,
     std::vector<std::shared_ptr<const TemplateAsset>> assets)
-    : profile_(std::move(profile)), hash_(std::move(hash)), assets_(std::move(assets)) {}
+    : purpose_(purpose), profile_(std::move(profile)), hash_(std::move(hash)), assets_(std::move(assets)) {}
 
 Result<std::shared_ptr<const ProfileSnapshot>> freezeProfile(const GameProfile& profile,
     const std::filesystem::path& assetsRoot, SnapshotLimits limits, std::stop_token stop) {
+    return ProfileSnapshot::create(SnapshotPurpose::Automatic, profile, assetsRoot, limits, stop);
+}
+
+Result<std::shared_ptr<const ProfileSnapshot>> freezeTrialProfile(const GameProfile& profile,
+    const std::filesystem::path& assetsRoot, SnapshotLimits limits, std::stop_token stop) {
+    return ProfileSnapshot::create(SnapshotPurpose::Trial, profile, assetsRoot, limits, stop);
+}
+
+Result<std::shared_ptr<const ProfileSnapshot>> ProfileSnapshot::create(SnapshotPurpose purpose,
+    const GameProfile& profile, const std::filesystem::path& assetsRoot,
+    SnapshotLimits limits, std::stop_token stop) {
     try {
         if (stop.stop_requested()) return cancelled();
         // Validation/serialization normalizes such values as duplicate scales
@@ -127,7 +138,10 @@ Result<std::shared_ptr<const ProfileSnapshot>> freezeProfile(const GameProfile& 
         auto normalized = normalizedCopy(profile, limits.profile);
         if (const auto* error = errorIf(normalized)) return *error;
         auto frozen = std::get<GameProfile>(std::move(normalized));
-        if (!inspectProfileReadiness(frozen).hasRequiredEvents())
+        const auto ready = inspectProfileReadiness(frozen);
+        if (purpose == SnapshotPurpose::Trial && ready.enabledStarts == 0 && ready.enabledEnds == 0)
+            return failure(ErrorCode::InvalidConfig, "Trial matching requires an enabled template.", "/templates");
+        if (purpose == SnapshotPurpose::Automatic && !ready.hasRequiredEvents())
             return failure(ErrorCode::InvalidConfig, "Automatic analysis requires at least one enabled START and END template.", "/templates");
         if (limits.maxTotalEncodedBytes == 0)
             return failure(ErrorCode::InvalidArgument, "Total encoded asset budget must be positive.", "/limits/maxTotalEncodedBytes");
@@ -167,8 +181,10 @@ Result<std::shared_ptr<const ProfileSnapshot>> freezeProfile(const GameProfile& 
             const auto pixelBytes = static_cast<std::uint64_t>(asset->bgrPixels().size());
             if (encodedBytes > remainingEncoded || pixelBytes > remainingPixels)
                 return failure(ErrorCode::ResourceExhausted, "Profile assets exceed the configured aggregate loading budget.", templateField(index, "image"));
-            const auto pixelValidity = validateEnabledPixels(definition, *asset, index, stop);
-            if (const auto* error = errorIf(pixelValidity)) return *error;
+            if (purpose == SnapshotPurpose::Automatic) {
+                const auto pixelValidity = validateEnabledPixels(definition, *asset, index, stop);
+                if (const auto* error = errorIf(pixelValidity)) return *error;
+            }
             // No cache shortcut: each reference independently verifies its
             // dimensions/hash and consumes both declared aggregate budgets.
             totalEncoded += encodedBytes;
@@ -177,7 +193,7 @@ Result<std::shared_ptr<const ProfileSnapshot>> freezeProfile(const GameProfile& 
         }
         if (stop.stop_requested()) return cancelled();
         return std::shared_ptr<const ProfileSnapshot>{new const ProfileSnapshot{
-            std::move(frozen), std::move(hash), std::move(assets)}};
+            purpose, std::move(frozen), std::move(hash), std::move(assets)}};
     } catch (const std::bad_alloc&) {
         return failure(ErrorCode::ResourceExhausted, "Profile snapshot allocation failed.");
     } catch (const cv::Exception& error) {

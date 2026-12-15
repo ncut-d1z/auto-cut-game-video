@@ -8,7 +8,9 @@
 
 模板保留冻结字段 `id`（C++成员为templateId），所有矩形保留 `[x,y,w,h]` 数组，锚点保留 `region`。必需字段：id/name/eventType/enabled/image/assetHash/referenceFrame/sourceRoiPx/method/preprocess/threshold/scaleMode。`templates: []` 或未配齐启用START/END是合法草稿；缺必需字段、错误枚举、错误类型、重复ID及非法数值仍是错误。
 
-结构解析与任务快照分开：解析/保存草稿不访问文件；快照要求至少一个启用START和END，验证所有引用（包括禁用模板）的实际PNG、hash、尺寸，随后检查启用模板的方法相关精确零分母。冻结快照并不证明后续目标ROI/尺度、低纹理容差、候选响应和完整分析流程已经合格；它们由P2-T02/T03继续验证。
+解析和保存草稿不访问文件。正式分析调用 `freezeProfile`，要求至少各启用一个 START 和 END，验证所有引用（包括禁用模板）的实际 PNG、hash、尺寸，随后检查启用模板的方法相关精确零分母。
+
+试匹配调用 `freezeTrialProfile`，只需启用一个模板。两类快照使用相同的结构、资产和预算检查。试用时在匹配阶段按实际尺度检查方差和能量，使编辑器可以收到具体的低纹理警告与无效候选计数。快照及检测结果带有运行时用途 `Automatic` 或 `Trial`，不改动 schema v1、revision 或规范化内容 hash。不得只凭 hash 判断快照用途。
 
 ## 2. 缺省和null规则
 
@@ -77,7 +79,7 @@ image为UTF-8斜杠分隔相对`.png`路径；拒绝绝对路径、盘符/UNC、
 
 当前受验证PNG策略：非交错8-bit灰度或RGB。逐chunk CRC、IHDR/尺寸/结构和预算先于OpenCV解码；明确拒绝alpha/tRNS、palette、16-bit、交错、APNG及未验证颜色/压缩附加语义。tEXt/pHYs/tIME仅保留为被忽略的安全附加chunk，不能改变像素方向、色彩或坐标。IDAT经zlib流式预检，以固定64KiB scratch确认展开总长恰好为声明扫描线（每行filter字节加像素），验证filter字节、Adler/流尾并拒绝多余展开或尾部压缩字节；逐块检查取消，再交给OpenCV解码。实际解码结果再次验证类型/尺寸并独立复制为只读BGR raster。单资产默认16MiB编码、16Mi像素、64MiB显式raster总预算（native+BGR），路径最多32组件；快照默认累计引用编码字节64MiB及受控raster同时存活峰值128MiB（先前保留BGR加当前native/BGR或BGR/GRAY）。固定inflate scratch、库状态/分配器开销另计，不承诺RSS上限。
 
-每个引用逐一校验，不能因hash相同而跳过另一个路径或sourceRoi尺寸。禁用模板仍保留并验证资产，但不参加START/END和方法相关退化检查。CCOEFF拒绝各通道空间上均为常量的输入，CCORR/SQDIFF拒绝全零能量；灰度路径先按OpenCV BGR→GRAY预处理。此处只判精确数学退化，尚未定义低纹理epsilon或目标候选资格。
+每个引用逐一校验，不能因hash相同而跳过另一个路径或sourceRoi尺寸。禁用模板仍保留并验证资产，但不参加START/END和方法相关退化检查。正式快照的 CCOEFF 拒绝各通道空间上均为常量的输入，CCORR/SQDIFF 拒绝全零能量；灰度路径先按OpenCV BGR→GRAY预处理。配置阶段只判精确数学退化。候选资格及警告见 [ROADMAP §3.3.3](ROADMAP.md)。
 
 ProfileSnapshot私有构造，持有独立GameProfile值拷贝及shared_ptr<const TemplateAsset>；公开接口不泄露可写像素或cv::Mat。后续修改原profile、复制品或源PNG不会改动已冻结对象；下一次加载仍必须重新验证文件。复制profile必须显式提供新profileId、revision和名称，原配置保持不变；不同profile可使用同一revision字符串。修订同一profile使用expectedRevision比较并要求严格不同的新revision，失败返回Conflict。该接口只负责内存值语义，磁盘原子保存/持久化事务在P6实现。
 

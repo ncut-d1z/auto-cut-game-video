@@ -143,8 +143,12 @@ struct SnapshotLimits {
     std::uint64_t maxTotalPixelBytes{128ULL * 1024ULL * 1024ULL};
 };
 
+// Purpose is runtime provenance. It does not change canonical profile bytes.
+enum class SnapshotPurpose { Automatic, Trial };
+
 class ProfileSnapshot final {
 public:
+    [[nodiscard]] SnapshotPurpose purpose() const noexcept { return purpose_; }
     [[nodiscard]] const GameProfile& profile() const noexcept { return profile_; }
     [[nodiscard]] const std::string& contentHash() const noexcept { return hash_; }
     // Same order as profile().templates, including disabled templates.
@@ -152,10 +156,15 @@ public:
         return assets_;
     }
 private:
-    ProfileSnapshot(GameProfile, std::string,
+    ProfileSnapshot(SnapshotPurpose, GameProfile, std::string,
         std::vector<std::shared_ptr<const TemplateAsset>>);
     friend Result<std::shared_ptr<const ProfileSnapshot>> freezeProfile(
         const GameProfile&, const std::filesystem::path&, SnapshotLimits, std::stop_token);
+    friend Result<std::shared_ptr<const ProfileSnapshot>> freezeTrialProfile(
+        const GameProfile&, const std::filesystem::path&, SnapshotLimits, std::stop_token);
+    static Result<std::shared_ptr<const ProfileSnapshot>> create(SnapshotPurpose,
+        const GameProfile&, const std::filesystem::path&, SnapshotLimits, std::stop_token);
+    SnapshotPurpose purpose_;
     GameProfile profile_;
     std::string hash_;
     std::vector<std::shared_ptr<const TemplateAsset>> assets_;
@@ -165,6 +174,13 @@ private:
 // enabled START/END and rejects exact method-dependent zero denominators. This
 // does not certify target ROI/scales, matching, or the later analysis pipeline.
 [[nodiscard]] Result<std::shared_ptr<const ProfileSnapshot>> freezeProfile(
+    const GameProfile&, const std::filesystem::path& assetsRoot,
+    SnapshotLimits limits = {}, std::stop_token stop = {});
+
+// A draft needs one enabled template. Check every asset as usual, but let
+// the CPU matcher report per-scale degeneracy and low texture to the editor.
+// This snapshot cannot be submitted to the automatic frame service.
+[[nodiscard]] Result<std::shared_ptr<const ProfileSnapshot>> freezeTrialProfile(
     const GameProfile&, const std::filesystem::path& assetsRoot,
     SnapshotLimits limits = {}, std::stop_token stop = {});
 

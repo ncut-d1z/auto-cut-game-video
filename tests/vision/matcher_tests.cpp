@@ -89,7 +89,7 @@ FrameDetection run(const AnalysisInput& input) {
     check(result.analysisId == id && sameTimeline(result.key, input.key()) &&
         result.key.originalPts == input.key().originalPts && result.key.displayIndex == input.key().displayIndex &&
         result.geometry.formatEpoch == input.plan().geometry.formatEpoch &&
-        result.profileHash == input.snapshot().contentHash() &&
+        result.profileHash == input.snapshot().contentHash() && result.purpose == input.snapshot().purpose() &&
         result.templateId == input.definition().templateId, "Detection identity.");
     return result;
 }
@@ -257,6 +257,13 @@ void scalesAndTies() {
     // CCOEFF definition, then use SQDIFF for the independent END as well.
     expectError(freezeProfile(tied, asset.directory.path()), ErrorCode::InvalidConfig,
         "An enabled constant CCOEFF template must block the snapshot");
+    const auto trial = take(freezeTrialProfile(tied, asset.directory.path()), "Try constant CCOEFF");
+    const auto warning = run(take(prepareAnalysisInput(scene, trial, 1, Phase::Dense), "Trial input"));
+    check(warning.purpose == SnapshotPurpose::Trial && !warning.best &&
+        warning.status == DetectionStatus::InvalidCandidate &&
+        warning.statistics.degenerateTemplate == warning.statistics.positions &&
+        warning.statistics.lowTextureScales == std::vector<std::size_t>{0},
+        "The editor gets a quality warning and no fabricated hit.");
     tied.templates.at(1).method = MatchingMethod::SqdiffNormed;
     auto& def = tied.templates.at(0);
     def.referenceFrame.displaySize = {8, 6};
