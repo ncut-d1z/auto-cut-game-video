@@ -31,7 +31,7 @@
 
 ## 项目进度
 
-**四份文档已按用户指令冻结为 DF-01-2026-12-08：需求分析 v0.5、概要设计 v0.5、详细设计 v0.4、性能测试计划 v0.3。代码实现已获授权，已推进到 P2 的几何与图像采样工程；路线图及进度台账现位于 docs/。**
+**四份文档已按用户指令冻结为 DF-01-2026-12-08：需求分析 v0.5、概要设计 v0.5、详细设计 v0.4、性能测试计划 v0.3。代码实现已获授权，已推进到 P2 的CPU 模板匹配工程；路线图及进度台账现位于 docs/。**
 
 DEC-13/14 登记广泛分辨率兼容和默认 BALANCED，DEC-15 登记 Windows 11 必需运行平台；DF-01 已登记为 FROZEN（见详细设计 §16.1），与业务 DEC/OP 独立；冻结不代表待验证参数或软件验收通过。专项方案定义 18 种候选录像尺寸、GUI/DPI 场景及 PT-01～PT-11；其 §4.3 提供 R/G/S→PT→AT 覆盖导航。这些是计划，不是实测支持声明或性能数据。复审请从本页文档索引打开完整 Markdown（GitHub Raw 可获取全文），勿以聊天预览或截断片段替代原文件。
 
@@ -43,7 +43,9 @@ DEC-13/14 登记广泛分辨率兼容和默认 BALANCED，DEC-15 登记 Windows 
 
 新增 `acgv::profile`：严格JSON与schema v1、精确来源元数据、canonical内容hash、相对PNG资产/IDAT展开校验和规范化不可变配置快照；支持合法草稿、显式revision修订及复制隔离。P2-T01-S01/S02宿主子项已完成：固定a2ac6b1的Debug/Release24/24、ASan/UBSan22/22通过，98源码输入不变；JSON7组含256混合树、asset10组1143、profile12组1083检查通过。字段见[PROFILE_SCHEMA](docs/PROFILE_SCHEMA.md)，[完整证据](docs/evidence/2026-12-09-p2-profile.md)记录支持范围。
 
-新增 `acgv::vision` 的几何与采样接口。以真实 BGR 帧及不可变配置快照为输入，保留源 FrameKey 和 PTS，按阶段计算搜索区域、模板尺度和映射后的源框。固定 c874a6d 的 Debug、Release、ASan/UBSan 各通过 26/26 项，含 4K 与奇数尺寸的合成视频。详见[坐标和采样证据](docs/evidence/2026-12-15-p2-sampling.md)。实际模板匹配和 Windows 11 原生验收待补。
+新增 `acgv::vision` 的几何与采样接口。以真实 BGR 帧及不可变配置快照为输入，保留源 FrameKey 和 PTS，按阶段计算搜索区域、模板尺度和映射后的源框。固定 c874a6d 的 Debug、Release、ASan/UBSan 各通过 26/26 项，含 4K 与奇数尺寸的合成视频。详见[坐标和采样证据](docs/evidence/2026-12-15-p2-sampling.md)。
+
+`OpenCvTemplateMatcher` 支持单模板多尺度匹配，按方法判定有效候选，并保留得分、阈值、尺度、源框和诊断。固定 1b9b61d 的三配置各通过 27/27 项，见[匹配验证](docs/evidence/2026-12-15-p2-cpu.md)。
 
 新增 `acgv_bench probe-decode` 基准入口、进程CPU/RAM原始采样、绑定原生只读文件快照的SHA-256以及五尺寸合成生成器；用法与度量边界见 [BENCHMARK.md](docs/BENCHMARK.md)。P1-T06-S01宿主子项已完成：Debug/Release21/21、ASan/UBSan19/19，五尺寸Release各1+5次、65份原始结果及11,590项独立检查通过；[当前基准证据](docs/evidence/2026-12-09-p1-probe-decode.md)保留全部实际口径和限制。真实Win11独立待补。
 
@@ -73,7 +75,7 @@ DEC-13/14 登记广泛分辨率兼容和默认 BALANCED，DEC-15 登记 Windows 
 
 上一完整呈现审计检查点，完整媒体配置Debug/Release各18/18项CTest通过；ASan/UBSan通过16/16项（core两项、media十四项，关闭bootstrap与依赖smoke）。九条configure/build/ctest命令均退出0，75份源码/构建输入前后一致；新增 `media.timeline_evidence` 十组346检查及全部既有测试在三配置通过。此前 `media.end_boundary` 也是十组346，二者为不同测试套件。LeakSanitizer关闭未验证，宿主第三方共享库未重新插桩；视频末边界17/17、17/17、15/15及更早结果保留为历史证据。
 
-P1-T05-S04与P1-T06-S01已完成各自宿主工程合同，证据范围分别见完整呈现审计与probe-decode基准记录。P1的18个工程子项为12 DONE、6 BLOCKED；P2-T01 和 P2-T02 各两个宿主子项已完成，下一为 P2-T03 CPU 匹配，细分及状态见[ROADMAP](docs/ROADMAP.md)与[PROGRESS](docs/PROGRESS.md)。真实Windows11条件仍独立阻塞，43项稳定父任务口径不变；更广codec、匹配和导出验收继续按后续任务补齐。
+P1-T05-S04与P1-T06-S01已完成各自宿主工程合同，证据范围分别见完整呈现审计与probe-decode基准记录。P1的18个工程子项为12 DONE、6 BLOCKED；P2-T01 和 P2-T02 各两个宿主子项已完成，P2-T03 已验证单模板 CPU 匹配，下一步是多模板和试匹配服务，细分及状态见[ROADMAP](docs/ROADMAP.md)与[PROGRESS](docs/PROGRESS.md)。真实Windows11条件仍独立阻塞，43项稳定父任务口径不变；更广codec、匹配和导出验收继续按后续任务补齐。
 
 实际测试环境为 Linux/GCC。既有 `collectStartEvidence` 保留 FFmpeg 解码观察的诊断用途，精确样本运算不会恢复解复用时已丢失的原生精度：真实 CodecDelay 1ns/10000ns 可被量化成零，±1ns padding可变成零样本，±354167ns可变成17样本。新只读句柄的资格检查拒绝这些采用请求；±375000ns在48kHz下精确对应18样本，属于受限正例。超大整数 padding 的32位截断压力输入单独标为不受支持的结构测试，不作为合法 priming 支持声明。
 

@@ -1,7 +1,7 @@
 # 项目开发进度
 
 - 项目：auto-cut-game-video
-- 文档版本：v0.24
+- 文档版本：v0.25
 - 初始化日期：2026-12-08
 - 最近更新：2026-12-15（Asia/Singapore）
 - 任务定义：[ROADMAP.md](ROADMAP.md)
@@ -10,12 +10,12 @@
 
 ## 1. 当前快照
 
-- 当前阶段：P0 完成。P1 宿主工程保持已验证状态，P2-T01 的配置与资产、P2-T02 的几何与采样均已完成两个宿主子项。Windows 11 验证条件仍缺。
+- 当前阶段：P0 完成。P1 宿主工程保持已验证状态，P2-T01 的配置与资产、P2-T02 的几何与采样均已完成两个宿主子项。P2-T03 已验证单模板 CPU 匹配。Windows 11 验证条件仍缺。
 - 授权及基线：用户于 2026-12-08（Asia/Singapore）明确要求将 ROADMAP/PROGRESS 移至 docs、冻结四份文档并开始代码实现；DF-01-2026-12-08 为冻结基线（详见详细设计 §16.1）。冻结前 HEAD：[e3778477](https://github.com/ncut-d1z/auto-cut-game-video/commit/e3778477e12701595101ac14fc5eef7185717848)。首次冻结记录与本次文档迁移在同一提交，不填尚不存在的自指 SHA。
-- 当前实现：真实配置与 PNG 快照、源显示坐标与区域映射、逐阶段候选规划、真实帧全图采样与候选框回映。详见[几何与采样验证](evidence/2026-12-15-p2-sampling.md)及[配置与资产验证](evidence/2026-12-09-p2-profile.md)。
+- 当前实现：真实配置与 PNG 快照、源显示坐标与区域映射、逐阶段候选规划、真实帧全图采样与候选框回映、[CPU 多尺度匹配](evidence/2026-12-15-p2-cpu.md)。详见[几何与采样验证](evidence/2026-12-15-p2-sampling.md)及[配置与资产验证](evidence/2026-12-09-p2-profile.md)。
 - P1～P8 实现/验证完成：0/40（0% 按任务数量）；P0 文档/过程完成 3/3。开始实施不等于任一软件任务完成或 AT 通过。
 - 实际验证宿主：Debian13 x86_64、GCC14.2.0、CMake4.5.1、Ninja1.13.0.git.kitware.jobserver-pipe-1、FFmpeg 7.1.5 开发包 + 7.1.6 运行库（五库 API 一致）/ OpenCV 4.10。当前基准实际CPU基数为9个系统在线逻辑处理器，RAM口径及缺测见证据；不把系统值当容器配额。既有18个固定宿主包恢复记录保留。未取得Windows11/MSVC/SDK/PowerShell或Windows vcpkg pin运行证据，不能替代平台验收。
-- 当前检查点及下一步：固定 c874a6d，Debug、Release、ASan/UBSan 各 26/26，105 份输入核对一致。P2-T02-S01/S02 → DONE。已启动 P2-T03-S01 CPU 模板匹配和候选有效性检查。
+- 当前检查点及下一步：固定 1b9b61d，Debug、Release、ASan/UBSan 各 27/27，109 份输入一致。P2-T03-S01 → DONE，开始 S02 多模板与试匹配。
 - 原始真实录像/模板：尚未指定，OP-01/02/03/08 保留；不阻止 P1/P2 合成工程工作。其他开放项见需求 §11。
 - P2-T01 历史测试：Debug/Release各24/24、ASan/UBSan22/22，0失败/跳过；九条产品configure/build/ctest均exit0，三配置clean-at-configure，98份C++/CMake输入前后相同。新增JSON7组含256次混合树round-trip、asset10组1143、profile12组1083检查在三配置通过，既有core/media/diagnostics/benchmark全回归。[原始矩阵](evidence/p2-profile-final-builds.json)如实保留辅助runner在测试成功后的后处理错误及修正，未更改源码或重跑结果。历史P1基准21/21、21/21、19/19与五尺寸矩阵保留；LSan关闭、外部库未插桩、Win11未测，完整AT状态不变。
 
@@ -38,7 +38,7 @@
 |---|---:|---:|---|---|
 | P0 | 3 | 3 | DONE | 四份文档已冻结为 DF-01-2026-12-08，实现授权已记录 |
 | P1 | 6 | 0 | IN_PROGRESS | 18个工程子项为12 DONE、6 BLOCKED、0 IN_PROGRESS；宿主P1-T06-S01完成，真实Win11独立待补 |
-| P2 | 5 | 0 | IN_PROGRESS | P2-T01/T02 合计 4 个宿主子项 DONE、2 个 Win11 子项 BLOCKED，父任务保持进行中 |
+| P2 | 5 | 0 | IN_PROGRESS | P2-T01～T03 共 5 个宿主子项 DONE、1 个 IN_PROGRESS、3 个 Win11 子项 BLOCKED |
 | P3 | 5 | 0 | NOT_STARTED | 未开始，按路线图依赖推进 |
 | P4 | 6 | 0 | NOT_STARTED | 未开始，按路线图依赖推进 |
 | P5 | 5 | 0 | NOT_STARTED | 未开始，按路线图依赖推进 |
@@ -63,7 +63,7 @@
 | P1-T06 | 基础媒体基准与性能遥测 | IN_PROGRESS | 2026-12-09 | 实现4bb57dd；S01宿主基准/遥测、五尺寸Release重复及原始证据完成，S02真实Win11仍BLOCKED；[证据](evidence/2026-12-09-p1-probe-decode.md) |
 | P2-T01 | GameProfile schema、模板资产及校验 | IN_PROGRESS | 2026-12-09 | 固定a2ac6b1：S01/S02宿主工程DONE，三配置24/24、24/24、22/22；S03真实Win11仍BLOCKED；[证据](evidence/2026-12-09-p2-profile.md) |
 | P2-T02 | 源坐标、模板/搜索 ROI、尺度和空间映射 | IN_PROGRESS | 2026-12-15 | 固定 c874a6d 宿主三配置各 26/26，S01/S02 完成，S03 缺真实 Win11。[证据](evidence/2026-12-15-p2-sampling.md) |
-| P2-T03 | CPU 模板匹配、有效性检查和试匹配服务 | IN_PROGRESS | 2026-12-15 | 以 2a190f8 为基线启动 S01，数值口径见 ROADMAP §3.3.3 |
+| P2-T03 | CPU 模板匹配、有效性检查和试匹配服务 | IN_PROGRESS | 2026-12-15 | 固定 1b9b61d 宿主三配置各 27/27，S01 完成，S02 进行中。[证据](evidence/2026-12-15-p2-cpu.md) |
 | P2-T04 | 缓存/工作区复用、等价分块与 CPU 微基准 | NOT_STARTED | 2026-12-08 | — |
 | P2-T05 | 真实模板及空间适配可行性 | NOT_STARTED | 2026-12-08 | — |
 | P3-T01 | 有界匹配流水线、排序与覆盖记录 | NOT_STARTED | 2026-12-08 | — |
@@ -147,8 +147,8 @@ P2-T02 独立统计为 2/3 DONE、1/3 BLOCKED。见[完整宿主结果](evidence
 
 | 子项 | 状态 | 证据/下一步 |
 |---|---|---|
-| P2-T03-S01 | IN_PROGRESS | 三种方法及单模板多尺度 CPU 入口已通过 Debug 27/27。待固定实现版三配置回归 |
-| P2-T03-S02 | NOT_STARTED | 依赖单模板 CPU 行为验证 |
+| P2-T03-S01 | DONE | 三种方法及单模板多尺度 CPU 入口三配置各 27/27。13 组双精度对照的最大绝对误差 2.16676×10⁻⁸ |
+| P2-T03-S02 | IN_PROGRESS | 单模板路径已验证，接入按配置顺序独立保留结果的多模板与试匹配服务 |
 | P2-T03-S03 | BLOCKED | 缺真实 Windows 11 / MSVC / vcpkg 环境，另依赖 S02 和 P2-T02-S03 |
 
 ## 5. 人类决策、阻塞和交接
@@ -165,6 +165,8 @@ P2-T02 独立统计为 2/3 DONE、1/3 BLOCKED。见[完整宿主结果](evidence
 这些为当前交接提示，不另建 OP 状态。P1 环境盘点已经启动，工具链/权限/设备以实际探测记录为准；缺失条件只阻塞对应子项，按 ROADMAP §2.2 说明缺口并继续可独立的工程工作。
 
 ## 6. 证据及执行记录
+
+P2-T03-S01 宿主验证（2026-12-15）。固定已推送并回读的 1b9b61d，三个干净工作树配置均增量构建，九条命令退出 0，各 27/27，0 跳过。109 份输入的 Git、实测和 CMake 清单一致。每次 vision.matcher 含夹具 298 项检查，满足 aa6a157 预登记口径。见[匹配验证](evidence/2026-12-15-p2-cpu.md)。S02 按同一算法实现短区间和单帧试用，原生环境仍待补。
 
 P2-T03-S01 实现检查点（2026-12-15）。预登记 aa6a157 已推送并回读。新增 OpenCvTemplateMatcher 的 CPU 单模板多尺度路径。两端使用相同 BGR 或灰度，按方法检查模板和各窗口的分母，独立记录退化模板、无效窗口及非法响应，按有效得分判定并保留源框、分析框、阈值及尺度。首轮 `vision.matcher` 退出 8，共用常量 PNG 的 END 模板仍配置 CCOEFF，freezeProfile 正确拒绝。保留拒绝断言，改用两份 SQDIFF 定义验证精确同分。严格 Debug 构建和完整 CTest 退出 0，27/27（9.68 s）。匹配 298 项检查，13 个独立双精度最优值对照，最大绝对误差 2.16676×10⁻⁸。109 项 CMake 输入清单 SHA-256 为 `7228e9c9be8f099bbb139408d18be04191c3afcebffc3953df295957006a6d5a`。S01 待固定实现版三配置复核。S02、S03 及完整 AT 尚未完成。
 
@@ -273,4 +275,4 @@ P2-T02开工增量（2026-12-13）：基线远端main为de5f156，独立生成 `
 
 从 d15e4bd 接续，完成 P2-T02 的宿主几何和采样验证。P1 子项 12 DONE / 6 BLOCKED，P2-T01 与 P2-T02 各 2 DONE / 1 BLOCKED。真实 Windows 11、MSVC、vcpkg 和多屏 DPI 等证据仍缺，P1～P8 父任务保持 0/40。四份冻结文档未改。
 
-本轮接续 P2-T03-S01 的 CPU 工程，使用已验证的源帧身份、搜索栅格和候选框映射。需独立检验三种匹配方法、有效性、阈值等号、退化响应和稳定排序。不能将缩小测试等同于真实游戏精度或自动选择降采样的授权。
+P2-T03-S01 已完成单模板 CPU 匹配的宿主验证，后续为 S02 多模板和试匹配。保留独立 START/END 证据和试用隔离。未启用自动降采样，真实游戏阈值与性能未定。
