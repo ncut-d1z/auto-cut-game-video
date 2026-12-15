@@ -239,9 +239,9 @@ if(ACGV_BUILD_PROFILES)
 endif()
 
 
-# P2-T02 source geometry and CPU sampling of immutable frames and assets.
+# CPU vision operates on immutable, geometry-checked frame and asset inputs.
 if(ACGV_BUILD_PROFILES)
-    add_library(acgv_vision STATIC src/vision/geometry.cpp src/vision/sampling.cpp)
+    add_library(acgv_vision STATIC src/vision/geometry.cpp src/vision/sampling.cpp src/vision/matcher.cpp)
     add_library(acgv::vision ALIAS acgv_vision)
     target_link_libraries(acgv_vision PUBLIC acgv::profile acgv::media PRIVATE acgv::opencv)
     acgv_project_options(acgv_vision)
@@ -259,6 +259,12 @@ if(ACGV_BUILD_PROFILES)
         acgv_project_options(acgv_vision_sampling_tests)
         add_test(NAME vision.sampling COMMAND acgv_vision_sampling_tests)
         set_tests_properties(vision.sampling PROPERTIES LABELS "integration;vision;profile;media" TIMEOUT 30)
+
+        add_executable(acgv_vision_matcher_tests tests/vision/matcher_tests.cpp)
+        target_link_libraries(acgv_vision_matcher_tests PRIVATE acgv::vision acgv::ffmpeg acgv::opencv)
+        acgv_project_options(acgv_vision_matcher_tests)
+        add_test(NAME vision.matcher COMMAND acgv_vision_matcher_tests)
+        set_tests_properties(vision.matcher PROPERTIES LABELS "unit;integration;vision;profile" TIMEOUT 30)
     endif()
 endif()
 
